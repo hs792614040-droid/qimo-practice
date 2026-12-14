@@ -1,0 +1,863 @@
+const $ = selector => document.querySelector(selector)
+const icons = {
+  target:'M21 12a9 9 0 1 1-9-9m0 5a4 4 0 1 0 4 4m-4 0 6-6m-1-3v4h4',
+  download:'M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',
+  upload:'M12 15V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',
+  practice:'M13 5H6a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-7M17.5 3.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4Z',
+  cards:'M4.7 17 2.3 7.9a2 2 0 0 1 1.4-2.4l9.8-2.6a2 2 0 0 1 2.4 1.4l.3 1M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2ZM12 12.5h5M12 16.5h3',
+  wrong:'M5 18V5a2 2 0 0 1 2-2h12v18H7a2 2 0 0 1 0-4h12M10 8l4 4M14 8l-4 4',
+  stars:'M12 2.7l3 6.1 6.8 1-4.9 4.8 1.2 6.7-6.1-3.2-6.1 3.2 1.2-6.7-4.9-4.8 6.8-1Z',
+  search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5',
+  moon:'M21 13A9 9 0 0 1 11 3a9.1 9.1 0 1 0 10 10Z',
+  sun:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.3 1.3m11.4 11.4L19 19M5 19l1.3-1.3M17.7 6.3 19 5',
+  settings:'M9.4 4.6 10 2h4l.6 2.6 2 1.2 2.6-.8 2 3.5-2 1.9v3.2l2 1.9-2 3.5-2.6-.8-2 1.2L14 22h-4l-.6-2.6-2-1.2-2.6.8-2-3.5 2-1.9v-3.2l-2-1.9 2-3.5 2.6.8Z M15.4 12a3.4 3.4 0 1 1-6.8 0 3.4 3.4 0 1 1 6.8 0Z',
+  swap:'M3 8h17l-4.5-4.5M21 16H4l4.5 4.5',
+  book:'M12 6C9 4 6 4 2 4v15c4 0 7 0 10 2 3-2 6-2 10-2V4c-4 0-7 0-10 2Zm0 0v15',
+  layers:'M2 7.5 12 2l10 5.5L12 13ZM2 12l10 5.5L22 12M2 16.5 12 22l10-5.5',
+  list:'M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5',
+  grid:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  reset:'M3 11a9 9 0 1 1 2 7M3 4v7h7',
+  shuffle:'M3 6h2c5.5 0 7 12 12 12h4l-3-3m0 6 3-3M3 18h2q2 0 4-3.5M14.5 8Q16 6 18 6h3l-3-3m0 6 3-3',
+  next:'m9 5 7 7-7 7', prev:'m15 5-7 7 7 7', down:'m6 9 6 6 6-6',
+  close:'m6 6 12 12M18 6 6 18', yes:'m4 12 5 5L20 6',
+  eye:'M2 12q4-7 10-7t10 7q-4 7-10 7T2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z',
+  bulb:'M9 18c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9ZM10 22h4M12 18v-6L9.5 9.5m2.5 2.5 2.5-2.5',
+  report:'M6 4h3m6 0h3a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2M9 2h6v4H9zM8 13l3 3 5-6',
+  check:'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0ZM8 12l3 3 5-6',
+  keyboard:'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8',
+  play:'M7 4v16l13-8Z'
+}
+function icon(name, size=18) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[name]}"/></svg>`
+}
+function esc(value) {
+  return String(value ?? '').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+}
+function btn(action, label, cls='', attrs='') {
+  return `<button class="${cls}" data-action="${action}" ${attrs}>${label}</button>`
+}
+const cache = new Map()
+function read(key, fallback) {
+  if (cache.has(key)) return cache.get(key)
+  try { return JSON.parse(localStorage.getItem('shiti.' + key)) ?? fallback }
+  catch { return fallback }
+}
+let canSave = true
+function save(key, value) {
+  try {
+    localStorage.setItem('shiti.' + key, JSON.stringify(value))
+    cache.delete(key)
+    canSave = !cache.size
+    return true
+  }
+  catch {
+    cache.set(key,value)
+    if (canSave) toast('浏览器存储不可用，进度只能保留到关闭页面')
+    canSave = false
+    return false
+  }
+}
+let toastTimer
+function toast(message) {
+  const el = $('#toast')
+  el.textContent = message
+  el.classList.add('visible')
+  clearTimeout(toastTimer)
+  toastTimer = setTimeout(() => el.classList.remove('visible'), 1900)
+}
+
+const modal = $('#modal')
+const prefs = {instant:true, dark:false, large:false, ...read('prefs', {})}
+const modes = {practice:'刷题练习', cards:'背题', wrong:'错题本', stars:'我的收藏'}
+const empty = () => ({answers:{}, checked:{}, wrong:{}, stars:{}, memory:{}, positions:{}, shuffled:{}, orders:{}})
+let bank, all, db, byID, mode, item, pool, deck, review, revealed
+let onlyAgain = false, topic = '', cardSource = ''
+const saveDB = () => save(bank.id, db)
+const sectioned = () => !topic && !cardSource && !onlyAgain && (mode === 'practice' || mode === 'cards')
+const positionKey = () => [mode,cardSource,topic].filter(Boolean).join('-')
+const cardMode = () => mode === 'cards'
+const practiceNow = () => prefs.instant || mode === 'wrong'
+const isMissing = q => q.ans === null
+const objective = q => !isMissing(q) && q.type !== 'short'
+const valid = q => !isMissing(q)
+const values = () => mode === 'wrong' ? review : db
+const answer = q => values().answers[q.id]
+const checked = q => Boolean(values().checked[q.id])
+const normal = value => String(value ?? '').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,'')
+function equivalent(value, expected) {
+  const actual = normal(value)
+  const canonical = normal(expected)
+  if (!actual) return false
+  if (actual === canonical) return true
+  if (canonical.includes('+') && actual.includes('+')) {
+    const keys = s => s.replace(/control/g,'ctrl').split('+').sort().join('+')
+    return keys(actual) === keys(canonical)
+  }
+  const variants = canonical.match(/^([^()]+)\(([^()]+)\)$/)
+  if (variants && [variants[1], variants[2], variants[1]+variants[2]].includes(actual)) return true
+  const aliases = {
+    'component()':['component','app.component','app.component()'],
+    'component':['<component>'], 'a-layout-header':['<a-layout-header>'],
+    '首字母大写':['大驼峰','pascalcase'], '自定义事件':['emit','$emit','emit()'],
+    'v-bind':[':'], 'v-slot':['#'], 'xmlhttprequest':['xhr'],
+    '路径':['混合轴'], 'ctrl+enter':['|']
+  }
+  return Object.hasOwn(aliases,canonical) && aliases[canonical].includes(actual)
+}
+function complete(q, v) {
+  if (isMissing(q)) return false
+  if (q.type === 'fill') return q.fields.every((_, i) => v?.[i]?.trim())
+  return Array.isArray(v) ? v.length > 0 : Boolean(v?.trim())
+}
+// The two blanks in these questions list independent concepts in either order.
+const unorderedPairs = new Set(['模板；样式', '线性渐变；径向渐变', '闭合路径；复合路径'])
+function matchFields(q, v) {
+  const match = q.fields.map((key,i) => equivalent(v?.[i],key))
+  if (unorderedPairs.has(q.ans) && q.fields.every((key,i)=>equivalent(v?.[1-i],key))) return [true,true]
+  return match
+}
+function grade(q, v) {
+  if (!objective(q) || !complete(q, v)) return null
+  if (q.type === 'multi') return [...v].sort().join('') === [...q.ans].sort().join('')
+  if (q.type === 'fill') return matchFields(q,v).every(Boolean)
+  return v === q.ans
+}
+function mark(q, v) {
+  const right = grade(q,v)
+  if (right === null) return
+  // 重练的判分只更新错题本，保留原卷作答和成绩。
+  values().checked[q.id] = true
+  if (right) delete db.wrong[q.id]
+  else db.wrong[q.id] = true
+}
+function getQuestions(b) {
+  return b.sections.flatMap((s,i) => s.items.map((q,n) => ({
+    ...q, type:s.key, name:s.name, s:i, n, id:i+'-'+n,
+    fields:s.key === 'fill' ? q.ans.split('；') : undefined
+  })))
+}
+function loadBank(id) {
+  bank = BANKS[id]
+  save('active', id)
+  db = {...empty(), ...read(id,{})}
+  all = getQuestions(bank)
+  byID = new Map(all.map(q => [q.id,q]))
+  document.title = bank.title + '练习题'
+  $('.hero').dataset.course = id
+  $('#subject').textContent = bank.title
+  $('#meta').innerHTML = `<span>${icon('book')}${bank.id==='ai'?'<span class="appName">Illustrator ·</span>':''}${bank.scope}</span><span>${icon('layers')}共 ${all.length} 题</span><span>${icon('grid')}${bank.sections.length} 种题型</span>`
+  const resume = db.mode==='cards'?'cards':'practice'
+  changeMode(resume, null, false, db.topic, db.cardSource)
+}
+function scopedQuestions() {
+  const source = cardSource || (mode==='wrong'||mode==='stars'?mode:'')
+  return all.filter(q=>(!topic||q.topic===topic) && (!source||db[source][q.id]))
+}
+function changeMode(nextMode, id, again=false, selectedTopic='', source='') {
+  mode = nextMode
+  onlyAgain = again
+  topic = all.some(q=>q.topic===selectedTopic) ? selectedTopic : ''
+  cardSource = cardMode() && ['wrong','stars'].includes(source)?source:''
+  if (cardSource && !scopedQuestions().length) cardSource = ''
+  if (mode==='practice' || mode==='cards') {
+    db.mode = mode
+    db.topic = topic
+    db.cardSource = cardSource
+  }
+  review = empty()
+  pool = scopedQuestions().filter(q=>!onlyAgain || db.memory[q.id]==='again')
+  jump(id || db.positions[positionKey()])
+}
+function jump(id, top=true, edge=0) {
+  item = pool.find(q => q.id === id) || pool[0]
+  deck = sectioned() ? pool.filter(q => q.s === item.s) : pool.slice()
+  if (item && db.shuffled[mode]) {
+    const key = positionKey() + (sectioned() ? item.s : onlyAgain?'-again':'-all')
+    const saved = db.orders[key] || []
+    let ids = saved.filter(k => deck.some(q => q.id === k))
+    const extra = deck.map(q => q.id).filter(k => !ids.includes(k))
+    if (extra.length) {
+      ids.push(...extra)
+      for (let j=ids.length-1; j>0; j--) {
+        const i = Math.floor(Math.random() * (j+1))
+        ;[ids[i],ids[j]] = [ids[j],ids[i]]
+      }
+      if (!edge) ids.unshift(...ids.splice(ids.indexOf(item.id),1))
+    }
+    db.orders[key] = ids
+    deck = ids.map(k => byID.get(k))
+    if (edge) item = edge > 0 ? deck[0] : deck[deck.length-1]
+  }
+  if (item && !onlyAgain) db.positions[positionKey()] = item.id
+  revealed = false
+  saveDB()
+  render()
+  if (top) {
+    const el = $('#workspace')
+    if (el.getBoundingClientRect().top < 0) el.scrollIntoView({block:'start'})
+  }
+  $('#announce').textContent = item ? item.name + '第 ' + (item.n + 1) + ' 题，' + item.q : modes[mode]
+}
+function move(step, explicit=false) {
+  if (!item) return
+  const idx = deck.indexOf(item) + step
+  if (deck[idx]) return jump(deck[idx].id)
+  if (sectioned() && bank.sections[item.s+step]) {
+    const list = all.filter(q=>q.s===item.s+step)
+    return jump(list[step > 0 ? 0 : list.length-1].id, true, step)
+  }
+  if (step < 0) return
+  if (mode === 'practice') {
+    if (!explicit) return toast('已到最后一题，可点击「提交评分」查看成绩')
+    return score()
+  }
+  if (cardMode()) return cardReport()
+  if (mode === 'wrong') return reviewReport()
+  changeMode('practice')
+}
+function toggleOrder() {
+  db.shuffled[mode] = !db.shuffled[mode]
+  for (const name of Object.keys(db.orders)) if (name.startsWith(mode)) delete db.orders[name]
+  jump(item.id, false)
+  toast(db.shuffled[mode] ? '已打乱题序，当前题排在第一位' : '已恢复原卷题序')
+}
+function renderCounts() {
+  for (const key of ['wrong','stars']) {
+    const badge = $('#modes [data-mode="'+key+'"] .count')
+    const n = Object.keys(db[key]).length
+    badge.textContent = n>99?'99+':n||''
+  }
+}
+function render() {
+  $('#modes').innerHTML = Object.keys(modes).map(key => btn('mode',
+    icon(key,19)+'<span>'+modes[key]+'</span>'+(['wrong','stars'].includes(key)?'<small class="count"></small>':''),key===mode?'active':'',
+    `data-mode="${key}" aria-pressed="${mode===key}"`)).join('')
+  renderCounts()
+  const tabs = $('#tabs')
+  if (sectioned()) {
+    tabs.className = 'types'
+    tabs.innerHTML = bank.sections.map((s,i)=>btn('section',
+      `${s.name}<small>${s.items.length}</small>`, item.s===i?'current':'',
+      `data-section="${i}" aria-pressed="${item.s===i}"`)).join('')
+  } else {
+    tabs.className = 'collection'
+    const sourceName = cardSource==='wrong'?'背错题':'背收藏'
+    const caption = onlyAgain?'待复习':cardSource?sourceName:topic||modes[mode]
+    const canStudy = (mode==='wrong'||mode==='stars') && pool.some(q=>db[mode][q.id])
+    const back = onlyAgain && cardSource?'返回'+sourceName:onlyAgain && topic?'回到考点':mode==='wrong'?'返回练习':'返回全卷'
+    tabs.innerHTML = `<b>${icon(topic?'target':mode)}${esc(caption)} · ${pool.length} 题</b>` +
+      (canStudy ? btn('studyList',icon('cards',16)+(mode==='wrong'?'背错题':'背收藏'),'link accent'):
+        topic||onlyAgain||cardSource ? btn('whole',icon('prev',15)+back,'link') :
+        btn('home','返回练习','link'))
+  }
+  $('#workspace').classList.toggle('empty', !item)
+  if (!item) {
+    const msg = mode === 'stars' ? '点题目旁的星标，就能在这里集中复习。' :
+      onlyAgain ? '背题时选择「再复习」，就能把题目放在这里。' : '答错的客观题会自动加入这里，重练答对后移出。'
+    $('#question').innerHTML = `<div class="placeholder">${art(onlyAgain?'cards':mode)}<h2>${mode==='stars'?'还没有收藏':'暂无待复习的题目'}</h2><p>${msg}</p>${btn(onlyAgain?'allCards':'home',onlyAgain?'查看全部题目':'继续练习','primary')}</div>`
+    $('#board').innerHTML = $('#hints').innerHTML = ''
+    return
+  }
+  renderQuestion()
+  renderBoard()
+  const shortcut = cardMode()?'1 再复习　2 记住了':item.type==='judge'?'1 / 2 选择对错':item.opts?.length?
+    'A – '+letter(item.opts.length-1)+' 选择答案':item.type==='fill' && practiceNow()?'Enter 确认答案':''
+  $('#hints').innerHTML = icon('keyboard',17) + '<span>← → 切换题目</span>' +
+    (shortcut?'<span>'+shortcut+'</span>':'')+'<span>F 收藏</span>'
+}
+const letter = i => String.fromCharCode(65+i)
+function typeset(text) {
+  return esc(text.replace(/([\u4e00-\u9fff])([a-zA-Z0-9])/g,'$1 $2')
+    .replace(/([a-zA-Z0-9])([\u4e00-\u9fff])/g,'$1 $2'))
+}
+function questionHTML(q) {
+  const text = q.q.replace(/（多选）$/,'').replace(/（\s*）/g, '（　）')
+  let html = typeset(text).replace(/________/g,'<span class="gap">____</span>')
+  if (q.opts) html = html.replace(/错误|不属于|不正确|不会破坏/g,'<mark>$&</mark>')
+  return html
+}
+function toolRow() {
+  const favorite = db.stars[item.id], random = db.shuffled[mode]
+  const index = deck.indexOf(item)+1
+  const stamp = `<span class="tag">${esc(topic?item.name+' · 第 '+(item.n+1)+' 题':item.topic)}</span>`
+  return `<div class="qHeader">
+    <div class="ord"><b>${String(index).padStart(2,'0')}</b><span>/</span>${deck.length}</div>${stamp}
+    ${btn('board',icon('grid',16)+(cardMode()?'进度':'答题卡'),'mobileBoard')}
+    <div class="controls">
+    ${btn('order',icon(random?'shuffle':'list',17)+'<span>'+(random?'随机练习':'顺序练习')+'</span>',
+        'link '+(random?'accent':''), `aria-label="${random?'切换顺序练习':'切换随机练习'}" title="${random?'切换顺序练习':'切换随机练习'}"`)}
+    <i class="divider"></i>
+    ${btn('star',icon('stars',19)+'<span>'+(favorite?'已收藏':'收藏')+'</span>',
+        'link '+(favorite?'starred':''),`aria-label="${favorite?'取消收藏':'收藏本题'}" aria-pressed="${!!favorite}"`)}
+    </div></div>`
+}
+function choices(q, v, show, staticOnly=false) {
+  const letters = q.type === 'judge' ? ['对','错'] : q.opts.map((_,i)=>letter(i))
+  return `<div class="choices ${q.type}">` + letters.map((key,i) => {
+    const selected = v?.includes(key)
+    const correct = show && q.ans.includes(key)
+    const style = correct ? 'right' : selected ? (show ? 'incorrect' : 'selected') : ''
+    const leading = q.type === 'judge' ? icon(i?'close':'yes',21) : key
+    const title = q.type === 'judge' ? ['正确','错误'][i] : typeset(q.opts[i])
+    const content = `<span class="letter">${leading}</span><span class="optionText">${title}</span>` +
+      (correct||selected ? icon(show&& !correct?'close':'yes',20) : '')
+    return staticOnly ? `<div class="option ${style}">${content}</div>` :
+      btn('choose',content,'option '+style,`data-key="${key}" aria-pressed="${!!selected}" ${show?'disabled':''}`)
+  }).join('') + '</div>'
+}
+function fields(q, v, locked) {
+  if (q.type === 'short') return `<textarea aria-label="简答题答案" placeholder="试着用自己的话写下要点…" rows="5">${esc(v)}</textarea>
+    <div class="counter"><span>简答题请对照参考要点自评</span><span id="written">${v?.length || 0} 字</span></div>`
+  if (q.type === 'fill') return matchFields(q,v).map((result,i)=>{
+    const style = !locked || !v?.[i] ? '' : result?'right':'incorrect'
+    return `<label class="field ${style}"><span>第 ${i+1} 空</span><input type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="${q.fields[i+1]?'next':'done'}" data-pos="${i}" placeholder="请输入答案" value="${esc(v?.[i])}" ${locked?'readonly':''}></label>`
+  }).join('')
+  return choices(q,v,locked)
+}
+// Preserve the source key while flagging questions with version-specific or ambiguous wording.
+const caveats = {
+  vue:new Set(['0-6','0-14','0-18','0-20','0-24','0-27','0-28','0-29','2-6','2-7','2-33']),
+  ai:new Set(['0-12','0-29','1-6','2-1','2-23','2-34'])
+}
+function explanation(q, v, result) {
+  const caveat = caveats[bank.id].has(q.id)
+  const verdict = result === null ? '' : caveat && q.opts ? (result?'符合原卷':'与原卷不同') : result ? '回答正确' : '回答错误'
+  const mine = Array.isArray(v) ? v.join(q.type==='fill'?'、':'') : v
+  const head = q.points ? '<strong>参考要点</strong>' : isMissing(q) ? '<strong>本题不计分</strong>' :
+    `${verdict ? `<strong class="${result?'ok':'bad'}">${icon(result?'check':'close')}${verdict}</strong>`:''}
+    <span>${q.referenceOnly?'参考答案':'原卷答案'} <b>${esc(q.ans)}</b></span>${result===false?`<span>你的答案 <b>${esc(mine)}</b></span>`:''}`
+  const points = q.points ? '<ol>'+q.points.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ol>' : ''
+  const detail = cardMode() && q.opts?.length ? q.opts.map((o,i)=>q.ans.includes(letter(i))?
+    `<p><b>${letter(i)}.</b> ${esc(o)}</p>`:'').join('') : ''
+  return `<section class="explanation" aria-live="polite"><div class="verdict">${head}</div>${detail}${points}
+    <div class="note"><div class="noteHead"><b>${art(q.topic)}${caveat?'注意原卷与实操的差异':'记忆要点'}</b>
+    ${btn('questionFigure','本题图解'+icon('next',14),'diagramLink',`data-id="${q.id}"`)}</div>${esc(q.tip)}</div>
+    ${mode==='wrong'&&result===true?'<small>已掌握，返回错题本时自动移出。</small>':''}</section>`
+}
+function renderQuestion() {
+  const q = item, v = answer(q)
+  const locked = checked(q) || revealed
+  const title = `<h2>${questionHTML(q)}</h2>`
+  const typeHint = !sectioned()?`<span class="tag">${q.name.replace(/题$/,'')}</span>`:
+    q.type==='multi' && valid(q) ? '<span class="tag">多选</span>' : ''
+  let body
+  if (cardMode()) {
+    const options = q.opts?.length && valid(q)
+      ? `<details><summary>全部选项</summary>${choices(q,null,true,true)}</details>` : ''
+    body = `<div class="memory"><div class="stem">${typeHint}${title}</div>
+      ${explanation(q,null,null)}${options}</div>`
+  } else {
+    const area = isMissing(q)?'':fields(q,v,locked)
+    const show = locked || isMissing(q)
+    body = `<div class="stem">${typeHint}${title}</div>${area}` +
+      (show ? explanation(q,v,checked(q)?grade(q,v):null) : '')
+  }
+  $('#question').innerHTML = toolRow()+'<div class="body">'+body+'</div><div class="qFooter"></div>'
+  renderFooter()
+}
+function renderFooter() {
+  const q = item
+  const first = deck.indexOf(q)===0 && (!sectioned() || q.s===0)
+  const last = deck.indexOf(q)===deck.length-1 && (!sectioned() || q.s===bank.sections.length-1)
+  const locked = checked(q) || revealed
+  if (cardMode()) {
+    const nextLabel = last ? '查看进度' : '下一题'
+    $('.qFooter').innerHTML =
+      btn('prev',icon('prev',17)+'<span>上一题</span>','link step','aria-label="上一题"'+(first?' disabled':'')) +
+      btn('again',icon('reset',16)+'再复习','secondary',`aria-pressed="${state(q)==='again'}"`) +
+      btn('known',icon('yes',17)+'记住了','primary',`aria-pressed="${state(q)==='known'}"`) +
+      btn('next','<span>'+nextLabel+'</span>'+icon(last?'report':'next',17),'link step',`aria-label="${nextLabel}"`)
+    return
+  }
+  const nextLabel = !last ? '下一题' : mode==='practice'?'提交评分':'结束复习'
+  let center = '', next = btn('next',nextLabel + (last?'':icon('next',17)), 'primary')
+  if (q.type === 'short') center = btn('reveal',icon('eye')+(revealed?'收起要点':'参考要点'),'link')
+  else if (valid(q)) {
+    const checking = practiceNow() && !locked && complete(q,answer(q))
+    if (locked) center = btn('retry', icon('reset',16)+(checked(q)?'重新作答':'返回作答'),'link')
+    else if (practiceNow()) center = btn('reveal',icon('eye')+'查看答案','link')
+    if (checking) {
+      center = btn('next',nextLabel,'link')
+      next = btn('check','确认答案','primary')
+    }
+  }
+  $('.qFooter').innerHTML = btn('prev',icon('prev',17)+'上一题','secondary',first?'disabled':'')+center+next
+}
+
+function state(q) {
+  if (cardMode()) return db.memory[q.id] || ''
+  if (isMissing(q)) return 'missing'
+  if (checked(q)) return grade(q,answer(q)) ? 'good' : 'miss'
+  return complete(q,answer(q)) ? 'done' : ''
+}
+const boardTitle = () => (cardMode()?'记忆进度':'答题卡')+(sectioned()?' · '+item.name:'')
+function boardHTML(mobile=false) {
+  const reset = mode==='practice' ? btn(topic?'resetTopic':'reset',icon('reset',15)+(topic?'重做考点':'重做'),'link') : ''
+  const header = mobile ? '' : `<div class="boardTitle"><h3>${icon('grid',19)}${boardTitle()}</h3>${reset}</div>`
+  const tally = cardMode() ? pool : pool.filter(valid)
+  const count = tally.filter(q=>cardMode()?state(q)==='known':complete(q,answer(q))).length
+  const pct = Math.round(count/(tally.length||1)*100)
+  const grid = deck.map((q,i) => {
+    const status = state(q)
+    const flags = {known:'已记住', again:'待复习', done:'已答', good:'答对', miss:'答错',missing:'缺题'}
+    const label = q.name+'第'+(q.n+1)+'题，'+(flags[status] || (cardMode()?'未标记':'未答'))
+    return btn('jump', i+1,'cell '+status+(item===q?' here':''),
+      `data-id="${q.id}" title="${label}" aria-label="${label}" ${item===q?'aria-current="true"':''}`)
+  }).join('')
+  const legend = cardMode() ? [['good','记住了'],['miss','待复习'],['','未标记']] :
+    [['good','答对'],['miss','答错'],['done','已答'],['','未答']]
+  let footer = btn('score',icon('report')+'提交评分','secondary wide')
+  if (cardMode()) footer = btn('cardReport',icon('cards')+'查看记忆进度','secondary wide')
+  else if (mode==='wrong') footer = btn('reviewReport','查看重练进度','secondary wide')
+  else if (mode==='stars') footer = btn('home','返回练习','secondary wide')
+  const hasMissing = deck.some(isMissing)
+  const next = nextUnfinished()
+  const resume = next && tally.some(q=>state(q)) ? btn('jump', (cardMode()?'定位未标记':'定位未答题')+icon('next',14),'link accent',`data-id="${next.id}"`) : ''
+  return `${header}<div class="progressRow">
+      <span>${sectioned()?'全卷':''}${cardMode()?'已记住':'已作答'} <b>${count}</b> / ${tally.length}</span><strong>${pct}%</strong></div>
+    <div class="track"><div style="width:${pct}%"></div></div>
+    <div class="legend">${legend.map(([cls,x])=>`<span><i class="${cls}"></i>${x}</span>`).join('')}</div>
+    <div class="cells">${grid}</div>
+    ${hasMissing && !cardMode()?'<p class="muted">划线题缺选项，不计入进度和评分。</p>':''}
+    <div class="boardFooter">${mobile?reset:''}${resume}${footer}</div>`
+}
+function nextUnfinished() {
+  const pending = q => valid(q) && !(cardMode()?db.memory[q.id]:complete(q,answer(q)))
+  const remaining = deck.slice(deck.indexOf(item)+1).find(pending)
+  return remaining || (sectioned() && pool.find(q=>q.s>item.s && pending(q))) ||
+    pool.find(q=>q!==item && pending(q))
+}
+function renderBoard() {
+  $('#board').innerHTML = boardHTML()
+  const grid = $('#board .cells'), current = grid.querySelector('.here')
+  if (current && grid.scrollHeight > grid.clientHeight) {
+    grid.scrollTop = current.offsetTop - grid.offsetTop - (grid.clientHeight-current.offsetHeight)/2
+  }
+}
+function showDialog(title,content,css='') {
+  modal.className = css
+  modal.innerHTML = `<div class="modalHead"><h2 id="modalTitle" tabindex="-1" autofocus>${title}</h2>${btn('close',icon('close',21),'tool','aria-label="关闭"')}</div>
+    <div class="modalBody">${content}</div>`
+  if (!modal.open) modal.showModal()
+  modal.scrollTop = 0
+}
+function score() {
+  const questions = pool.filter(objective)
+  const done = questions.filter(q => complete(q,db.answers[q.id]))
+  done.filter(q=>!db.checked[q.id]).forEach(q=>mark(q,db.answers[q.id]))
+  const correct = q => grade(q,db.answers[q.id]) === true
+  const right = done.filter(correct).length
+  const errors = done.length - right
+  const percent = Math.round(right/(questions.length||1)*100)
+  const misses = new Map()
+  for (const q of questions) {
+    if (db.wrong[q.id]) misses.set(q.topic,(misses.get(q.topic)||0)+1)
+  }
+  const weakest = [...misses].sort((a,b)=>b[1]-a[1])[0]
+  const reviewLink = weakest ? btn('studyErrors',
+    `${icon('cards')}<span>背错题 · ${esc(weakest[0])}</span><small>${weakest[1]} 题</small>${icon('next',15)}`,
+    'reviewLink',`data-topic="${esc(weakest[0])}"`) : ''
+  saveDB()
+  render()
+  const rows = bank.sections.filter(s=>s.key!=='short').map(s=>{
+    const section = questions.filter(q=>q.type===s.key)
+    if (!section.length) return ''
+    const good = section.filter(correct).length
+    return `<div class="metric"><span>${s.name}</span><div class="track"><div style="width:${good/section.length*100}%"></div></div><b>${good} / ${section.length}</b></div>`
+  }).join('')
+  const next = questions.find(q => !complete(q,db.answers[q.id]))
+  showDialog(art(topic||'score')+(topic?esc(topic)+' · 成绩':'练习成绩'),`<div class="result">
+    <div class="ring" style="--percent:${percent}%"><b>${percent}%</b></div>
+    <div><h3>答对 ${right} / ${questions.length} 道客观题</h3><p>答错 ${errors} 题　未答 ${questions.length-done.length} 题</p></div>
+    </div>${rows}${reviewLink}
+    <p class="muted">按${topic?'本考点':'整卷'}的全部客观题计分。未答题不进错题本，简答题不计分。错题重练保留原卷成绩。</p>
+    <div class="dialogButtons">${misses.size?btn('review','重练错题','secondary'):''}
+    ${next?btn('jump','继续未答题','primary',`data-id="${next.id}"`):btn('close','查看答卷','primary')}</div>`)
+}
+function reviewReport() {
+  const mastered = pool.filter(q=>!db.wrong[q.id]).length
+  const pending = pool.find(q=>!checked(q))
+  const left = pool.length-mastered
+  showDialog(art(left?'wrong':'score')+'错题重练',`<div class="result">
+    <div class="ring" style="--percent:${100*mastered/pool.length}%"><b>${mastered}/${pool.length}</b></div>
+    <div><h3>${left?'本轮已掌握 '+mastered+' 题':'本轮错题全部掌握'}</h3><p>${left?'还有 '+left+' 题需要重练':'已从错题本中移出'}</p></div></div>
+    <p class="muted">答对的题会自动移出错题本，原卷的作答和成绩保持不变。</p>
+    <div class="dialogButtons">${btn('home','返回练习','secondary')}
+    ${pending?btn('jump','继续重练','primary',`data-id="${pending.id}"`):left?btn('refresh','再练剩余题','primary'):btn('close','回顾本轮','primary')}</div>`)
+}
+function cardReport() {
+  const scope = scopedQuestions()
+  const count = key => scope.filter(q=>db.memory[q.id]===key).length
+  const known = count('known'), again = count('again')
+  const next = scope.find(q => !db.memory[q.id])
+  const name = cardSource?modes[cardSource]:topic
+  showDialog(art('cards')+(name?esc(name)+' · 记忆进度':'记忆进度'),`<div class="result"><div class="ring" style="--percent:${known/scope.length*100}%"><b>${Math.round(known/scope.length*100)}%</b></div>
+    <div><h3>记住了 ${known} / ${scope.length} 题</h3><p>待复习 ${again} 题　未标记 ${scope.length-known-again} 题</p></div></div>
+    <p class="muted">背题时答案和记忆要点始终显示。标记「记住了」或「再复习」不影响练习成绩。</p>
+    <div class="dialogButtons">${again?btn('onlyAgain','只看待复习','secondary'):''}
+    ${btn('allCards',next?'继续背题':'从头回顾','primary',`data-id="${next?.id||scope[0].id}"`)}</div>`)
+}
+function subjects(firstVisit=false) {
+  showDialog(firstVisit?'选择题库':'切换题库', Object.values(BANKS).map(b=>{
+    const selected = !firstVisit && b===bank
+    const saved = bank===b ? db : {...empty(),...read(b.id,{})}
+    const list = getQuestions(b)
+    const done = list.filter(q=>complete(q,saved.answers[q.id])).length
+    const known = list.filter(q=>saved.memory[q.id]==='known').length
+    return btn('bank',`<span class="bankTitle"><img class="subjectCover" src="${b.cover}" width="60" height="60" alt="">
+      <span><strong>${b.title}</strong><small>${b.id==='ai'?'Illustrator · ':''}${b.scope} · ${list.length} 题</small></span>
+      ${icon(selected?'check':'next',20)}</span>
+      <span class="bankStats"><span>已答 <b>${done}</b></span><span class="track"><span style="width:${done/list.length*100}%"></span></span><span>已记住 <b>${known}</b></span></span>`,
+      'bank'+(selected?' current':''),`data-bank="${b.id}"`)
+  }).join('') + `<p class="muted">${canSave?'两科进度分别保存在此浏览器，下次打开可继续。':'当前浏览器无法保存，请在关闭前导出进度。'}</p>`,'bankDialog')
+  if (firstVisit) modal.addEventListener('close',()=>document.body.classList.remove('welcoming'),{once:true})
+}
+function topics(selected=cardMode()?'cards':'practice') {
+  const cards = selected==='cards'
+  const tab = key=>btn('topicMode',icon(key,17)+(key==='cards'?'背题':'刷题练习'),'',
+    `data-kind="${key}" aria-pressed="${key===selected}"`)
+  const list = [...new Set(all.map(q=>q.topic))]
+  const rows = list.map(name=>{
+    const group = all.filter(q=>q.topic===name)
+    const n = group.filter(q=>cards?db.memory[q.id]==='known':complete(q,db.answers[q.id])).length
+    const weak = group.filter(q=>cards?db.memory[q.id]==='again':db.wrong[q.id]).length
+    const sign = weak?`<em>${weak} ${cards?'待复习':'错题'}</em>`:icon(n===group.length?'check':'next',15)
+    return btn('openTopic',`<span class="topicLabel">${art(name)}<strong>${esc(name)}</strong></span>
+      <span class="progressRow"><span>${cards?'记住':'已答'} ${n}/${group.length}</span>${sign}</span>
+      <span class="track"><span style="width:${100*n/group.length}%"></span></span>`,
+      'topicCard'+(name===topic?' current':''),`data-topic="${esc(name)}" data-kind="${selected}"`)
+  }).join('')
+  showDialog('考点专练',`<div class="segments">${tab('practice')}${tab('cards')}${btn('diagram',icon('book',17)+'看图速记','','data-index="0"')}</div>
+    <div class="topicGrid">${rows}</div>
+    <p class="muted">${cards?'答案常显，背题标记与全卷同步。':'点击考点开始练习，作答同步，成绩单独统计。'}</p>`,'topicDialog')
+}
+function updateTheme() {
+  document.documentElement.dataset.theme = prefs.dark?'dark':'light'
+  document.body.classList.toggle('large',prefs.large)
+  document.querySelector('meta[name="theme-color"]').content = prefs.dark?'#121d1d':'#f5f8f7'
+  $('#theme').innerHTML = icon(prefs.dark?'sun':'moon',21)
+  $('#theme').ariaLabel = $('#theme').title = prefs.dark?'切换浅色模式':'切换深色模式'
+}
+function settings() {
+  const toggle = (key,title,detail) => btn('setting',`<span>${title}<small>${detail}</small></span><i></i>`,'setting',
+    `role="switch" aria-checked="${prefs[key]}" data-pref="${key}"`)
+  showDialog('练习设置',toggle('instant','即时反馈','关闭后，可在提交评分前修改答案。') +
+    toggle('large','大号文字','放大题目、选项和记忆要点。') +
+    toggle('dark','深色模式','使用深色背景，适合夜间复习。') +
+    `<div class="dialogButtons backups">${btn('exportProgress',icon('download',17)+'导出进度','secondary')}${btn('pickProgress',icon('upload',17)+'导入进度','secondary')}</div>` +
+    `<div class="settingRow">${btn('replay',icon('play',16)+'重播开屏','link')}${btn('reset',icon('reset',16)+'重做本卷','link danger')}</div>` +
+    `<p class="muted">${canSave?'进度保存在当前浏览器。换设备或清理浏览器前，可导出两科进度备份。':'浏览器限制了存储，请在关闭前导出进度备份。'}</p>`)
+}
+function search() {
+  showDialog(art('search')+'搜索本题库',`<label class="searchBox">${icon('search',20)}<input id="query" type="search" placeholder="搜索题干、选项、考点或答案" aria-label="关键词" autocomplete="off" autofocus></label>
+    <div id="results"></div>`,'searchDialog')
+  $('#query').focus()
+  searchResults('')
+}
+function searchResults(value) {
+  const key = normal(value)
+  $('#results').scrollTop=0
+  if (!key) {
+    const presets = bank.id==='vue'?['v-model','生命周期','组件','路由','axios','Vuex']:['快捷键','钢笔','文字','蒙版','混合','样式']
+    $('#results').innerHTML = `<p class="muted">常用关键词</p><div class="presets">${presets.map(t=>btn('queryTerm',t,'',`data-term="${t}"`)).join('')}</div>`
+    return
+  }
+  const matches = all.filter(q => [q.q, q.topic, q.ans, q.tip, ...q.opts||[], ...q.points||[]].some(text=>normal(text).includes(key)))
+  $('#results').innerHTML = `<p class="muted">${matches.length?'找到 '+matches.length+' 道题':'没有匹配的题目，试试更短的关键词。'}</p>` +
+    matches.map(q=>btn('found',`${art(q.topic)}<span><small>${q.name} · 第 ${q.n+1} 题　${esc(q.topic)}</small>${esc(q.q)}</span>`, 'found', `data-id="${q.id}"`)).join('')
+}
+function check() {
+  if (!complete(item,answer(item))) return toast('请先完成本题')
+  mark(item,answer(item))
+  saveDB()
+  if (mode==='wrong') render()
+  else {
+    renderCounts()
+    renderQuestion()
+    renderBoard()
+  }
+  ensureFeedback()
+}
+function ensureFeedback() {
+  const block = $('.explanation')
+  if (!block) return
+  const nav = getComputedStyle($('#modes')).position==='fixed'?$('#modes').offsetHeight:0
+  const view = window.visualViewport
+  const bottom = (view ? view.height+view.offsetTop : window.innerHeight)-nav-12
+  const end = $('.qFooter').getBoundingClientRect().bottom
+  const delta = Math.min(block.getBoundingClientRect().top-20,end-bottom)
+  if (delta > 0) window.scrollBy({top:delta,behavior:motion()?'smooth':'instant'})
+}
+function choose(key) {
+  if (checked(item) || revealed || cardMode() || isMissing(item)) return
+  const data = values().answers
+  const v = answer(item)
+  if (item.type==='multi') {
+    data[item.id] = v?.includes(key)?v.filter(k=>k!==key):[...(v||[]),key].sort()
+  } else {
+    data[item.id] = key
+    if (practiceNow()) return check()
+  }
+  saveDB()
+  renderQuestion()
+  renderBoard()
+  $('.option[data-key="'+key+'"]')?.focus({preventScroll:true})
+}
+function retry() {
+  if (checked(item)) {
+    delete values().answers[item.id]
+    delete values().checked[item.id]
+  }
+  revealed = false
+  saveDB()
+  renderQuestion()
+  renderBoard()
+}
+function star() {
+  const id = item.id
+  if (db.stars[id]) delete db.stars[id]
+  else db.stars[id] = true
+  saveDB()
+  if ((mode==='stars' || cardSource==='stars') && !db.stars[id]) {
+    const next = deck[deck.indexOf(item)+1] || deck[deck.indexOf(item)-1]
+    changeMode(mode,next?.id,onlyAgain && !!next,topic,cardSource)
+  } else {
+    $('.qHeader').outerHTML = toolRow()
+    renderCounts()
+  }
+  toast(db.stars[id]?'已加入我的收藏':'已取消收藏')
+}
+function rate(key) {
+  db.memory[item.id] = key
+  saveDB()
+  renderFooter()
+  renderBoard()
+  move(1)
+}
+function motion() { return !matchMedia('(prefers-reduced-motion: reduce)').matches }
+const intro = $('#intro')
+let introFrame, introTimer, scene, stalledFrame
+function finishIntro() {
+  cancelAnimationFrame(introFrame)
+  clearTimeout(introTimer)
+  clearTimeout(stalledFrame)
+  intro.hidden = true
+  intro.classList.remove('playing')
+  scene=null
+  intro.querySelector('canvas').width=0
+  try { sessionStorage.setItem('shiti.dawn','1') } catch {}
+  if (chooseOnStart) {
+    chooseOnStart = false
+    subjects(true)
+  }
+}
+function playIntro() {
+  if (!motion()) return finishIntro()
+  document.documentElement.classList.remove('visited')
+  intro.hidden = false
+  intro.classList.add('playing')
+  introTimer=setTimeout(finishIntro,3600)
+  scene=dawnScene(intro)
+  if (!scene) return finishIntro()
+  const startTime=performance.now()
+  function frame(){
+    clearTimeout(stalledFrame)
+    const t=(performance.now()-startTime)/1000
+    if (t>=3.03 || !motion()) return finishIntro()
+    scene.paint(t)
+    introFrame=requestAnimationFrame(frame)
+    // WebKit may pause animation frames during orientation changes.
+    stalledFrame=setTimeout(()=>{
+      cancelAnimationFrame(introFrame)
+      if (scene) frame()
+    },160)
+  }
+  frame()
+}
+
+const actions = {
+  skipIntro:finishIntro,
+  replay(){ modal.close(); playIntro() },
+  close(){ modal.close() },
+  home(){ modal.close(); changeMode('practice',null,false,topic) },
+  whole(){
+    if (mode==='wrong') return changeMode('practice',null,false,topic)
+    changeMode(mode,null,false,onlyAgain?topic:'',onlyAgain?cardSource:'')
+  },
+  studyList(){ changeMode('cards',item.id,false,topic,mode) },
+  studyErrors(data){ modal.close(); changeMode('cards',null,false,data.topic,'wrong') },
+  mode(data){
+    if (data.mode===mode) return
+    const target = data.mode==='practice'||data.mode==='cards'
+    const retain = target && (mode==='practice'||cardMode()) && topic
+    changeMode(data.mode,retain?item?.id:null,false,retain||'')
+  },
+  subjects(){ subjects() },
+  bank(data){ modal.close(); if (bank.id!==data.bank) loadBank(data.bank) },
+  settings, search, score, cardReport, reviewReport, star, retry, check,
+  exportProgress, pickProgress, restoreProgress,
+  topics(){ topics() },
+  diagram(data){ diagram(data) },
+  questionFigure(data){ if (item?.id===data.id) questionFigure(item) },
+  topicMode(data){ topics(data.kind) },
+  openTopic(data){
+    modal.close()
+    const key = data.kind+'-'+data.topic
+    const group = all.filter(q=>q.topic===data.topic)
+    const last = group.find(q=>q.id===db.positions[key])
+    const pending = q => data.kind==='cards'?!db.memory[q.id]:!complete(q,db.answers[q.id])
+    const start = last && pending(last) ? last : group.find(pending) || last || group[0]
+    changeMode(data.kind,start.id,false,data.topic)
+  },
+  queryTerm(data){
+    $('#query').value = data.term
+    $('#query').blur()
+    searchResults(data.term)
+  },
+  theme(){ prefs.dark=!prefs.dark; updateTheme(); save('prefs',prefs) },
+  setting(data,el) {
+    const key = data.pref
+    prefs[key] = !prefs[key]
+    save('prefs',prefs)
+    updateTheme()
+    el.setAttribute('aria-checked',prefs[key])
+    if (key==='instant') { revealed=false; render() }
+  },
+  resetTopic(){
+    showDialog('重做这个考点？',`<p>清空「${esc(topic)}」${pool.length} 题在本考点和原卷中的作答与成绩。其他考点、错题本、收藏和背题标记都会保留。</p>
+      <div class="dialogButtons">${btn('close','取消','secondary')}${btn('confirmTopic','确认重做','primary')}</div>`)
+  },
+  confirmTopic(){
+    if (!topic || mode!=='practice') return
+    modal.close()
+    for (const q of pool) {
+      delete db.answers[q.id]
+      delete db.checked[q.id]
+    }
+    delete db.positions[positionKey()]
+    delete db.orders[positionKey()+'-all']
+    changeMode('practice',null,false,topic)
+    toast('已重新开始本考点')
+  },
+  reset(){
+    showDialog('重新练习本卷？',`<p>将清空「${bank.title}」的作答和成绩，保留错题、收藏和记忆标记。</p>
+      <div class="dialogButtons">${btn('close','取消','secondary')}${btn('confirmReset','确认重做','primary')}</div>`)
+  },
+  confirmReset(){
+    modal.close()
+    db.answers = {}
+    db.checked = {}
+    for (const key of Object.keys(db.positions)) if (key.startsWith('practice')) delete db.positions[key]
+    for (const key of Object.keys(db.orders)) if (key.startsWith('practice')) delete db.orders[key]
+    delete db.shuffled.practice
+    changeMode('practice')
+    toast('已重新开始')
+  },
+  section(data){
+    const target = pool.find(q => q.s===+data.section && !isMissing(q) && !(cardMode()?db.memory[q.id]:complete(q,answer(q)))) ||
+      pool.find(q => q.s===+data.section)
+    if (target && item.s!==target.s) jump(target.id)
+  },
+  board(){
+    showDialog(boardTitle(),boardHTML(true),'sheet')
+    const current = modal.querySelector('.here')
+    if (current && current.offsetTop > modal.clientHeight-60) modal.scrollTop = current.offsetTop - modal.clientHeight/2
+  },
+  jump(data){ modal.close(); jump(data.id) },
+  order:toggleOrder,
+  choose(data){ choose(data.key) },
+  next(){ move(1,true) }, prev(){ move(-1) },
+  reveal(){ revealed=!revealed; renderQuestion(); ensureFeedback() },
+  known(){ rate('known') }, again(){ rate('again') },
+  allCards(data){ modal.close(); changeMode('cards',data.id,false,topic,cardSource) },
+  onlyAgain(){ modal.close(); changeMode('cards',null,true,topic,cardSource) },
+  review(){ modal.close(); changeMode('wrong',null,false,topic) },
+  refresh(){ modal.close(); changeMode('wrong',null,false,topic) },
+  found(data){
+    modal.close()
+    if (pool.some(q=>q.id===data.id)) jump(data.id)
+    else changeMode(cardMode()?'cards':'practice',data.id,false,byID.get(data.id)?.topic===topic?topic:'')
+  }
+}
+document.addEventListener('click', e => {
+  const target = e.target.closest('[data-action]')
+  if (target && !target.disabled) actions[target.dataset.action](target.dataset,target)
+})
+modal.addEventListener('click', e => {
+  if (e.target !== modal) return
+  const rect = modal.getBoundingClientRect()
+  if (e.clientX<rect.left || e.clientX>rect.right || e.clientY<rect.top || e.clientY>rect.bottom) modal.close()
+})
+document.addEventListener('input', e => {
+  const el = e.target
+  if (el.id==='query') return searchResults(el.value)
+  if (!el.matches('#question input, #question textarea')) return
+  const data = values().answers
+  const wasComplete = complete(item, data[item.id])
+  if (el.tagName==='TEXTAREA') {
+    data[item.id] = el.value
+    $('#written').textContent = el.value.length + ' 字'
+  } else {
+    if (!data[item.id]) data[item.id]=[]
+    data[item.id][+el.dataset.pos] = el.value
+    renderFooter()
+  }
+  saveDB()
+  if (wasComplete !== complete(item,data[item.id])) renderBoard()
+})
+document.addEventListener('keydown', e => {
+  if (!intro.hidden) {
+    e.preventDefault()
+    if (['Escape','Enter',' '].includes(e.key)) finishIntro()
+    return
+  }
+  if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || modal.open) return
+  const el = e.target
+  if (el.matches('input,textarea')) {
+    if (el.matches('.field input') && e.key==='Enter') {
+      e.preventDefault()
+      const next = document.querySelector('.field input[data-pos="'+(+el.dataset.pos+1)+'"]')
+      if (next) next.focus()
+      else {
+        el.blur()
+        if (practiceNow()&&!checked(item)&&!revealed) check()
+      }
+    }
+    return
+  }
+  if (!item || e.repeat) return
+  if (e.key==='ArrowLeft' || e.key==='ArrowRight') {
+    e.preventDefault()
+    move(e.key==='ArrowRight'?1:-1)
+  } else if (e.key.toLowerCase()==='f') star()
+  else if (cardMode() && (e.key==='1'||e.key==='2')) rate(e.key==='1'?'again':'known')
+  else if (e.key==='Enter' && (!el.closest('button') || el.closest('.multi .option')) && !cardMode() && item.type==='multi' && practiceNow() && !checked(item) && !revealed) {
+    e.preventDefault()
+    check()
+  }
+  else if (!cardMode() && (item.opts || item.type==='judge')) {
+    const index = /^[1-9]$/.test(e.key)?Number(e.key)-1:e.key.toUpperCase().charCodeAt(0)-65
+    if (e.key.length===1 && index>=0 && index<(item.opts?.length??2)) choose(item.type==='judge'?['对','错'][index]:letter(index))
+  }
+})
+let start
+$('#question').addEventListener('touchstart',e=>{
+  const point = e.touches[0]
+  start = e.touches.length===1 && point.clientX>30 && point.clientX<innerWidth-30 &&
+    !e.target.closest('input,textarea') ? point:null
+},{passive:true})
+$('#question').addEventListener('touchend',e=>{
+  if (!start || !item || getSelection()?.toString()) return
+  const point=e.changedTouches[0], dx=point.clientX-start.clientX, dy=point.clientY-start.clientY
+  start=null
+  if (Math.abs(dx)>75 && Math.abs(dx)>Math.abs(dy)*2.5) move(dx<0?1:-1)
+},{passive:true})
+document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon,el.closest('.switchBank')?15:21))
+updateTheme()
+const lastBank = read('active', read('active.vue', read('active.ai', null)))
+let chooseOnStart = !Object.hasOwn(BANKS,lastBank)
+document.body.classList.toggle('welcoming',chooseOnStart)
+loadBank(chooseOnStart ? 'vue' : lastBank)
+if (!motion() || document.documentElement.classList.contains('visited')) finishIntro()
+else playIntro()
+

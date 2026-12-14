@@ -1,0 +1,7 @@
+node_modules/
+.env
+.env.*
+期末练习进度_*.json
+*.log
+Thumbs.db
+.DS_Store

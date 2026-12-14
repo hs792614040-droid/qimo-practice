@@ -1,0 +1,335 @@
+// node src/test.cjs  （本机需安装 Chrome 和 Playwright，无需启动服务）
+const assert = require('node:assert/strict')
+const { join } = require('node:path')
+const { homedir } = require('node:os')
+const { pathToFileURL } = require('node:url')
+const runtime = join(homedir(), '.cache', 'codex-runtimes', 'codex-primary-runtime', 'dependencies', 'node')
+const { chromium } = require(require.resolve('playwright', {paths:[__dirname, runtime]}))
+const url = pathToFileURL(join(__dirname, '..', '期末练习题.html')).href
+
+function questions(bank) {
+  const notes = require('./' + bank + '-notes.json')
+  return require('./' + bank + '.json').sections.flatMap((section, i) =>
+    section.items.map((q, j) => ({...q, id:i + '-' + j, type:section.key, tip:notes[i][j]})))
+}
+
+async function withBank(browser, bank, test, {blockStorage=false} = {}) {
+  const context = await browser.newContext({
+    viewport:{width:402, height:874}, isMobile:true, hasTouch:true, deviceScaleFactor:3,
+    locale:'zh-CN', reducedMotion:'reduce', offline:true
+  })
+  const errors = []
+  context.on('request', request => {
+    if (request.url() !== url && !request.url().startsWith('data:')) errors.push(request.url())
+  })
+  try {
+    const page = await context.newPage()
+    page.on('pageerror', error => errors.push(error.message))
+    page.setDefaultTimeout(4000)
+    if (blockStorage) await page.addInitScript(() => {
+      Object.defineProperty(window, 'localStorage', {
+        get() { throw new DOMException('浏览器禁用存储', 'SecurityError') }
+      })
+    })
+    await page.goto(url)
+    await page.locator('#modal[open] [data-bank]').first().waitFor()
+    assert.equal(await page.locator('#intro').isVisible(), false)
+    const covers = page.locator('#modal [data-bank] img')
+    assert.equal(await covers.count(), 2)
+    await covers.evaluateAll(images => Promise.all(images.map(image => image.decode())))
+    await page.locator('#modal [data-bank="' + bank + '"]').click()
+    await test(page, () => page.evaluate(id => JSON.parse(localStorage.getItem('shiti.' + id)), bank))
+    assert.deepEqual(errors, [], '存在脚本错误或单文件外部依赖')
+  } finally {
+    await context.close()
+  }
+}
+
+const mode = (page, key) => page.locator('#modes [data-mode="' + key + '"]').click()
+const action = (page, key) => page.locator('#question [data-action="' + key + '"]').click()
+const choose = (page, key) => page.locator('#question [data-key="' + key + '"]').click()
+
+async function switchBank(page, bank) {
+  await page.locator('[data-action="subjects"]').first().click()
+  await page.locator('#modal [data-bank="' + bank + '"]').click()
+}
+
+async function assertCard(page, q) {
+  assert(await page.locator('#modes [data-mode="cards"][aria-pressed="true"]').isVisible())
+  const stem = await page.locator('#question .stem h2').innerText()
+  assert.equal(stem.replace(/\s/g, ''), q.q.replace(/\s/g, ''), '未恢复背题位置')
+  const key = page.locator('#question .verdict b').first()
+  assert(await key.isVisible(), '背题应直接显示答案')
+  assert.equal(await key.innerText(), q.ans)
+}
+
+async function checkReview(page, read) {
+  const list = questions('vue')
+  const correct = list[0].ans
+  const mistake = correct === 'A' ? 'B' : 'A'
+  await action(page, 'star')
+  await choose(page, mistake)
+  assert(await page.locator('#question .verdict .bad').isVisible())
+  await page.reload()
+  const saved = await read()
+  assert(saved.stars['0-0'] && saved.wrong['0-0'])
+  assert.equal(saved.answers['0-0'], mistake)
+  assert(await page.locator('#question .verdict .bad').isVisible())
+  await mode(page, 'wrong')
+  assert.equal(await page.locator('#question .explanation').count(), 0)
+  await choose(page, correct)
+  assert(await page.locator('#question .verdict .ok').isVisible())
+  const reviewed = await read()
+  assert.deepEqual(reviewed.wrong, {})
+  assert.equal(reviewed.answers['0-0'], mistake, '错题重练改写了原卷作答')
+  await mode(page, 'practice')
+  assert(await page.locator('#question .verdict .bad').isVisible())
+  for (let i = 0; i < 2; i++) {
+    await action(page, 'board')
+    await page.locator('#modal[open] [data-action="score"]').click()
+    const score = await page.locator('#modal[open]').innerText()
+    assert.match(score, /0\s*\/\s*104/, '错题重练改写了原卷成绩')
+    assert.deepEqual((await read()).wrong, {}, '重复评分重新加入了已掌握的错题')
+    await page.locator('#modal[open] [data-action="close"]').first().click()
+  }
+  await mode(page, 'stars')
+  await action(page, 'star')
+  assert(await page.locator('#question .placeholder').isVisible())
+  await mode(page, 'wrong')
+  assert(await page.locator('#question .placeholder').isVisible())
+  await mode(page, 'cards')
+  await action(page, 'again')
+  await assertCard(page, list[1])
+  await page.locator('#question .stem').click()
+  await assertCard(page, list[1])
+  await action(page, 'known')
+  const target = list[5]
+  await page.locator('[data-action="search"]').first().click()
+  await page.locator('input#query').fill(target.q)
+  await page.locator('[data-action="found"][data-id="' + target.id + '"]').click()
+  await assertCard(page, target)
+  await switchBank(page, 'ai')
+  await switchBank(page, 'vue')
+  await assertCard(page, target)
+  await page.reload()
+  await assertCard(page, target)
+  const db = await read()
+  assert.deepEqual(db.stars, {})
+  assert.deepEqual(db.wrong, {})
+  assert.equal(db.answers['0-0'], mistake)
+  assert.equal(db.answers['0-1'], undefined, '背题标记不应代替作答')
+  assert.equal(db.memory['0-0'], 'again')
+  assert.equal(db.memory['0-1'], 'known')
+  console.log('通过 · 错题重练保留原卷、重复评分、收藏、背题标记、搜索、跨科切换、刷新恢复')
+}
+
+async function checkKeyboard(page, read) {
+  // 这道题的完整答案是 ABCD，故意漏选，用于验证确认和判错。
+  const multi = questions('vue').find(q => q.type === 'multi')
+  await page.locator('#tabs [data-section="' + multi.id.split('-')[0] + '"]').click()
+  await page.keyboard.press('A')
+  await page.keyboard.press('B')
+  assert.deepEqual((await read()).answers[multi.id], ['A', 'B'])
+  assert(!await page.locator('#question .explanation').isVisible())
+  await page.keyboard.press('Enter')
+  assert(await page.locator('#question .verdict .bad').isVisible(), '按 Enter 未确认多选答案')
+  const db = await read()
+  assert(db.checked[multi.id] && db.wrong[multi.id])
+  assert.deepEqual(db.answers[multi.id], ['A','B'], '按 Enter 改变了已选项')
+  console.log('通过 · 多选键盘 A、B、Enter 确认及漏选判错')
+}
+
+async function checkVolatileStorage(page) {
+  await action(page, 'star')
+  await choose(page, questions('vue')[0].ans)
+  await switchBank(page, 'ai')
+  assert(!await page.locator('#question .explanation').isVisible(), '两科作答混淆')
+  await choose(page, questions('ai')[0].ans)
+  await switchBank(page, 'vue')
+  assert(await page.locator('#question .verdict .ok').isVisible(), '禁用存储后切科丢失作答')
+  assert.equal(await page.locator('#question .verdict b').first().innerText(), questions('vue')[0].ans)
+  assert.equal(await page.locator('#question [data-action="star"]').getAttribute('aria-pressed'), 'true')
+  console.log('通过 · 禁用 localStorage 后切科保留本页作答与收藏')
+}
+
+// 批量操作仅通过 DOM 事件，预期值来自源题库，避免复用页面的判题逻辑。
+function traverse({bank, list, cards}) {
+  const root = document.querySelector('#question')
+  const get = sel => root.querySelector(sel)
+  const all = sel => Array.from(root.querySelectorAll(sel))
+  const compact = text => text.replace(/\s+/g, '').replace(/（多选）$/, '').replace(/_+/g, '_')
+  const visible = el => !!el?.getClientRects().length && getComputedStyle(el).visibility !== 'hidden'
+  const write = (input, value) => {
+    input.value = value
+    input.dispatchEvent(new Event('input', {bubbles:true}))
+  }
+  for (const [index, q] of list.entries()) {
+    const check = (pass, reason) => {
+      if (!pass) throw Error([bank, cards ? '背题' : '练习', q.id, q.q, reason].join(' · '))
+    }
+    const click = selector => {
+      const el = get(selector)
+      check(visible(el) && !el.disabled, '控件不可用 ' + selector)
+      el.click()
+    }
+    check(compact(get('.stem h2').textContent) === compact(q.q), '题干或顺序不匹配')
+    const options = q.opts || (q.type === 'judge' && !cards ? ['正确','错误'] : [])
+    if (cards) {
+      check(visible(get('.explanation')), '进入背题未直接显示答案')
+      check(!get('[data-action="reveal"]'), '背题不应需要翻面')
+      if (get('details summary')) click('details summary')
+    }
+    const rendered = all('.choices .optionText')
+    check(rendered.length === options.length, '选项数量不正确')
+    options.forEach((option, i) => {
+      check(visible(rendered[i]) && compact(rendered[i].textContent) === compact(option), '选项 ' + (i+1) + ' 不符')
+    })
+    if (!cards) {
+      check(!visible(get('.explanation')), '练习提前显示答案')
+      if (q.type === 'short') {
+        write(get('textarea'), '自评 ' + q.id + ' <b>原文</b>')
+        click('[data-action="reveal"]')
+      } else if (q.type === 'fill') {
+        const values = q.ans.split('；')
+        const fields = all('input[data-pos]')
+        check(fields.length === values.length, '填空数量不符')
+        fields.forEach((el, i) => write(el, values[i]))
+        click('[data-action="check"]')
+      } else {
+        for (const letter of [...q.ans].reverse()) click('[data-action="choose"][data-key="' + letter + '"]')
+        if (q.type === 'multi') {
+          check(!visible(get('.explanation')), '多选未确认就判分')
+          click('[data-action="check"]')
+        }
+      }
+      if (!q.points) check(visible(get('.verdict .ok')), '正确答案未通过')
+    }
+    const explanation = get('.explanation')
+    check(visible(explanation), '答案不可见')
+    const text = compact(explanation.innerText)
+    if (q.points) {
+      check(q.points.every(p => text.includes(compact(p))), '参考要点缺失')
+    } else {
+      const key = get('.verdict b')
+      check(visible(key) && compact(key.innerText) === compact(q.ans), '答案与题库不一致')
+      if (cards && q.opts) for (const letter of q.ans) {
+        check(text.includes(compact(q.opts[letter.charCodeAt(0)-65])), '未展示正确选项原文')
+      }
+    }
+    check(text.includes(compact(q.tip)), '记忆要点缺失')
+    check(document.documentElement.scrollWidth <= innerWidth + 1, '横向溢出')
+    if (index + 1 < list.length) click('[data-action="next"]')
+  }
+}
+
+async function checkCollections(page, read) {
+  const q = questions('vue')[0]
+  const click = name=>page.locator('[data-action="'+name+'"]:visible').first().click()
+  await action(page,'star')
+  await choose(page, q.ans==='A'?'B':'A')
+  await mode(page,'wrong')
+  await click('studyList')
+  await assertCard(page,q)
+  await page.reload()
+  await assertCard(page,q)
+  await click('again')
+  await click('onlyAgain')
+  await assertCard(page,q)
+  await click('known')
+  await click('close')
+  assert((await read()).wrong[q.id], '背题不应移出错题本')
+  await mode(page,'stars')
+  await click('studyList')
+  await assertCard(page,q)
+  await click('star')
+  assert.deepEqual((await read()).stars,{})
+  await mode(page,'wrong')
+  await choose(page,q.ans)
+  await action(page,'next')
+  assert.match(await page.locator('#modal[open]').innerText(),/全部掌握/)
+  assert.deepEqual((await read()).wrong,{})
+  console.log('通过 · 背错题、待复习、背收藏、取消收藏、重练报告')
+}
+
+function checkTopics({list, topics}) {
+  const get = sel=>document.querySelector(sel)
+  const click = key=>get('[data-action="'+key+'"]').click()
+  const groups = [...new Set(topics)]
+  if (groups.length!==10 || topics.length!==list.length) throw Error('考点数量有误')
+  for (const label of groups) {
+    const subset = list.filter((_,i)=>topics[i]===label)
+    click('topics')
+    const art = get('[data-topic="'+label+'"] .studyArt')
+    if (!art?.clientWidth || !getComputedStyle(art).backgroundImage.includes('data:image/webp')) throw Error(label+' 缺少插画')
+    get('[data-topic="'+label+'"]').click()
+    const cells = [...document.querySelectorAll('#board .cell')]
+    if (cells.map(el=>el.dataset.id).join()!==subset.map(q=>q.id).join()) throw Error(label+' 题目归类或次序不符')
+    const count = subset.filter(q=>q.type!=='short').length
+    click('score')
+    if (!get('#modal .result h3').textContent.includes(count+' / '+count)) throw Error(label+' 专项计分错误')
+    click('close')
+    get('[data-mode="cards"]').click()
+    for (const [i,q] of subset.entries()) {
+      if (!get('.explanation') || get('#board .here')?.dataset.id!==q.id) throw Error(label+' 背题跳转或答案错误')
+      const trigger=get('.note [data-action=questionFigure]')
+      if (trigger?.dataset.id!==q.id) throw Error(label+' 图解关联错误')
+      trigger.click()
+      const fig=get('#modal[open] .questionFig')
+      if (!fig?.querySelector('svg')?.clientWidth || fig.dataset.question!==q.id ||
+        fig.querySelector('figcaption').textContent!==q.tip) throw Error(q.q+' 题图未对应')
+      if (!q.points && !fig.querySelector('.figureAnswer strong').textContent.endsWith(q.ans)) throw Error(q.q+' 图解答案不符')
+      if (q.q.includes('关于单文件组件') && !fig.querySelector('svg').textContent.includes('两个同级根节点')) throw Error('根节点示例缺失')
+      click('close')
+      if (i+1<subset.length) click('next')
+    }
+    click('cardReport')
+    if (!get('#modal .result h3').textContent.includes('0 / '+subset.length+' 题')) throw Error(label+' 记忆进度范围错误')
+    click('close')
+    click('whole')
+    get('[data-mode="practice"]').click()
+  }
+}
+
+async function checkAll(browser, bank, count, objective) {
+  const list = questions(bank)
+  assert.equal(list.length, count)
+  await withBank(browser, bank, async (page, read) => {
+    await page.evaluate(traverse, {bank, list, cards:false})
+    await page.keyboard.press('ArrowRight')
+    assert(!await page.locator('#modal[open]').isVisible(), '末题按右方向键不应交卷')
+    assert.equal(await page.locator('#question textarea').inputValue(), '自评 ' + list.at(-1).id + ' <b>原文</b>')
+    await action(page, 'next')
+    const score = (await page.locator('#modal[open]').innerText()).replace(/\s/g, '')
+    assert(score.includes('100%') && score.includes(objective + '/' + objective), score)
+    await page.locator('#modal[open] [data-action="close"]').first().click()
+    const before = await read()
+    assert.equal(Object.keys(before.answers).length, count)
+    assert.equal(Object.keys(before.checked).length, objective)
+    assert.deepEqual(before.wrong, {})
+    await page.reload()
+    assert.equal(await page.locator('#question textarea').inputValue(), '自评 ' + list.at(-1).id + ' <b>原文</b>')
+    await mode(page, 'cards')
+    await page.evaluate(traverse, {bank, list, cards:true})
+    const after = await read()
+    for (const key of ['answers','checked','wrong']) assert.deepEqual(after[key], before[key], '背题改变了 ' + key)
+    await mode(page,'practice')
+    await page.evaluate(checkTopics,{list,topics:require('./topics.json')[bank].flat()})
+    console.log('通过 · '+bank+' 全部考点的专练题序、成绩、背题与记忆进度')
+    console.log('通过 · ' + bank + ' 共 ' + count + ' 题，' + objective + ' 道客观题全部判对，逐题检查选项、背题答案和记忆要点')
+  })
+}
+
+async function main() {
+  const browser = await chromium.launch({channel:'chrome', headless:true})
+  try {
+    await withBank(browser, 'vue', checkReview)
+    await withBank(browser, 'vue', checkKeyboard)
+    await withBank(browser, 'vue', checkCollections)
+    await withBank(browser, 'vue', checkVolatileStorage, {blockStorage:true})
+    await checkAll(browser, 'vue', 121, 104)
+    await checkAll(browser, 'ai', 108, 93)
+  } finally {
+    await browser.close()
+  }
+}
+main().catch(error => { console.error(error); process.exitCode = 1 })

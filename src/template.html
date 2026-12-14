@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<meta name="theme-color" content="#f5f8f7">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="期末练习题">
+<meta name="format-detection" content="telephone=no">
+<title>期末练习题</title>
+<link rel="icon" href="data:,">
+<style>
+:root { --lake:url("LAKE_ASSET"); --views:url("STUDY_VIEWS"); --atlas:url("STUDY_ATLAS") }
+/* CSS */
+</style>
+<script>
+try {
+  const preferences = JSON.parse(localStorage.getItem('shiti.prefs') || '{}')
+  document.documentElement.dataset.theme = preferences.dark ? 'dark' : 'light'
+  if (sessionStorage.getItem('shiti.dawn')) document.documentElement.classList.add('visited')
+} catch {}
+</script>
+</head>
+<body>
+<button id="intro" aria-label="跳过开屏动画" data-action="skipIntro">
+  <span class="vista" aria-hidden="true"></span>
+  <canvas aria-hidden="true"></canvas>
+  <strong aria-hidden="true">期末练习题</strong>
+  <span class="skip" aria-hidden="true">跳过<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="m3 4 4 4-4 4m5-8 4 4-4 4"/></svg></span>
+</button>
+<header>
+  <div class="wrap topbar">
+    <nav id="modes" aria-label="学习模式"></nav>
+    <div class="utilities">
+      <button class="tool" data-action="search" aria-label="搜索本题库" title="搜索本题库" data-icon="search"></button>
+      <button class="topicTool" data-action="topics"><span data-icon="target"></span>考点专练</button>
+      <button class="tool" data-action="theme" id="theme"></button>
+      <span class="divider"></span>
+      <button class="tool" data-action="settings" aria-label="练习设置" title="练习设置" data-icon="settings"></button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section class="hero" aria-label="当前题库">
+    <div class="scenery" aria-hidden="true"></div>
+    <div class="course">
+      <div class="titleLine">
+        <h1 id="subject"></h1>
+        <button class="switchBank" data-action="subjects"><span data-icon="swap"></span>切换题库</button>
+      </div>
+      <div id="meta"></div>
+    </div>
+  </section>
+  <div id="workspace">
+    <section class="panel practice">
+      <div id="tabs" aria-label="选择题型"></div>
+      <div id="question"></div>
+    </section>
+    <aside class="panel" id="board" aria-label="题号导航"></aside>
+  </div>
+  <div class="hints" id="hints"></div>
+</main>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="sr" id="announce" role="status" aria-live="polite"></div>
+<noscript>请用已开启 JavaScript 的浏览器打开本练习。</noscript>
+<script>
+const BANKS = /* BANKS */
+/* INTRO */
+/* BACKUP */
+/* VISUALS */
+/* QUESTION_ART */
+/* APP */
+</script>
+</body>
+</html>
