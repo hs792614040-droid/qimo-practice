@@ -159,7 +159,6 @@ function scopedQuestions() {
   return all.filter(q=>(!topic||q.topic===topic) && (!source||db[source][q.id]))
 }
 function changeMode(nextMode, id, again=false, selectedTopic='', source='') {
-  cancelAutoNext()
   const fromHome = mode==='schedule'
   mode = nextMode
   if (fromHome || mode==='schedule') window.scrollTo(0,0)
@@ -190,7 +189,6 @@ function changeMode(nextMode, id, again=false, selectedTopic='', source='') {
   jump(id || db.positions[positionKey()])
 }
 function jump(id, top=true, edge=0) {
-  cancelAutoNext()
   item = pool.find(q => q.id === id) || pool[0]
   deck = sectioned() ? pool.filter(q => q.s === item.s) : pool.slice()
   if (item && !inExam() && db.shuffled[mode]) {
@@ -501,7 +499,6 @@ function renderBoard() {
   }
 }
 function showDialog(title,content,css='') {
-  cancelAutoNext()
   modal.className = css
   modal.innerHTML = `<div class="modalHead"><h2 id="modalTitle" tabindex="-1" autofocus>${title}</h2>${btn('close',icon('close',21),'tool','aria-label="关闭"')}</div>
     <div class="modalBody">${content}</div>`
@@ -709,14 +706,11 @@ function searchResults(value) {
   $('#results').innerHTML = `<p class="muted">${matches.length?'找到 '+matches.length+' 道题':'没有匹配的题目，试试更短的关键词。'}</p>` +
     matches.map(q=>btn('found',`${art(q.topic)}<span><small>${q.name} · 第 ${q.n+1} 题　${esc(q.topic)}</small>${esc(q.q)}</span>`, 'found', `data-id="${q.id}"`)).join('')
 }
-let autoNextTimer
-function cancelAutoNext() {
-  clearTimeout(autoNextTimer)
-}
-document.addEventListener('visibilitychange',cancelAutoNext)
 function check() {
   if (!complete(item,answer(item))) return toast('请先完成本题')
   const right = mark(item,answer(item))
+  // jump 会一起保存本题结果和下一题位置，无需先渲染本题解析。
+  if (right && mode==='practice' && prefs.instant && prefs.autoNext && !isLastQuestion()) return move(1)
   saveDB()
   if (mode==='wrong') render()
   else {
@@ -724,11 +718,7 @@ function check() {
     renderQuestion()
     renderBoard()
   }
-  if (right && mode==='practice' && prefs.instant && prefs.autoNext && !isLastQuestion()) {
-    // 只在本次判对时前进，回看已答题时保留当前位置。
-    cancelAutoNext()
-    autoNextTimer = setTimeout(()=>move(1),700)
-  } else ensureFeedback()
+  ensureFeedback()
 }
 function ensureFeedback() {
   const block = $('.explanation')
@@ -756,7 +746,6 @@ function choose(key) {
   $('.option[data-key="'+key+'"]')?.focus({preventScroll:true})
 }
 function retry() {
-  cancelAutoNext()
   if (checked(item)) {
     delete values().answers[item.id]
     delete values().checked[item.id]

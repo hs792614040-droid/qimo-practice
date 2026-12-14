@@ -139,9 +139,7 @@ async function checkReview(page, read) {
 async function checkAutoNext(page, read) {
   const list=questions('vue')
   const answer=id=>list.find(q=>q.id===id).ans
-  await page.clock.install()
   const expectPosition=async id=>{
-    await page.clock.fastForward(1100)
     assert.equal((await read()).positions.practice,id)
   }
   await choose(page,answer('0-0'))
@@ -151,14 +149,10 @@ async function checkAutoNext(page, read) {
   assert(await page.locator('#question .verdict .bad').isVisible())
   await action(page,'retry')
   await choose(page,answer('0-1'))
+  await expectPosition('0-2')
+  await action(page,'prev')
+  assert(await page.locator('#question .verdict .ok').isVisible())
   await action(page,'next')
-  await expectPosition('0-2')
-  await choose(page,answer('0-2'))
-  await action(page,'retry')
-  await expectPosition('0-2')
-  await choose(page,answer('0-2'))
-  await action(page,'board')
-  await page.locator('#modal [data-action=close]').click()
   await expectPosition('0-2')
   await page.locator('#tabs [data-section="1"]').click()
   for (const key of answer('1-0')) await choose(page,key)
@@ -180,7 +174,7 @@ async function checkAutoNext(page, read) {
   await page.locator('#tabs [data-section="2"]').click()
   await choose(page,answer('2-1'))
   await expectPosition('2-1')
-  console.log('通过 · 答对自动前进、答错停留、确认多选和填空、跨题型、手动操作取消及设置开关')
+  console.log('通过 · 答对立即前进、答错停留、确认多选和填空、跨题型、回看解析及设置开关')
 }
 
 async function checkKeyboard(page, read) {
@@ -206,6 +200,7 @@ async function checkVolatileStorage(page) {
   assert(!await page.locator('#question .explanation').isVisible(), '两科作答混淆')
   await choose(page, questions('ai')[0].ans)
   await switchBank(page, 'vue')
+  await action(page,'prev')
   assert(await page.locator('#question .verdict .ok').isVisible(), '禁用存储后切科丢失作答')
   assert.equal(await page.locator('#question .verdict b').first().innerText(), questions('vue')[0].ans)
   assert.equal(await page.locator('#question [data-action="star"]').getAttribute('aria-pressed'), 'true')
@@ -262,7 +257,11 @@ function traverse({bank, list, cards}) {
           click('[data-action="check"]')
         }
       }
-      if (!q.points) check(visible(get('.verdict .ok')), '正确答案未通过')
+      if (!q.points) {
+        check(document.querySelector('#board .here')?.dataset.id===list[index+1].id, '答对后没有立即进入下一题')
+        click('[data-action="prev"]')
+        check(visible(get('.verdict .ok')), '正确答案未通过')
+      }
     }
     const explanation = get('.explanation')
     check(visible(explanation), '答案不可见')
@@ -412,6 +411,7 @@ async function checkExam(browser,bank) {
     assert.equal(await page.locator('.option:not(:disabled)').count(),0)
     assert.equal(await page.locator('[data-action=retry]').count(),0)
     await mode(page,'practice')
+    await action(page,'prev')
     assert(await page.locator('#question .verdict .ok').isVisible())
     await mode(page,'exam')
     await page.evaluate(list=>{
