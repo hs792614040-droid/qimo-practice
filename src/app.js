@@ -70,7 +70,7 @@ function toast(message) {
 
 const modal = $('#modal')
 const prefs = {instant:true, dark:false, large:false, ...read('prefs', {})}
-const modes = {practice:'刷题练习', cards:'背题', wrong:'错题本', stars:'我的收藏', exam:'出套卷'}
+const modes = {schedule:'考试时间', practice:'刷题练习', cards:'背题', wrong:'错题本', stars:'我的收藏', exam:'出套卷'}
 const empty = () => ({answers:{}, checked:{}, wrong:{}, stars:{}, memory:{}, positions:{}, shuffled:{}, orders:{}})
 let bank, all, db, byID, mode, item, pool, deck, review, revealed
 let onlyAgain = false, topic = '', cardSource = ''
@@ -138,19 +138,18 @@ function getQuestions(b) {
     fields:s.key === 'fill' ? q.ans.split('；') : undefined
   })))
 }
-function loadBank(id, openExam=false) {
+function loadBank(id, initialMode='') {
   bank = BANKS[id]
   save('active', id)
   db = {...empty(), ...read(id,{})}
   all = getQuestions(bank)
   byID = new Map(all.map(q => [q.id,q]))
   if (db.exam && !validExam(db.exam,byID)) delete db.exam
-  document.title = bank.title + '练习题'
   updateTheme()
-  updateCountdown()
   $('#subject').textContent = bank.title
   $('#meta').innerHTML = `<span>${icon('book')}${bank.id==='ai'?'<span class="appName">Illustrator ·</span>':''}${bank.scope}</span><span>${icon('layers')}共 ${all.length} 题</span><span>${icon('grid')}${bank.sections.length} 种题型</span>`
-  if (openExam || db.mode==='exam') return changeMode('exam')
+  if (initialMode) return changeMode(initialMode)
+  if (db.mode==='exam') return changeMode('exam')
   const resume = db.mode==='cards'?'cards':'practice'
   changeMode(resume, null, false, db.topic, db.cardSource)
 }
@@ -159,10 +158,20 @@ function scopedQuestions() {
   return all.filter(q=>(!topic||q.topic===topic) && (!source||db[source][q.id]))
 }
 function changeMode(nextMode, id, again=false, selectedTopic='', source='') {
+  const fromHome = mode==='schedule'
   mode = nextMode
+  if (fromHome || mode==='schedule') window.scrollTo(0,0)
   onlyAgain = again
   topic = all.some(q=>q.topic===selectedTopic) ? selectedTopic : ''
   cardSource = cardMode() && ['wrong','stars'].includes(source)?source:''
+  // 首页不覆盖题库内最近使用的模式和题号。
+  if (mode==='schedule') {
+    pool = deck = []
+    item = null
+    render()
+    $('#announce').textContent = modes.schedule
+    return
+  }
   if (inExam()) {
     db.mode = mode
     pool = db.exam ? db.exam.ids.map(key=>byID.get(key)) : []
@@ -241,11 +250,21 @@ function renderCounts() {
   }
 }
 function render() {
+  const home = mode==='schedule'
+  document.title = home?'考试时间 · 期末练习题':bank.title+'练习题'
+  $('#schedulePage').hidden = !home
+  $('#studyPage').hidden = home
   $('#modes').innerHTML = Object.keys(modes).map(key => btn('mode',
-    icon(key,19)+'<span>'+modes[key]+'</span>'+(['wrong','stars'].includes(key)?'<small class="count"></small>':''),key===mode?'active':'',
-    `data-mode="${key}" aria-pressed="${mode===key}"`)).join('') +
-    btn('schedule',icon('calendar',19)+'<span>考试时间</span>','','aria-haspopup="dialog"')
+    icon(key==='schedule'?'calendar':key,19)+'<span>'+modes[key]+'</span>'+(['wrong','stars'].includes(key)?'<small class="count"></small>':''),key===mode?'active':'',
+    `data-mode="${key}" aria-pressed="${mode===key}"`)).join('')
   renderCounts()
+  if (home) {
+    renderSchedule()
+    updateCountdown()
+    return
+  }
+  $('#schedulePage').replaceChildren()
+  updateCountdown()
   const tabs = $('#tabs')
   $('#workspace').classList.toggle('examMode',inExam())
   if (inExam()) {
@@ -517,25 +536,46 @@ let countdownTimer
 function updateCountdown() {
   clearTimeout(countdownTimer)
   const now=Date.now()
-  paintClock($('.examTicker'),timetable.find(slot=>slot.id===bank.id),now)
-  if (modal.open && modal.classList.contains('scheduleDialog')) {
-    timetable.forEach(slot=>paintClock(modal.querySelector('[data-slot="'+slot.id+'"]'),slot,now))
-  }
+  if (mode==='schedule') {
+    timetable.forEach(slot=>paintClock($('#schedulePage [data-slot="'+slot.id+'"]'),slot,now))
+  } else paintClock($('.examTicker'),timetable.find(slot=>slot.id===bank.id),now)
   if (!document.hidden && timetable.some(slot=>now<slot.ends)) {
     countdownTimer=setTimeout(updateCountdown,1000-now%1000)
   }
 }
 document.addEventListener('visibilitychange',updateCountdown)
 window.addEventListener('pageshow',updateCountdown)
-function schedule() {
-  const cards=timetable.map(slot=>`<section class="examSlot" data-slot="${slot.id}">
-    <div class="slotHeading"><img src="${BANKS[slot.id].cover}" width="44" height="44" alt="">
-      <div><h3>${slot.name}</h3><time datetime="${slot.date}">${slot.day}</time></div></div>
-    <div class="slotTime"><span>${slot.start} – ${slot.end}</span><small>${(slot.ends-slot.opens)/60000} 分钟</small></div>
-    <div class="slotRemaining"><span data-phase></span><span data-clock role="timer"></span></div>
-  </section>`).join('')
-  showDialog(icon('calendar',22)+'考试时间',cards+'<p class="zoneNote">北京时间（UTC+8） · 倒计时依据设备时钟</p>','scheduleDialog')
-  updateCountdown()
+function courseProgress(b) {
+  const saved = bank===b ? db : {...empty(),...read(b.id,{})}
+  const list = getQuestions(b)
+  const done = list.filter(q=>complete(q,saved.answers[q.id])).length
+  const known = list.filter(q=>saved.memory[q.id]==='known').length
+  return {saved,total:list.length,done,known}
+}
+function renderSchedule() {
+  const cards=timetable.map(slot=>{
+    const b=BANKS[slot.id]
+    const {saved,total,done,known}=courseProgress(b)
+    const resume = saved.mode==='exam' && saved.exam ? (saved.exam.submitted?'查看答卷':'继续套卷') :
+      saved.mode==='cards'?'继续背题':done?'继续练习':'开始练习'
+    return `<article class="examSlot" data-slot="${slot.id}">
+      <div class="slotHeading">
+        <h2>${slot.name}</h2>
+        <time datetime="${slot.date}">${icon('calendar',16)}${slot.day}</time>
+        <div class="slotTime"><span>${slot.start} – ${slot.end}</span><small>${(slot.ends-slot.opens)/60000} 分钟</small></div>
+      </div>
+      <div class="slotBody">
+        <div class="slotRemaining"><span data-phase></span><span data-clock role="timer"></span></div>
+        <div class="slotFooter">
+          <div class="slotProgress"><img src="${b.cover}" width="36" height="36" alt="">
+            <div><span>已答 <b>${done}</b> / ${total}</span><span>已记住 ${known} 题</span></div></div>
+          ${btn('enterCourse',resume+icon('next',16),'slotAction',`data-bank="${slot.id}" aria-label="${slot.name}，${resume}"`)}
+        </div>
+      </div>
+    </article>`
+  }).join('')
+  $('#schedulePage').innerHTML=`<div class="scheduleHeading"><h1 id="scheduleTitle">考试时间</h1>
+    <span>北京时间 · UTC+8</span></div><div class="slotGrid">${cards}</div>`
 }
 function score() {
   const questions = pool.filter(objective)
@@ -593,20 +633,16 @@ function cardReport() {
     <div class="dialogButtons">${again?btn('onlyAgain','只看待复习','secondary'):''}
     ${btn('allCards',next?'继续背题':'从头回顾','primary',`data-id="${next?.id||scope[0].id}"`)}</div>`)
 }
-function subjects(firstVisit=false) {
-  showDialog(firstVisit?'选择题库':'切换题库', Object.values(BANKS).map(b=>{
-    const selected = !firstVisit && b===bank
-    const saved = bank===b ? db : {...empty(),...read(b.id,{})}
-    const list = getQuestions(b)
-    const done = list.filter(q=>complete(q,saved.answers[q.id])).length
-    const known = list.filter(q=>saved.memory[q.id]==='known').length
+function subjects() {
+  showDialog('切换题库', Object.values(BANKS).map(b=>{
+    const selected = b===bank
+    const {total,done,known}=courseProgress(b)
     return btn('bank',`<span class="bankTitle"><img class="subjectCover" src="${b.cover}" width="60" height="60" alt="">
-      <span><strong>${b.title}</strong><small>${b.id==='ai'?'Illustrator · ':''}${b.scope} · ${list.length} 题</small></span>
+      <span><strong>${b.title}</strong><small>${b.id==='ai'?'Illustrator · ':''}${b.scope} · ${total} 题</small></span>
       ${icon(selected?'check':'next',20)}</span>
-      <span class="bankStats"><span>已答 <b>${done}</b></span><span class="track"><span style="width:${done/list.length*100}%"></span></span><span>已记住 <b>${known}</b></span></span>`,
+      <span class="bankStats"><span>已答 <b>${done}</b></span><span class="track"><span style="width:${100*done/total}%"></span></span><span>已记住 <b>${known}</b></span></span>`,
       'bank'+(selected?' current':''),`data-bank="${b.id}"`)
   }).join('') + `<p class="muted">${canSave?'两科进度分别保存在此浏览器，下次打开可继续。':'当前浏览器无法保存，请在关闭前导出进度。'}</p>`,'bankDialog')
-  if (firstVisit) modal.addEventListener('close',()=>document.body.classList.remove('welcoming'),{once:true})
 }
 function topics(selected=cardMode()?'cards':'practice') {
   const cards = selected==='cards'
@@ -643,7 +679,7 @@ function settings() {
     toggle('large','大号文字','放大题目、选项和记忆要点。') +
     toggle('dark','深色模式','使用深色背景，适合夜间复习。') +
     `<div class="dialogButtons backups">${btn('exportProgress',icon('download',17)+'导出进度','secondary')}${btn('pickProgress',icon('upload',17)+'导入进度','secondary')}</div>` +
-    `<div class="settingRow">${btn('replay',icon('play',16)+'重播开屏','link')}${inExam()?
+    `<div class="settingRow">${btn('replay',icon('play',16)+'重播开屏','link')}${mode==='schedule'?'':inExam()?
       (db.exam?btn('examNew',icon('shuffle',16)+'换一套卷','link'):''):btn('reset',icon('reset',16)+'重做本卷','link danger')}</div>` +
     `<p class="muted">${canSave?'进度保存在当前浏览器。换设备或清理浏览器前，可导出两科进度备份。':'浏览器限制了存储，请在关闭前导出进度备份。'}</p>`)
 }
@@ -745,10 +781,6 @@ function finishIntro() {
   scene=null
   intro.querySelector('canvas').width=0
   try { sessionStorage.setItem('shiti.dawn','1') } catch {}
-  if (chooseOnStart) {
-    chooseOnStart = false
-    subjects(true)
-  }
 }
 function playIntro() {
   if (!motion()) return finishIntro()
@@ -775,7 +807,7 @@ function playIntro() {
 }
 
 const actions = {
-  schedule,
+  enterCourse(data){ loadBank(data.bank) },
   skipIntro:finishIntro,
   replay(){ modal.close(); playIntro() },
   close(){ modal.close() },
@@ -793,7 +825,7 @@ const actions = {
     changeMode(data.mode,retain?item?.id:null,false,retain||'')
   },
   subjects(){ subjects() },
-  bank(data){ modal.close(); if (bank.id!==data.bank) loadBank(data.bank,inExam()) },
+  bank(data){ modal.close(); if (bank.id!==data.bank) loadBank(data.bank,inExam()?'exam':'') },
   examLength(data,el){ el.closest('.examOptions').outerHTML=examOptions(+data.length) },
   startExam(data){ startExam(+data.length) },
   examNew, examFinish, examSubmit,
@@ -958,9 +990,7 @@ $('#question').addEventListener('touchend',e=>{
 },{passive:true})
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon,el.closest('.switchBank')?15:21))
 const lastBank = read('active', read('active.vue', read('active.ai', null)))
-let chooseOnStart = !Object.hasOwn(BANKS,lastBank)
-document.body.classList.toggle('welcoming',chooseOnStart)
-loadBank(chooseOnStart ? 'vue' : lastBank)
+loadBank(Object.hasOwn(BANKS,lastBank) ? lastBank : 'vue','schedule')
 if (!motion() || document.documentElement.classList.contains('visited')) finishIntro()
 else playIntro()
 

@@ -222,27 +222,6 @@ dialog {border:none; background:var(--card); color:var(--ink); width:min(440px,c
 dialog[open] {animation:appear .22s ease-out}
 dialog::backdrop {background:rgba(13,34,37,.38); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px)}
 [data-course=ai] dialog::backdrop {background:#311c1066}
-/* Keep the opening landscape in view until the first course is chosen. */
-.welcoming::before {content:""; position:fixed; inset:0; z-index:9; background:#e6f5ee var(--lake) 72% center/cover no-repeat}
-.welcoming .bankDialog::backdrop {background:transparent; -webkit-backdrop-filter:none; backdrop-filter:none}
-.welcoming .bankDialog {box-shadow:0 16px 80px #163c3730}
-[data-theme=dark] .welcoming::before {filter:brightness(.5) saturate(.8)}
-@media(min-width:910px) {
-  .welcoming .bankDialog {margin-left:max(8vw,(100vw - 1120px)/2)}
-  .welcoming .bankDialog .modalHead {padding:23px 20px 16px 30px}
-  .welcoming .bankDialog .modalBody {padding:5px 30px 28px}
-}
-@media(max-width:570px) {
-  .welcoming::before {bottom:auto; height:max(245px,calc(100dvh - 365px - env(safe-area-inset-bottom))); background-position:79% bottom}
-  .welcoming .bankDialog[open] {animation:rise .36s cubic-bezier(.18,.7,.36,1)}
-}
-@media(max-width:570px) and (min-height:715px) {
-  .welcoming::after {content:"期末练习题"; position:fixed; z-index:9; inset:calc(8svh + env(safe-area-inset-top) / 2) 0 auto;
-    text-align:center; font:700 clamp(28px,8.6vw,42px)/1.4 "Songti SC","STSong","SimSun",serif; color:#123d3b;
-    letter-spacing:.18em; padding-left:.18em; text-shadow:0 2px 20px #ffffe7aa}
-  [data-theme=dark] .welcoming::after {color:#fff7dc}
-}
-@keyframes rise {from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
 .modalHead {display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:1; background:var(--card); padding:17px 15px 12px 24px}
 #modalTitle {font-size:20px; outline:none}
 .modalBody {padding:5px 24px 24px}
@@ -728,25 +707,75 @@ body:has(#intro.playing) {overflow:hidden}
 [data-clock] b {display:inline-block; text-align:center; min-width:2ch; font-size:1.13em; font-weight:700; margin-right:2px}
 [data-clock] span:first-child b {min-width:1ch}
 .examTicker [data-clock] b {color:var(--dark)}
-@media(min-width:571px) {
-  .scheduleDialog {width:min(464px,calc(100% - 30px))}
+.scheduleHeading,.slotRemaining,.slotFooter,.slotTime,.slotProgress,.slotHeading time {display:flex; align-items:center}
+.scheduleHeading,.slotRemaining,.slotFooter {justify-content:space-between}
+.scheduleHeading {margin:12px 0 24px; align-items:baseline}
+.scheduleHeading h1 {font-size:30px}
+.scheduleHeading span {font-size:14px; color:var(--soft)}
+.slotGrid {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px}
+.examSlot {position:relative; border:1px solid var(--slotLine); background:var(--card); border-radius:var(--radius); overflow:hidden;
+  box-shadow:var(--shadow); color:var(--slotInk); --inset:clamp(20px,2vw,30px)}
+.examSlot[data-slot=ai] {--slotBg:#fff1de; --slotInk:#663819; --slotLine:#efddcb; --slotAction:#b9470e; --sceneY:100%}
+.examSlot[data-slot=vue] {--slotBg:#e0f5e9; --slotInk:#11463e; --slotLine:#cfe6db; --slotAction:#007e67; --sceneY:0%}
+[data-theme=dark] .examSlot[data-slot=ai] {--slotBg:#492c1b; --slotInk:#ffd1a6; --slotLine:#704728}
+[data-theme=dark] .examSlot[data-slot=vue] {--slotBg:#153e3b; --slotInk:#a4f2db; --slotLine:#35574d}
+.slotHeading {isolation:isolate; position:relative; padding:var(--inset); background:var(--slotBg); overflow:hidden;
+  min-height:clamp(144px,14vw,180px); display:flex; flex-direction:column; align-items:flex-start; justify-content:center}
+.slotHeading::before,.slotHeading::after {content:""; position:absolute; inset:0; z-index:-1}
+.slotHeading::before {background:var(--views) 82% var(--sceneY) / auto 203% no-repeat}
+.slotHeading::after {background:linear-gradient(95deg,var(--slotBg) 14%,transparent 77%);
+  background:linear-gradient(95deg,var(--slotBg) 0%,color-mix(in srgb,var(--slotBg) 90%,transparent) 36%,transparent 76%)}
+[data-theme=dark] .slotHeading::before {filter:brightness(.65)}
+.slotHeading h2 {font-size:clamp(19px,1.8vw,25px); line-height:1.4; letter-spacing:-.3px}
+.slotHeading time,.slotTime small,.slotRemaining {font-size:14px; font-weight:500}
+.slotHeading time {gap:6px; margin-top:9px}
+.slotTime {gap:12px; font-size:clamp(20px,1.9vw,27px); font-weight:700; margin-top:14px; line-height:1.3}
+.slotTime small {background:#ffffffbf; border-radius:7px; padding:4px 7px; font-size:13px}
+[data-theme=dark] .slotTime small {background:#0005}
+.slotBody {padding:0 var(--inset)}
+.slotRemaining {min-height:85px; gap:8px; color:var(--soft)}
+.slotRemaining [data-clock] {gap:clamp(7px,1.2vw,16px)}
+.slotRemaining b {font-size:clamp(24px,2.3vw,32px); color:var(--slotInk); margin-right:4px}
+.slotFooter {padding:20px 0; gap:8px; border-top:1px solid var(--line)}
+.slotProgress {gap:10px; line-height:1.6; color:var(--soft); font-size:13px}
+.slotProgress img {border-radius:10px}
+.slotProgress span {display:block}
+.slotProgress b {color:var(--ink)}
+.slotAction {gap:7px; min-height:44px; padding:0 17px; background:var(--slotAction); color:white; font-weight:600; border-radius:12px}
+.slotAction::after {content:""; position:absolute; inset:0}
+.slotAction:active:not(:disabled) {transform:none}
+@media(hover:hover) {
+  .slotAction:hover {box-shadow:inset 0 0 0 40px #0001}
 }
-.slotHeading img {border-radius:11px}
-.examSlot {border-radius:17px; padding:18px; border:1px solid var(--slotLine); color:var(--slotInk); background:var(--slotBg)}
-.examSlot+.examSlot {margin-top:14px}
-.examSlot[data-slot=ai] {--slotBg:#fff5e9; --slotInk:#783c19; --slotLine:#f3dbc1}
-.examSlot[data-slot=vue] {--slotBg:#edf9f4; --slotInk:#075c4c; --slotLine:#cde9df}
-[data-theme=dark] .examSlot[data-slot=ai] {--slotBg:#422c1e; --slotInk:#ffca99; --slotLine:#704728}
-[data-theme=dark] .examSlot[data-slot=vue] {--slotBg:#1a3732; --slotInk:#98ebd3; --slotLine:#35574d}
-.slotHeading,.slotTime,.slotRemaining {display:flex; align-items:center; gap:11px}
-.slotHeading h3 {font-size:16px; line-height:1.45}
-.slotHeading time,.slotTime small,.slotRemaining {font-size:13px; font-weight:500}
-.slotTime {font-size:26px; font-weight:700; margin:14px 0; line-height:1.3}
-.slotTime small {border:1px solid var(--slotLine); border-radius:7px; padding:3px 7px}
-.slotRemaining {justify-content:space-between; padding-top:12px; border-top:1px solid var(--slotLine)}
-.slotRemaining [data-clock] {gap:8px}
-.slotRemaining b {font-size:19px}
-.zoneNote {margin-top:16px; font-size:12px; text-align:center; color:var(--soft)}
+@media(max-width:850px) {
+  .slotGrid {gap:15px}
+  .slotRemaining [data-clock] {gap:7px}
+  .slotRemaining b {font-size:22px}
+}
+@media(max-width:760px) {
+  .scheduleHeading {margin:4px 0 15px}
+  .scheduleHeading h1 {font-size:23px}
+  .scheduleHeading span {font-size:12px}
+  .slotGrid {grid-template-columns:1fr}
+  .examSlot {--inset:18px}
+  .slotHeading {min-height:118px; padding-block:15px}
+  .slotHeading time {font-size:13px; margin-top:6px}
+  .slotHeading time svg {width:14px}
+  .slotTime {margin-top:10px; gap:8px; font-size:21px}
+  .slotTime small {font-size:12px; padding:3px 6px}
+  .slotRemaining {min-height:63px; font-size:13px}
+  .slotFooter {padding:13px 0}
+  .slotAction {min-height:41px; padding:0 14px}
+  .slotProgress {font-size:12px}
+}
+@media(max-width:370px) {
+  .examSlot {--inset:13px}
+  .slotHeading h2 {font-size:17px}
+  .slotRemaining [data-clock] {gap:4px}
+  .slotRemaining b {font-size:18px; margin-right:2px}
+  .slotTime {font-size:19px}
+  .slotProgress {gap:6px}
+}
 @media(min-width:761px) {
   .topbar {gap:18px}
   nav {gap:22px}
@@ -773,11 +802,6 @@ body:has(#intro.playing) {overflow:hidden}
 }
 @media(max-width:350px) {
   nav button {font-size:10.5px}
-  .slotHeading h3 {font-size:14px}
-  .examSlot {padding:13px}
-  .slotRemaining [data-clock] {gap:4px}
-  .slotRemaining b {font-size:16px}
-  .slotTime {font-size:21px}
 }
 @media(orientation:landscape) and (max-height:530px) {
   nav {gap:3px; max-width:none}

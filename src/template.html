@@ -41,6 +41,8 @@ try {
   </div>
 </header>
 <main class="wrap">
+  <section id="schedulePage" aria-labelledby="scheduleTitle" hidden></section>
+  <div id="studyPage" hidden>
   <section class="hero" aria-label="当前题库">
     <div class="scenery" aria-hidden="true"></div>
     <div class="course">
@@ -49,7 +51,7 @@ try {
         <button class="switchBank" data-action="subjects"><span data-icon="swap"></span>切换题库</button>
       </div>
       <div id="meta"></div>
-      <button class="examTicker" data-action="schedule" aria-haspopup="dialog" title="查看两科考试时间">
+      <button class="examTicker" data-action="mode" data-mode="schedule" title="查看两科考试时间">
         <span data-icon="calendar"></span><span data-phase></span><span data-clock></span><span data-icon="next"></span>
       </button>
     </div>
@@ -62,6 +64,7 @@ try {
     <aside class="panel" id="board" aria-label="题号导航"></aside>
   </div>
   <div class="hints" id="hints"></div>
+  </div>
 </main>
 <dialog id="modal" aria-labelledby="modalTitle"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
