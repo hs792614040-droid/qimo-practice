@@ -424,9 +424,47 @@ async function checkExam(browser,bank) {
   })
 }
 
+async function checkSchedule(page) {
+  const palette=()=>page.locator('meta[name=theme-color]').getAttribute('content')
+  const at=async time=>{
+    await page.clock.setFixedTime(new Date('2026-12-'+time+'+08:00'))
+    await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
+  }
+  const ticker=async ()=>(await page.locator('.examTicker').textContent()).trim()
+  await at('26T12:27:56')
+  assert.equal(await palette(),'#fbf7f1')
+  assert.equal(await ticker(),'距开考1天01时02分04秒')
+  await page.locator('#modes [data-mode=exam]+[data-action=schedule]').click()
+  const ai=page.locator('[data-slot=ai]'), vue=page.locator('[data-slot=vue]')
+  assert.equal(await ai.locator('time').textContent(),'2026年12月27日 星期日')
+  assert.equal(await vue.locator('time').textContent(),'2026年12月28日 星期一')
+  assert.equal(await ai.locator('.slotTime span').textContent(),'13:30 – 15:10')
+  assert.equal(await vue.locator('.slotTime span').textContent(),'08:30 – 10:10')
+  await at('27T13:29:59')
+  assert.equal(await ticker(),'距开考0天00时00分01秒')
+  await at('27T13:30:00')
+  assert.equal(await ai.locator('.slotRemaining').textContent(),'距结束0天01时40分00秒')
+  await at('27T15:10:00')
+  assert.equal(await ticker(),'考试已结束')
+  assert.equal(await vue.locator('.slotRemaining').textContent(),'距开考0天17时20分00秒')
+  await page.locator('#modal [data-action=close]').click()
+  await page.locator('#theme').click()
+  assert.equal(await palette(),'#201712')
+  await switchBank(page,'vue')
+  assert.equal(await palette(),'#121d1d')
+  await at('28T08:30:00')
+  assert.equal(await ticker(),'距结束0天01时40分00秒')
+  await at('28T10:10:00')
+  assert.equal(await ticker(),'考试已结束')
+  await page.locator('.examTicker').click()
+  assert.equal(await page.locator('.slotRemaining [data-clock]:visible').count(),0)
+  console.log('通过 · 两科配色、考试日期与星期、开考和结束时刻、倒计时与切科')
+}
+
 async function main() {
   const browser = await chromium.launch({channel:'chrome', headless:true})
   try {
+    await withBank(browser, 'ai', checkSchedule)
     await withBank(browser, 'vue', checkReview)
     await withBank(browser, 'vue', checkKeyboard)
     await withBank(browser, 'vue', checkCollections)

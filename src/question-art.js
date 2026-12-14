@@ -117,7 +117,7 @@ function drawQuestion(spec) {
       path('M249 22C267 65 201 63 239 113Q268 123 297 113C335 63 269 65 287 22Z',teal)+
       '<ellipse cx="268" cy="22" rx="19" ry="5" fill="#154840"/>'+text(176,55,'360°')+captions('半边剖面','绕转成形')],
     rotate:()=>[160,times(12,i=>`<g transform="rotate(${30*i} 180 65)">${rect(176,11,8,22,i?teal:orange,3)}</g>`)+tip('每次旋转 30°，原图加 11 个副本')],
-    fade:()=>[160,grad(teal,'#f1f9f6')+dot(92,65,43,teal)+rect(202,23,134,84,'url(#tint)')+captions('剪切 · 看边界','不透明度 · 看明暗')],
+    fade:()=>[160,grad(teal,bank.id==='ai'?'#fff5e9':'#f1f9f6')+dot(92,65,43,teal)+rect(202,23,134,84,'url(#tint)')+captions('剪切 · 看边界','不透明度 · 看明暗')],
     tabs:()=>[160,line('M169 18V117M274 18V117',teal,1)+group([['成分','含量','占比'],['蛋白质','6 g','10%'],['脂肪','3 g','5%']],(row,i)=>group(row,(s,j)=>text([64,197,297][j],37+i*33,s)))+tip('Tab 跳到固定制表位')],
     stroke:()=>[160,outline(92,66,34,ink,17)+outline(268,66,34,ink,17)+outline(268,66,34,gold,7)+arrow(154,66,204)+captions('粗线在下层','叠加细线在上层')]
   }

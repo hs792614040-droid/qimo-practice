@@ -19,7 +19,8 @@ function art(key) {
 
 // Native vector diagrams keep the labels sharp at any text zoom.
 function figureTools() {
-  const ink='#184b49', teal='#0c977f', green='#d8f3e8', apricot='#ffe2bd', orange='#ee8241', gold='#ffc45e', blue='#417dc6'
+  const ink=bank.id==='ai'?'#603820':'#184b49', green=bank.id==='ai'?'#f6e4d4':'#d8f3e8'
+  const teal='#0c977f', apricot='#ffe2bd', orange='#ee8241', gold='#ffc45e', blue='#417dc6'
   const text=(x,y,s,size=14,fill=ink)=>`<text x="${x}" y="${y}" font-size="${size}" font-weight="600" fill="${fill}" text-anchor="middle">${esc(s)}</text>`
   const rect=(x,y,w,h,fill=green,r=9)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}"/>`
   const dot=(x,y,r,fill)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`

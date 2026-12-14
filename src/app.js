@@ -1,5 +1,6 @@
 const $ = selector => document.querySelector(selector)
 const icons = {
+  calendar:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5',
   exam:'M5 3h10l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm9 0v5h5M8 11h5m-5 4 2 2 5-5',
   target:'M21 12a9 9 0 1 1-9-9m0 5a4 4 0 1 0 4 4m-4 0 6-6m-1-3v4h4',
   download:'M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',
@@ -145,7 +146,8 @@ function loadBank(id, openExam=false) {
   byID = new Map(all.map(q => [q.id,q]))
   if (db.exam && !validExam(db.exam,byID)) delete db.exam
   document.title = bank.title + '练习题'
-  $('.hero').dataset.course = id
+  updateTheme()
+  updateCountdown()
   $('#subject').textContent = bank.title
   $('#meta').innerHTML = `<span>${icon('book')}${bank.id==='ai'?'<span class="appName">Illustrator ·</span>':''}${bank.scope}</span><span>${icon('layers')}共 ${all.length} 题</span><span>${icon('grid')}${bank.sections.length} 种题型</span>`
   if (openExam || db.mode==='exam') return changeMode('exam')
@@ -241,7 +243,8 @@ function renderCounts() {
 function render() {
   $('#modes').innerHTML = Object.keys(modes).map(key => btn('mode',
     icon(key,19)+'<span>'+modes[key]+'</span>'+(['wrong','stars'].includes(key)?'<small class="count"></small>':''),key===mode?'active':'',
-    `data-mode="${key}" aria-pressed="${mode===key}"`)).join('')
+    `data-mode="${key}" aria-pressed="${mode===key}"`)).join('') +
+    btn('schedule',icon('calendar',19)+'<span>考试时间</span>','','aria-haspopup="dialog"')
   renderCounts()
   const tabs = $('#tabs')
   $('#workspace').classList.toggle('examMode',inExam())
@@ -479,6 +482,61 @@ function showDialog(title,content,css='') {
   if (!modal.open) modal.showModal()
   modal.scrollTop = 0
 }
+// 考试时刻固定为北京时间，倒计时基于绝对时间，切回前台时重新计算。
+const timetable = [
+  {id:'ai',name:'图形设计与制作',date:'2026-12-27',start:'13:30',end:'15:10'},
+  {id:'vue',name:'Vue 3 前端开发实战',date:'2026-12-28',start:'08:30',end:'10:10'}
+].map(slot=>{
+  const time = hhmm=>Date.parse(slot.date+'T'+hhmm+':00+08:00')
+  const [year,month,day] = slot.date.split('-').map(Number)
+  const week = '日一二三四五六'[new Date(Date.UTC(year,month-1,day)).getUTCDay()]
+  return {...slot,day:`${year}年${month}月${day}日 星期${week}`,opens:time(slot.start),ends:time(slot.end)}
+})
+function countdown(slot,now) {
+  if (now>=slot.ends) return {phase:'考试已结束',digits:[]}
+  const before = now<slot.opens
+  const seconds = Math.ceil(((before?slot.opens:slot.ends)-now)/1000)
+  const digits = [Math.floor(seconds/86400),Math.floor(seconds/3600)%24,Math.floor(seconds/60)%60,seconds%60]
+  return {phase:before?'距开考':'距结束',digits:digits.map((n,i)=>i?String(n).padStart(2,'0'):String(n))}
+}
+function paintClock(el,slot,now) {
+  const {phase,digits}=countdown(slot,now)
+  const label=el.querySelector('[data-phase]')
+  const clock=el.querySelector('[data-clock]')
+  if (label.textContent!==phase) {
+    label.textContent=phase
+    clock.hidden=!digits.length
+    clock.innerHTML=digits.map((_,i)=>`<span><b></b>${'天时分秒'[i]}</span>`).join('')
+  }
+  digits.forEach((digit,i)=>{
+    const field=clock.children[i].firstChild
+    if (field.textContent!==digit) field.textContent=digit
+  })
+}
+let countdownTimer
+function updateCountdown() {
+  clearTimeout(countdownTimer)
+  const now=Date.now()
+  paintClock($('.examTicker'),timetable.find(slot=>slot.id===bank.id),now)
+  if (modal.open && modal.classList.contains('scheduleDialog')) {
+    timetable.forEach(slot=>paintClock(modal.querySelector('[data-slot="'+slot.id+'"]'),slot,now))
+  }
+  if (!document.hidden && timetable.some(slot=>now<slot.ends)) {
+    countdownTimer=setTimeout(updateCountdown,1000-now%1000)
+  }
+}
+document.addEventListener('visibilitychange',updateCountdown)
+window.addEventListener('pageshow',updateCountdown)
+function schedule() {
+  const cards=timetable.map(slot=>`<section class="examSlot" data-slot="${slot.id}">
+    <div class="slotHeading"><img src="${BANKS[slot.id].cover}" width="44" height="44" alt="">
+      <div><h3>${slot.name}</h3><time datetime="${slot.date}">${slot.day}</time></div></div>
+    <div class="slotTime"><span>${slot.start} – ${slot.end}</span><small>${(slot.ends-slot.opens)/60000} 分钟</small></div>
+    <div class="slotRemaining"><span data-phase></span><span data-clock role="timer"></span></div>
+  </section>`).join('')
+  showDialog(icon('calendar',22)+'考试时间',cards+'<p class="zoneNote">北京时间（UTC+8） · 倒计时依据设备时钟</p>','scheduleDialog')
+  updateCountdown()
+}
 function score() {
   const questions = pool.filter(objective)
   const done = questions.filter(q => complete(q,db.answers[q.id]))
@@ -570,9 +628,11 @@ function topics(selected=cardMode()?'cards':'practice') {
     <p class="muted">${cards?'答案常显，背题标记与全卷同步。':'点击考点开始练习，作答同步，成绩单独统计。'}</p>`,'topicDialog')
 }
 function updateTheme() {
-  document.documentElement.dataset.theme = prefs.dark?'dark':'light'
+  const root = document.documentElement
+  root.dataset.course = bank.id
+  root.dataset.theme = prefs.dark?'dark':'light'
   document.body.classList.toggle('large',prefs.large)
-  document.querySelector('meta[name="theme-color"]').content = prefs.dark?'#121d1d':'#f5f8f7'
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--theme-color').trim()
   $('#theme').innerHTML = icon(prefs.dark?'sun':'moon',21)
   $('#theme').ariaLabel = $('#theme').title = prefs.dark?'切换浅色模式':'切换深色模式'
 }
@@ -715,6 +775,7 @@ function playIntro() {
 }
 
 const actions = {
+  schedule,
   skipIntro:finishIntro,
   replay(){ modal.close(); playIntro() },
   close(){ modal.close() },
@@ -896,7 +957,6 @@ $('#question').addEventListener('touchend',e=>{
   if (Math.abs(dx)>75 && Math.abs(dx)>Math.abs(dy)*2.5) move(dx<0?1:-1)
 },{passive:true})
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon,el.closest('.switchBank')?15:21))
-updateTheme()
 const lastBank = read('active', read('active.vue', read('active.ai', null)))
 let chooseOnStart = !Object.hasOwn(BANKS,lastBank)
 document.body.classList.toggle('welcoming',chooseOnStart)

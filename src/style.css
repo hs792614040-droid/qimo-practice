@@ -1,4 +1,5 @@
 :root {
+  --theme-color:#f5f8f7;
   --page:#f4f7f6; --card:#fff; --ink:#172a2b; --text:#304043; --soft:#607174; --muted:#778789;
   --green:#00846b; --solid:#00876d; --dark:#006b57; --mint:#e6f7f0; --pastel:#f1faf6;
   --line:#e5ebe9; --edge:#dce5e3; --light:#f3f6f5; --dot:#dce3e1; --outline:#5fc5a9;
@@ -11,10 +12,25 @@
 }
 :root[data-theme="dark"] {
   color-scheme:dark;
+  --theme-color:var(--page);
   --page:#121d1d; --card:#1b2929; --ink:#e6f3ee; --text:#d0dfdb; --soft:#a0b6b1; --muted:#95aba5;
   --green:#65d8b6; --solid:#087d67; --dark:#8de4ca; --mint:#1f453d; --pastel:#1a3732;
   --line:#2c3e3c; --edge:#394c49; --light:#233432; --dot:#52635f; --outline:#419c83;
   --bad:#ff9b94; --redbg:#452e2e; --rededge:#984e4a; --gold:#f8b653; --blue:#92bff7; --bluebg:#243957;
+}
+/* 图形设计 · 沿用画架横幅的杏色纸张、橙色枫叶与深棕木色。 */
+:root[data-course=ai] {
+  --theme-color:var(--page);
+  --page:#fbf7f1; --ink:#35251c; --text:#49372d; --soft:#796252; --muted:#896f5d;
+  --green:#ad440e; --solid:#bc4b11; --dark:#8e390f; --mint:#ffe8d2; --pastel:#fff5e9;
+  --line:#efe5da; --edge:#e8d9ca; --light:#f8f2eb; --dot:#e0d1c4; --outline:#dd8951;
+  --shadow:0 4px 16px #743a110a,0 1px 2px #743a1106;
+}
+:root[data-course=ai][data-theme=dark] {
+  --page:#201712; --card:#2e221b; --ink:#fff1e1; --text:#f1dfcf; --soft:#ceb6a4; --muted:#bea491;
+  --green:#ffad6b; --solid:#b84b14; --dark:#ffc895; --mint:#58351f; --pastel:#422c1e;
+  --line:#45342a; --edge:#60493b; --light:#392b22; --dot:#725747; --outline:#cf824e;
+  --shadow:0 4px 16px #1409001a;
 }
 * {box-sizing:border-box}
 body,h1,h2,h3,p {margin:0}
@@ -51,10 +67,10 @@ main {padding-block:26px calc(30px + var(--nav) + env(safe-area-inset-bottom))}
 .hero .scenery {inset:0 0 auto auto; width:auto; max-width:100%; aspect-ratio:4.3;
   background:var(--views) 89% 18% / auto 292% no-repeat;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 32%); mask-image:linear-gradient(90deg,transparent,#000 32%)}
-.hero[data-course=ai] .scenery {background-position:89% 85%}
-[data-theme=light] .hero[data-course=ai] {background:#fff1de; color:#603820}
-[data-theme=light] .hero[data-course=ai]::after {background:linear-gradient(90deg,#fff1de 1%,#fff1dec9 29%,transparent 64%)}
-[data-theme=light] .hero[data-course=ai] :is(.switchBank,#meta) {color:#78472a}
+[data-course=ai] .hero .scenery {background-position:89% 85%}
+[data-theme=light][data-course=ai] .hero {background:#fff1de; color:#603820}
+[data-theme=light][data-course=ai] .hero::after {background:linear-gradient(90deg,#fff1de 1%,#fff1dec9 29%,transparent 64%)}
+[data-theme=light][data-course=ai] .hero :is(.switchBank,#meta) {color:#78472a}
 .hero::after {content:""; z-index:-1; background:linear-gradient(90deg,#e0f5e9aa 0%,#e0f5e982 26%,transparent 56%)}
 [data-theme=dark] .hero {color:#f3fff7; background:#1b4541}
 [data-theme=dark] .scenery {filter:brightness(.68) saturate(.86)}
@@ -65,6 +81,10 @@ h1 {font-size:clamp(27px,2.5vw,34px); letter-spacing:-.5px; line-height:1.35; fo
 [data-theme=dark] .switchBank {background:#152f2ba8; border-color:#ffffff45; color:inherit}
 #meta {gap:0; margin-top:17px; color:#375e55; font-size:14px; font-weight:500}
 [data-theme=dark] #meta {color:#d3eee3}
+[data-theme=dark][data-course=ai] .hero {background:#492c1b; color:var(--ink)}
+[data-theme=dark][data-course=ai] .hero::after {background:linear-gradient(95deg,#492c1b 2%,#492c1bc9 36%,transparent 78%)}
+[data-theme=dark][data-course=ai] .switchBank {background:#24150da8}
+[data-theme=dark][data-course=ai] #meta {color:var(--text)}
 #meta span {gap:8px}
 #meta span+span::before {content:""; height:13px; width:1px; background:currentColor; opacity:.24; margin:0 11px 0 19px}
 #workspace {display:grid; grid-template-columns:minmax(0,1fr) 326px; gap:22px; align-items:start; margin-top:22px; scroll-margin-top:14px}
@@ -137,6 +157,7 @@ textarea {width:100%; resize:vertical; display:block; font-size:var(--size); pad
 .legend span {gap:6px}
 .legend i {width:9px; height:9px; border-radius:50%; background:var(--dot)}
 .legend .good {background:#2eb28d}
+[data-course=ai] .legend .good {background:var(--green)}
 .legend .miss {background:#ed8179}
 .legend .done {background:#7ba6d7}
 .cells {display:grid; grid-template-columns:repeat(6,1fr); gap:10px; max-height:354px; overflow-y:auto; scrollbar-width:thin; padding:2px; margin:-2px}
@@ -194,11 +215,13 @@ textarea {width:100%; resize:vertical; display:block; font-size:var(--size); pad
   color:white; background:#132d2bed; padding:11px 19px; opacity:0; max-width:90%; width:max-content; text-align:center;
   transform:translate(-50%,8px); transition:opacity .2s,transform .2s; pointer-events:none}
 #toast.visible {opacity:1; transform:translate(-50%,0)}
+[data-course=ai] #toast {background:#482b19f2}
 body:has(dialog[open]) {overflow:hidden}
 dialog {border:none; background:var(--card); color:var(--ink); width:min(440px,calc(100% - 32px)); max-width:100%; padding:0;
   border-radius:22px; box-shadow:0 18px 110px #071f2d30; max-height:84vh; max-height:84dvh; overscroll-behavior:contain}
 dialog[open] {animation:appear .22s ease-out}
 dialog::backdrop {background:rgba(13,34,37,.38); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px)}
+[data-course=ai] dialog::backdrop {background:#311c1066}
 /* Keep the opening landscape in view until the first course is chosen. */
 .welcoming::before {content:""; position:fixed; inset:0; z-index:9; background:#e6f5ee var(--lake) 72% center/cover no-repeat}
 .welcoming .bankDialog::backdrop {background:transparent; -webkit-backdrop-filter:none; backdrop-filter:none}
@@ -249,7 +272,10 @@ dialog::backdrop {background:rgba(13,34,37,.38); -webkit-backdrop-filter:blur(5p
 .bank.current {color:var(--green)}
 .bankDialog,.topicDialog {width:min(480px,calc(100% - 32px))}
 .bankDialog .bank {display:block; padding:17px; border:1px solid var(--edge); border-radius:17px; background:linear-gradient(125deg,var(--pastel),var(--card) 86%)}
-.bankDialog [data-bank=ai] {background:linear-gradient(125deg,#f6a33314,var(--card) 86%)}
+.bankDialog [data-bank=ai] {--pastel:#fff5e9; --solid:#bc4b11; --green:#ad440e; --outline:#dd8951}
+.bankDialog [data-bank=vue] {--pastel:#f1faf6; --solid:#00876d; --green:#00846b; --outline:#5fc5a9}
+[data-theme=dark] .bankDialog [data-bank=ai] {--pastel:#422c1e; --solid:#b84b14; --green:#ffad6b; --outline:#cf824e}
+[data-theme=dark] .bankDialog [data-bank=vue] {--pastel:#1a3732; --solid:#087d67; --green:#65d8b6; --outline:#419c83}
 .bankDialog .bank.current,.topicCard.current {border-color:var(--outline); box-shadow:0 0 0 1px var(--outline)}
 .bankDialog .bank+.bank {margin-top:14px}
 .bankTitle,.bankStats {display:flex; align-items:center; gap:15px}
@@ -287,6 +313,7 @@ dialog::backdrop {background:rgba(13,34,37,.38); -webkit-backdrop-filter:blur(5p
 .learningFig {margin:0; line-height:1.8; font-size:var(--size); color:var(--text)}
 .learningFig h3 {font-size:1.12em; font-weight:650}
 .learningFig svg {width:100%; height:auto; margin:14px 0; border-radius:16px; background:#f1f9f6}
+[data-course=ai] .learningFig svg {background:#fff5e9}
 .questionFig {overflow-wrap:anywhere}
 .figureSource {color:var(--soft); font-size:13px; margin-bottom:3px}
 .figureStem {line-height:1.65; color:var(--ink); font-weight:550}
@@ -347,8 +374,10 @@ body:has(#intro.playing) {overflow:hidden}
   .tool:hover,.cell:hover,.secondary:hover:not(:disabled) {background:var(--mint); color:var(--green)}
   nav button:hover,.link:hover,.types button:hover,.bank:hover,.found:hover {color:var(--green)}
   .primary:hover {background:#00745e}
+  [data-course=ai] .primary:hover {background:#a43d09}
   button.option:hover:not(:disabled) {background:var(--pastel); border-color:var(--outline)}
   .switchBank:hover {background:#fff; color:#154636}
+  [data-course=ai] .switchBank:hover {color:#603820}
   .bankDialog .bank:hover,.topicCard:hover {color:var(--green); border-color:var(--outline); background:var(--pastel)}
   .presets button:hover {background:var(--mint); color:var(--green)}
 }
@@ -447,8 +476,9 @@ body:has(#intro.playing) {overflow:hidden}
   .hero::after {background:linear-gradient(95deg,#e1f5e9 0%,#e1f5e9c9 42%,transparent 78%)}
   [data-theme=dark] .hero::after {background:linear-gradient(95deg,#153e3b 0%,#153e3bae 50%,transparent 91%)}
   .hero .scenery {aspect-ratio:3.03; background-size:auto 203%; background-position:78% 0%}
-  .hero[data-course=ai] .scenery {background-position:78% 100%}
-  [data-theme=light] .hero[data-course=ai]::after {background:linear-gradient(90deg,#fff1de 0%,#fff1deeb 39%,transparent 76%)}
+  [data-course=ai] .hero .scenery {background-position:78% 100%}
+  [data-theme=light][data-course=ai] .hero::after {background:linear-gradient(90deg,#fff1de 0%,#fff1deeb 39%,transparent 76%)}
+  [data-theme=dark][data-course=ai] .hero::after {background:linear-gradient(95deg,#492c1b 0%,#492c1bd9 46%,transparent 89%)}
   #meta .appName {display:none}
   h1 {font-size:clamp(19px,5.5vw,24px); letter-spacing:-.3px}
   .titleLine {display:block}
@@ -623,6 +653,8 @@ body:has(#intro.playing) {overflow:hidden}
 .mix2 {background:#668dda}
 .mix3 {background:#9673cd}
 .mix4 {background:#e16d86}
+[data-course=ai] .mix0 {background:#c65318}
+[data-course=ai] .mix1 {background:#efa443}
 .mixLabels {gap:5px; justify-content:space-between; margin-top:12px; font-size:13px; color:var(--soft); flex-wrap:wrap}
 .mixLabels span {gap:4px}
 .mixLabels i {width:8px; height:8px; border-radius:50%}
@@ -642,6 +674,8 @@ body:has(#intro.playing) {overflow:hidden}
 .pointReview b {flex:none; font-size:13px; margin:0}
 .examMode button.option.selected {background:var(--bluebg); border-color:var(--blue); color:var(--text)}
 .examMode .selected .letter {background:#446fa1}
+[data-course=ai] .examMode button.option.selected {background:var(--pastel); border-color:var(--outline); color:var(--dark)}
+[data-course=ai] .examMode .selected .letter {background:var(--solid)}
 .examMode #board .boardFooter {gap:10px; flex-wrap:wrap}
 .examMode .wide {min-width:120px; padding-inline:8px}
 .examReport .metric b {width:94px; white-space:nowrap}
@@ -683,6 +717,73 @@ body:has(#intro.playing) {overflow:hidden}
   nav button {font-size:12px}
   .utilities .topicTool {padding:0 4px}
   .utilities .tool,.utilities [data-action=search] {width:34px}
+}
+/* 考试时间 */
+.examTicker {display:flex; gap:6px; margin-top:13px; padding:6px 10px; min-height:34px; border-radius:10px;
+  color:inherit; font-size:13px; font-weight:550; background:#ffffffb8; border:1px solid #fff9; white-space:nowrap}
+.examTicker svg {width:16px; height:16px}
+.examTicker [data-icon=next] svg {width:13px; height:13px; opacity:.7}
+[data-theme=dark] .examTicker {background:#0004; border-color:#ffffff30}
+[data-clock] {display:inline-flex; align-items:baseline; gap:4px; font-variant-numeric:tabular-nums; white-space:nowrap}
+[data-clock] b {display:inline-block; text-align:center; min-width:2ch; font-size:1.13em; font-weight:700; margin-right:2px}
+[data-clock] span:first-child b {min-width:1ch}
+.examTicker [data-clock] b {color:var(--dark)}
+@media(min-width:571px) {
+  .scheduleDialog {width:min(464px,calc(100% - 30px))}
+}
+.slotHeading img {border-radius:11px}
+.examSlot {border-radius:17px; padding:18px; border:1px solid var(--slotLine); color:var(--slotInk); background:var(--slotBg)}
+.examSlot+.examSlot {margin-top:14px}
+.examSlot[data-slot=ai] {--slotBg:#fff5e9; --slotInk:#783c19; --slotLine:#f3dbc1}
+.examSlot[data-slot=vue] {--slotBg:#edf9f4; --slotInk:#075c4c; --slotLine:#cde9df}
+[data-theme=dark] .examSlot[data-slot=ai] {--slotBg:#422c1e; --slotInk:#ffca99; --slotLine:#704728}
+[data-theme=dark] .examSlot[data-slot=vue] {--slotBg:#1a3732; --slotInk:#98ebd3; --slotLine:#35574d}
+.slotHeading,.slotTime,.slotRemaining {display:flex; align-items:center; gap:11px}
+.slotHeading h3 {font-size:16px; line-height:1.45}
+.slotHeading time,.slotTime small,.slotRemaining {font-size:13px; font-weight:500}
+.slotTime {font-size:26px; font-weight:700; margin:14px 0; line-height:1.3}
+.slotTime small {border:1px solid var(--slotLine); border-radius:7px; padding:3px 7px}
+.slotRemaining {justify-content:space-between; padding-top:12px; border-top:1px solid var(--slotLine)}
+.slotRemaining [data-clock] {gap:8px}
+.slotRemaining b {font-size:19px}
+.zoneNote {margin-top:16px; font-size:12px; text-align:center; color:var(--soft)}
+@media(min-width:761px) {
+  .topbar {gap:18px}
+  nav {gap:22px}
+}
+@media(min-width:761px) and (max-width:1200px) {
+  nav {gap:14px}
+  .topbar {gap:9px}
+  .utilities [data-action=search]::after {display:none}
+  .utilities [data-action=search] {width:38px; padding:0; justify-content:center}
+}
+@media(min-width:761px) and (max-width:949px) {
+  nav {gap:12px}
+  nav button {font-size:13px}
+  nav button svg {display:none}
+}
+@media(max-width:760px) {
+  .examTicker {margin-top:8px; padding:4px 8px; min-height:29px; gap:4px; font-size:12px; align-self:flex-start}
+  .examTicker [data-clock] {gap:3px}
+}
+@media(max-width:570px) {
+  .examTicker {order:4}
+  .hero .scenery {aspect-ratio:2.55}
+  .hero {padding-block:13px}
+}
+@media(max-width:350px) {
+  nav button {font-size:10.5px}
+  .slotHeading h3 {font-size:14px}
+  .examSlot {padding:13px}
+  .slotRemaining [data-clock] {gap:4px}
+  .slotRemaining b {font-size:16px}
+  .slotTime {font-size:21px}
+}
+@media(orientation:landscape) and (max-height:530px) {
+  nav {gap:3px; max-width:none}
+  nav button {font-size:12px}
+  .topbar {gap:5px}
+  .examTicker {margin-top:6px}
 }
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {animation:none!important; transition:none!important; scroll-behavior:auto!important}
