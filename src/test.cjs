@@ -319,6 +319,82 @@ async function checkAll(browser, bank, count, objective) {
   })
 }
 
+async function checkExam(browser,bank) {
+  await withBank(browser,bank,async (page,read)=>{
+    const list=questions(bank)
+    const first=list[0]
+    await choose(page,first.ans)
+    const practice=(await read()).answers
+    await page.locator('#modes [data-mode="stars"] + [data-mode="exam"]').click()
+    await action(page,'startExam')
+    const draft=(await read()).exam
+    assert.equal(draft.ids.length,25)
+    assert.deepEqual(draft.answers,{})
+    const q=list.find(q=>q.id===draft.ids[0])
+    await choose(page,q.ans)
+    await choose(page,q.ans==='B'?'A':'B')
+    await action(page,'next')
+    await page.reload()
+    assert.equal((await read()).exam.current,draft.ids[1])
+    assert.deepEqual((await read()).exam.ids,draft.ids)
+    assert.equal(await page.locator('#question .explanation').count(),0)
+    await action(page,'examFinish')
+    assert.match(await page.locator('#modal').innerText(),/24 题/)
+    await page.locator('#modal [data-action=jump]').click()
+    assert.equal((await read()).exam.submitted,false)
+    await action(page,'examFinish')
+    await page.locator('[data-action=examSubmit]').click()
+    assert.equal(await page.locator('#modal .ring b').innerText(),'0 分')
+    assert((await read()).wrong[q.id])
+    assert.deepEqual((await read()).answers,practice)
+    await page.locator('#modal .cell.miss').first().click()
+    assert(await page.locator('.verdict .bad').isVisible())
+    assert.equal(await page.locator('.option:not(:disabled)').count(),0)
+    assert.equal(await page.locator('[data-action=retry]').count(),0)
+    await mode(page,'practice')
+    assert(await page.locator('#question .verdict .ok').isVisible())
+    await mode(page,'exam')
+    await page.evaluate(list=>{
+      const get=s=>document.querySelector(s)
+      const press=s=>get(s).click()
+      const saved=()=>JSON.parse(localStorage.getItem('shiti.'+JSON.parse(localStorage.getItem('shiti.active')))).exam
+      const click=a=>press('#question [data-action="'+a+'"]')
+      for (const size of [25,10,50]) {
+        const old=saved()
+        press('#tabs [data-action=examNew]')
+        press('#modal [data-action=examLength][data-length="'+size+'"]')
+        press('#modal [data-action=startExam]')
+        const exam=saved()
+        const items=exam.ids.map(id=>list.find(q=>q.id===id))
+        if (exam.submitted || Object.keys(exam.answers).length || new Set(items.map(q=>q.q)).size!==size ||
+          JSON.stringify(old.ids)===JSON.stringify(exam.ids)) throw Error('新卷状态异常')
+        for (const [i,q] of items.entries()) {
+          if(saved().current!==q.id || q.type==='short') throw Error('题序或题型不符')
+          if(q.type==='fill') {
+            q.ans.split('；').forEach((value,n)=>{
+              const field=get('#question [data-pos="'+n+'"]')
+              field.value=value
+              field.dispatchEvent(new Event('input',{bubbles:true}))
+            })
+          } else {
+            for (const ch of q.ans) press('#question [data-key="'+ch+'"]')
+          }
+          if(get('#question .explanation, #question .right, #question .incorrect, #question [data-action=reveal], #board .cell.good')) throw Error('提前批改')
+          if(i+1<size) click('next')
+        }
+        click('examFinish')
+        press('#modal [data-action=examSubmit]')
+        if(get('#modal .ring b').textContent!=='100 分'||!saved().submitted) throw Error('满分判分错误')
+        press('#modal [data-action=close]')
+      }
+    },list)
+    await page.reload()
+    assert.equal((await read()).exam.submitted,true)
+    assert.deepEqual((await read()).answers,practice)
+    console.log('通过 · '+bank+' 三种卷长、无重复、续答、漏答提醒、错题、试卷锁定与百分制批改')
+  })
+}
+
 async function main() {
   const browser = await chromium.launch({channel:'chrome', headless:true})
   try {
@@ -328,6 +404,8 @@ async function main() {
     await withBank(browser, 'vue', checkVolatileStorage, {blockStorage:true})
     await checkAll(browser, 'vue', 121, 104)
     await checkAll(browser, 'ai', 108, 93)
+    await checkExam(browser, 'vue')
+    await checkExam(browser, 'ai')
   } finally {
     await browser.close()
   }

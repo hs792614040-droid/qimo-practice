@@ -602,6 +602,74 @@ body:has(#intro.playing) {overflow:hidden}
   .utilities .tool {width:40px}
   .utilities [data-action=search] {flex:none; width:40px}
 }
+.examTotal,.itemPoints {font-size:14px; color:var(--soft); white-space:nowrap}
+.examOptions {max-width:560px; margin:0 auto; padding:24px 0 30px}
+.paperDialog .examOptions {padding:0}
+.paperIntro,.examSizes,.mixLabels,.mixLabels span,.mixBar {display:flex; align-items:center}
+.paperIntro {justify-content:space-between; gap:10px}
+.paperIntro .studyArt {width:76px}
+.paperIntro p {font-size:15px; color:var(--soft); margin-top:2px}
+.paperIntro b {font-size:21px; color:var(--green)}
+.examSizes {gap:10px; margin:20px 0 22px}
+.examSize {flex:1; flex-direction:column; gap:4px; padding:13px 0; color:var(--text); border:1px solid var(--edge); border-radius:13px}
+.examSize strong {font-size:18px}
+.examSize small {font-size:13px; color:var(--soft)}
+.examSize[aria-pressed=true] {background:var(--pastel); color:var(--green); border-color:var(--green); box-shadow:inset 0 0 0 .5px var(--green)}
+.examSize[aria-pressed=true] small {color:inherit}
+.mixBar {height:8px; border-radius:10px; overflow:hidden; gap:3px}
+.mixBar i {height:100%}
+.mix0 {background:#159b80}
+.mix1 {background:#e79a42}
+.mix2 {background:#668dda}
+.mix3 {background:#9673cd}
+.mixLabels {gap:5px; justify-content:space-between; margin-top:12px; font-size:13px; color:var(--soft); flex-wrap:wrap}
+.mixLabels span {gap:4px}
+.mixLabels i {width:8px; height:8px; border-radius:50%}
+.mixLabels b {color:var(--ink)}
+.paperRules,.replaceNotice {color:var(--soft); font-size:14px; line-height:1.8; margin-top:18px}
+.replaceNotice {color:var(--bad); margin-top:8px}
+.examOptions .primary {width:100%; margin-top:20px}
+.examMode .legend {justify-content:flex-start; gap:24px}
+.examMode button.option.selected {background:var(--bluebg); border-color:var(--blue); color:var(--text)}
+.examMode .selected .letter {background:#446fa1}
+.examMode #board .boardFooter {gap:10px; flex-wrap:wrap}
+.examMode .wide {min-width:120px; padding-inline:8px}
+.examReport .metric b {width:80px}
+.examReport .ring b {font-size:17px}
+.examIssues {margin-top:15px; display:flex; align-items:baseline; gap:10px; font-size:14px; color:var(--soft)}
+.examIssues>span {flex:none}
+.examIssues>div {display:flex; gap:6px; flex-wrap:wrap}
+.examIssues .cell {width:40px; height:40px}
+@media(min-width:761px) and (max-width:1200px) {
+  .topbar {gap:14px}
+  nav {gap:17px}
+  nav button {font-size:14px; gap:5px}
+  .utilities [data-action=search] {width:auto}
+}
+@media(min-width:761px) and (max-width:870px) {
+  nav {gap:10px}
+  nav button {font-size:13px}
+  nav .count {font-size:10px; padding:0 3px; min-width:14px}
+}
+@media(max-width:760px) {
+  .examOptions {padding:18px 0 21px}
+  .paperIntro .studyArt {width:64px}
+  .examSizes {gap:7px; margin:16px 0 19px}
+  .paperIntro h2 {font-size:18px}
+  .itemPoints {font-size:13px}
+}
+@media(max-width:375px) {
+  .mixLabels {font-size:12px}
+  .mixLabels span {gap:3px}
+  .examMode .collection b {font-size:14px}
+  .examMode .collection .link {font-size:13px}
+}
+@media(orientation:landscape) and (max-height:530px) and (max-width:680px) {
+  nav {gap:0}
+  nav button {font-size:12px}
+  .utilities .topicTool {padding:0 4px}
+  .utilities .tool,.utilities [data-action=search] {width:34px}
+}
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {animation:none!important; transition:none!important; scroll-behavior:auto!important}
   #intro {display:none!important}

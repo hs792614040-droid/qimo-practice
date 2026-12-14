@@ -615,6 +615,74 @@ body:has(#intro.playing) {overflow:hidden}
   .utilities .tool {width:40px}
   .utilities [data-action=search] {flex:none; width:40px}
 }
+.examTotal,.itemPoints {font-size:14px; color:var(--soft); white-space:nowrap}
+.examOptions {max-width:560px; margin:0 auto; padding:24px 0 30px}
+.paperDialog .examOptions {padding:0}
+.paperIntro,.examSizes,.mixLabels,.mixLabels span,.mixBar {display:flex; align-items:center}
+.paperIntro {justify-content:space-between; gap:10px}
+.paperIntro .studyArt {width:76px}
+.paperIntro p {font-size:15px; color:var(--soft); margin-top:2px}
+.paperIntro b {font-size:21px; color:var(--green)}
+.examSizes {gap:10px; margin:20px 0 22px}
+.examSize {flex:1; flex-direction:column; gap:4px; padding:13px 0; color:var(--text); border:1px solid var(--edge); border-radius:13px}
+.examSize strong {font-size:18px}
+.examSize small {font-size:13px; color:var(--soft)}
+.examSize[aria-pressed=true] {background:var(--pastel); color:var(--green); border-color:var(--green); box-shadow:inset 0 0 0 .5px var(--green)}
+.examSize[aria-pressed=true] small {color:inherit}
+.mixBar {height:8px; border-radius:10px; overflow:hidden; gap:3px}
+.mixBar i {height:100%}
+.mix0 {background:#159b80}
+.mix1 {background:#e79a42}
+.mix2 {background:#668dda}
+.mix3 {background:#9673cd}
+.mixLabels {gap:5px; justify-content:space-between; margin-top:12px; font-size:13px; color:var(--soft); flex-wrap:wrap}
+.mixLabels span {gap:4px}
+.mixLabels i {width:8px; height:8px; border-radius:50%}
+.mixLabels b {color:var(--ink)}
+.paperRules,.replaceNotice {color:var(--soft); font-size:14px; line-height:1.8; margin-top:18px}
+.replaceNotice {color:var(--bad); margin-top:8px}
+.examOptions .primary {width:100%; margin-top:20px}
+.examMode .legend {justify-content:flex-start; gap:24px}
+.examMode button.option.selected {background:var(--bluebg); border-color:var(--blue); color:var(--text)}
+.examMode .selected .letter {background:#446fa1}
+.examMode #board .boardFooter {gap:10px; flex-wrap:wrap}
+.examMode .wide {min-width:120px; padding-inline:8px}
+.examReport .metric b {width:80px}
+.examReport .ring b {font-size:17px}
+.examIssues {margin-top:15px; display:flex; align-items:baseline; gap:10px; font-size:14px; color:var(--soft)}
+.examIssues>span {flex:none}
+.examIssues>div {display:flex; gap:6px; flex-wrap:wrap}
+.examIssues .cell {width:40px; height:40px}
+@media(min-width:761px) and (max-width:1200px) {
+  .topbar {gap:14px}
+  nav {gap:17px}
+  nav button {font-size:14px; gap:5px}
+  .utilities [data-action=search] {width:auto}
+}
+@media(min-width:761px) and (max-width:870px) {
+  nav {gap:10px}
+  nav button {font-size:13px}
+  nav .count {font-size:10px; padding:0 3px; min-width:14px}
+}
+@media(max-width:760px) {
+  .examOptions {padding:18px 0 21px}
+  .paperIntro .studyArt {width:64px}
+  .examSizes {gap:7px; margin:16px 0 19px}
+  .paperIntro h2 {font-size:18px}
+  .itemPoints {font-size:13px}
+}
+@media(max-width:375px) {
+  .mixLabels {font-size:12px}
+  .mixLabels span {gap:3px}
+  .examMode .collection b {font-size:14px}
+  .examMode .collection .link {font-size:13px}
+}
+@media(orientation:landscape) and (max-height:530px) and (max-width:680px) {
+  nav {gap:0}
+  nav button {font-size:12px}
+  .utilities .topicTool {padding:0 4px}
+  .utilities .tool,.utilities [data-action=search] {width:34px}
+}
 @media(prefers-reduced-motion:reduce) {
   *,*::before,*::after {animation:none!important; transition:none!important; scroll-behavior:auto!important}
   #intro {display:none!important}
@@ -978,13 +1046,16 @@ function parseBackup(text) {
     keys.every(key => Object.hasOwn(value,key))
   const verify = ok => { if (!ok) throw Error('备份格式不匹配') }
   verify(exact(data,['format','version','exportedAt','active','banks']))
-  verify(data.format === 'shiti-progress' && data.version === 1 && ids.includes(data.active))
+  verify(data.format === 'shiti-progress' && [1,2].includes(data.version) && ids.includes(data.active))
   verify(typeof data.exportedAt === 'string' && new Date(data.exportedAt).toISOString() === data.exportedAt)
   verify(exact(data.banks,ids))
   for (const id of ids) {
     const saved = data.banks[id]
     const questions = new Map(getQuestions(BANKS[id]).map(q => [q.id,q]))
-    verify(exact(saved,progressKeys) && progressKeys.every(key => record(saved[key])))
+    verify(exact(saved,data.version===1?progressKeys:[...progressKeys,'exam']) && progressKeys.every(key => record(saved[key])))
+    if (data.version===2 && saved.exam!==null) {
+      verify(exact(saved.exam,['ids','answers','submitted','current']) && validExam(saved.exam,questions))
+    }
     for (const [key,value] of Object.entries(saved.answers)) {
       verify(validBackupAnswer(questions.get(key),value))
     }
@@ -1018,9 +1089,10 @@ function exportProgress() {
     for (const id of Object.keys(BANKS)) {
       const saved = id === bank.id ? db : read(id,{})
       banks[id] = Object.fromEntries(progressKeys.map(key => [key,saved[key] ?? {}]))
+      banks[id].exam = saved.exam || null
     }
     const now = new Date()
-    const text = JSON.stringify({format:'shiti-progress',version:1,exportedAt:now.toISOString(),active:bank.id,banks})
+    const text = JSON.stringify({format:'shiti-progress',version:2,exportedAt:now.toISOString(),active:bank.id,banks})
     const file = new Blob([text],{type:'application/json'})
     if (file.size > backupLimit) return backupError('无法导出进度','备份超过 1 MB，请检查作答内容是否过长。')
     try { parseBackup(text) } catch {
@@ -1068,7 +1140,7 @@ function pickProgress() {
       }).join('')
       const time = new Date(data.exportedAt).toLocaleString('zh-CN')
       showDialog('恢复两科进度？',`<p>备份时间 ${esc(time)}</p>${rows}
-        <p class="muted">恢复会覆盖本机两科的作答、错题、收藏和背题记录，无法撤销。练习设置保持不变。</p>
+        <p class="muted">恢复会覆盖本机两科的作答、错题、收藏、背题记录${data.version===2?'和当前套卷':''}，无法撤销。练习设置保持不变。</p>
         <div class="dialogButtons">${btn('close','取消','secondary')}${btn('restoreProgress','确认恢复','primary')}</div>`)
       backupPreviews.set(modal.querySelector('[data-action="restoreProgress"]'),data)
       $('#modalTitle').focus()
@@ -1089,7 +1161,7 @@ function restoreProgress() {
   backupPreviews.delete(button)
   const undo = []
   try {
-    const changes = Object.keys(BANKS).map(id => [id,{...empty(),...data.banks[id]}])
+    const changes = Object.keys(BANKS).map(id => [id,{...empty(),exam:read(id,{}).exam,...data.banks[id]}])
     changes.push(['active',data.active])
     for (const [key,value] of changes) {
       const raw = localStorage.getItem('shiti.' + key)
@@ -1359,8 +1431,138 @@ function drawQuestion(spec) {
   return [160,learningFigures()[spec][2]]
 }
 
+// 套卷单独保存固定的题号顺序和作答，不读写平时练习的成绩。
+const inExam = () => mode==='exam'
+const examPoints = () => 100 / db.exam.ids.length
+const examSizes = [10,25,50]
+const examPlans = {
+  vue:{10:[4,1,2,3],25:[10,2,6,7],50:[20,2,14,14]},
+  ai:{10:[4,2,4],25:[10,5,10],50:[20,10,20]}
+}
+function validExam(paper, questions) {
+  if (!paper || !Array.isArray(paper.ids) || !examSizes.includes(paper.ids.length) ||
+      !paper.ids.includes(paper.current) || typeof paper.submitted!=='boolean' ||
+      !paper.answers || typeof paper.answers!=='object' || Array.isArray(paper.answers)) return false
+  const seen = new Set()
+  for (const id of paper.ids) {
+    const q = questions.get(id)
+    if (!q || !objective(q) || seen.has(normal(q.q))) return false
+    seen.add(normal(q.q))
+  }
+  return Object.entries(paper.answers).every(([id,v])=>paper.ids.includes(id) && validBackupAnswer(questions.get(id),v))
+}
+function examGroups(size) {
+  return examPlans[bank.id][size].map((n,i)=>({n,name:bank.sections[i].name,section:i}))
+}
+function examHeader() {
+  if (!db.exam) return `<b>${icon('exam',20)}随机组卷</b><span class="examTotal">交卷后自动批改</span>`
+  const done = db.exam.submitted
+  return `<b>${icon('exam',19)}${done?'本卷 '+examStats().score+' 分':'随机套卷 · 100 分'}</b>`+
+    btn('examNew',icon('shuffle',16)+(done?'再出一套':'换一套'),'link accent')
+}
+function examOptions(size) {
+  const plan = examGroups(size)
+  const choices = examSizes.map((n,i)=>btn('examLength',
+    `<strong>${n} 题</strong><small>${['快速测验','标准套卷','综合套卷'][i]}</small>`,
+    'examSize',`data-length="${n}" aria-pressed="${size===n}"`)).join('')
+  const mix = plan.map(({n,name},i)=>`<span><i class="mix${i}"></i>${name} <b>${n}</b></span>`).join('')
+  const bar = plan.map(({n},i)=>`<i class="mix${i}" style="flex:${n}"></i>`).join('')
+  return `<div class="examOptions">
+    <div class="paperIntro"><div><h2>${db.exam?esc(bank.title):'选择套卷题量'}</h2>
+    <p>满分 <b>100</b> 分 · 每题 ${100/size} 分</p></div>${art('score')}</div>
+    <div class="examSizes" role="group" aria-label="选择题量">${choices}</div>
+    <div class="examMix"><div class="mixBar">${bar}</div><div class="mixLabels">${mix}</div></div>
+    <p class="paperRules">从当前题库随机抽取客观题，同卷不重复。多选和填空须整题答对才得分。交卷前可修改答案。</p>
+    ${db.exam?`<p class="replaceNotice">开始新卷将替换当前${db.exam.submitted?'答卷':'未提交的套卷和作答'}。</p>`:''}
+    ${btn('startExam',icon('shuffle',18)+'随机出卷 · '+size+' 题','primary',`data-length="${size}"`)}
+  </div>`
+}
+function examNew() {
+  showDialog('再出一套',examOptions(db.exam.ids.length),'paperDialog')
+}
+function startExam(size) {
+  if (!inExam() || !examSizes.includes(size)) return
+  const ids = [], seen = new Set()
+  for (const {n,section} of examGroups(size)) {
+    // 先洗牌，再按题干去重。相同题干的两种选项顺序都有机会入卷。
+    const candidates = all.filter(q=>q.s===section && objective(q) && !caveats[bank.id].has(q.id))
+    let left = n
+    while (left && candidates.length) {
+      const i = Math.floor(Math.random()*candidates.length)
+      const [q] = candidates.splice(i,1)
+      const key = normal(q.q)
+      if (seen.has(key)) continue
+      seen.add(key)
+      ids.push(q.id)
+      left--
+    }
+    if (left) return showDialog('暂时无法出卷','<p>本题库可用题目不足，请选择较短的套卷。</p>')
+  }
+  db.exam = {ids,current:ids[0],answers:{},submitted:false}
+  modal.close()
+  changeMode('exam')
+}
+function examFooter(first,last) {
+  const done = db.exam.submitted
+  const action = done?'查看成绩':'提交试卷'
+  return btn('prev',icon('prev',17)+'上一题','secondary',first?'disabled':'')+
+    (last?btn('board',icon('grid',16)+'答题卡','link'):btn('examFinish',action,'link accent'))+
+    (last?btn('examFinish',action,'primary'):btn('next','下一题'+icon('next',17),'primary'))
+}
+function examStats() {
+  const right=[], errors=[], skipped=[]
+  for (const q of pool) {
+    const result=grade(q,answer(q))
+    if (result===null) skipped.push(q)
+    else if (result) right.push(q)
+    else errors.push(q)
+  }
+  return {right,errors,skipped,score:right.length*examPoints()}
+}
+function examFinish() {
+  if (!inExam() || !db.exam) return
+  if (db.exam.submitted) return examReport()
+  const missing=pool.filter(q=>!complete(q,answer(q)))
+  const pending = missing.length
+  const total = pool.length
+  const tip = pending ? `还有 <strong class="bad">${pending} 题</strong>未答完，交卷后这些题计 0 分。` :
+    `已答完全部 ${total} 题，满分 100 分。`
+  showDialog('确认交卷？',`<p>${tip}提交后将自动批改，不能再修改答案。</p>
+    <div class="dialogButtons">${pending?btn('jump','继续未答题','secondary',`data-id="${missing[0].id}"`):btn('close','继续检查','secondary')}
+    ${btn('examSubmit','确认交卷','primary')}</div>`)
+}
+function examSubmit() {
+  if (!inExam() || !db.exam || db.exam.submitted) return
+  db.exam.submitted = true
+  for (const q of examStats().errors) db.wrong[q.id] = true
+  saveDB()
+  render()
+  examReport()
+}
+function examReport() {
+  const {right,errors,skipped,score}=examStats()
+  const rows=examGroups(pool.length).map(({name,section})=>{
+    const total=pool.filter(q=>q.s===section).length
+    if (!total) return ''
+    const n=right.filter(q=>q.s===section).length
+    return `<div class="metric"><span>${name}</span><div class="track"><div style="width:${n/total*100}%"></div></div><b>${n*examPoints()} / ${total*examPoints()} 分</b></div>`
+  }).join('')
+  const list=(label,questions,cls)=>questions.length?`<div class="examIssues"><span>${label}</span><div>${
+    questions.map(q=>btn('jump',pool.indexOf(q)+1,'cell '+cls,`data-id="${q.id}" aria-label="查看第 ${pool.indexOf(q)+1} 题解析"`)).join('')}</div></div>`:''
+  showDialog(art('score')+'套卷成绩',`<div class="result">
+    <div class="ring" style="--percent:${score}%"><b>${score} 分</b></div>
+    <div><h3>答对 ${right.length} / ${pool.length} 题</h3>
+    <p>满分 100 分 · 每题 ${examPoints()} 分</p></div></div>
+    ${rows}
+    ${list('答错',errors,'miss')}${list('未答完',skipped,'')}
+    <p class="muted">${score===100?'全部答对！可回看解析或再出一套。':
+      (errors.length?'答错的题已收入错题本。':'')+'点击题号查看本题作答和解析。'}</p>
+    <div class="dialogButtons">${btn('jump','查看答卷','secondary',`data-id="${pool[0].id}"`)}${btn('examNew','再出一套','primary')}</div>`,'examReport')
+}
+
 const $ = selector => document.querySelector(selector)
 const icons = {
+  exam:'M5 3h10l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm9 0v5h5M8 11h5m-5 4 2 2 5-5',
   target:'M21 12a9 9 0 1 1-9-9m0 5a4 4 0 1 0 4 4m-4 0 6-6m-1-3v4h4',
   download:'M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',
   upload:'M12 15V3m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',
@@ -1429,7 +1631,7 @@ function toast(message) {
 
 const modal = $('#modal')
 const prefs = {instant:true, dark:false, large:false, ...read('prefs', {})}
-const modes = {practice:'刷题练习', cards:'背题', wrong:'错题本', stars:'我的收藏'}
+const modes = {practice:'刷题练习', cards:'背题', wrong:'错题本', stars:'我的收藏', exam:'出套卷'}
 const empty = () => ({answers:{}, checked:{}, wrong:{}, stars:{}, memory:{}, positions:{}, shuffled:{}, orders:{}})
 let bank, all, db, byID, mode, item, pool, deck, review, revealed
 let onlyAgain = false, topic = '', cardSource = ''
@@ -1437,13 +1639,13 @@ const saveDB = () => save(bank.id, db)
 const sectioned = () => !topic && !cardSource && !onlyAgain && (mode === 'practice' || mode === 'cards')
 const positionKey = () => [mode,cardSource,topic].filter(Boolean).join('-')
 const cardMode = () => mode === 'cards'
-const practiceNow = () => prefs.instant || mode === 'wrong'
+const practiceNow = () => !inExam() && (prefs.instant || mode === 'wrong')
 const isMissing = q => q.ans === null
 const objective = q => !isMissing(q) && q.type !== 'short'
 const valid = q => !isMissing(q)
-const values = () => mode === 'wrong' ? review : db
+const values = () => inExam() ? db.exam : mode === 'wrong' ? review : db
 const answer = q => values().answers[q.id]
-const checked = q => Boolean(values().checked[q.id])
+const checked = q => inExam() ? db.exam.submitted : Boolean(values().checked[q.id])
 const normal = value => String(value ?? '').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,'')
 function equivalent(value, expected) {
   const actual = normal(value)
@@ -1497,16 +1699,18 @@ function getQuestions(b) {
     fields:s.key === 'fill' ? q.ans.split('；') : undefined
   })))
 }
-function loadBank(id) {
+function loadBank(id, openExam=false) {
   bank = BANKS[id]
   save('active', id)
   db = {...empty(), ...read(id,{})}
   all = getQuestions(bank)
   byID = new Map(all.map(q => [q.id,q]))
+  if (db.exam && !validExam(db.exam,byID)) delete db.exam
   document.title = bank.title + '练习题'
   $('.hero').dataset.course = id
   $('#subject').textContent = bank.title
   $('#meta').innerHTML = `<span>${icon('book')}${bank.id==='ai'?'<span class="appName">Illustrator ·</span>':''}${bank.scope}</span><span>${icon('layers')}共 ${all.length} 题</span><span>${icon('grid')}${bank.sections.length} 种题型</span>`
+  if (openExam || db.mode==='exam') return changeMode('exam')
   const resume = db.mode==='cards'?'cards':'practice'
   changeMode(resume, null, false, db.topic, db.cardSource)
 }
@@ -1519,6 +1723,11 @@ function changeMode(nextMode, id, again=false, selectedTopic='', source='') {
   onlyAgain = again
   topic = all.some(q=>q.topic===selectedTopic) ? selectedTopic : ''
   cardSource = cardMode() && ['wrong','stars'].includes(source)?source:''
+  if (inExam()) {
+    db.mode = mode
+    pool = db.exam ? db.exam.ids.map(key=>byID.get(key)) : []
+    return jump(db.exam?.current)
+  }
   if (cardSource && !scopedQuestions().length) cardSource = ''
   if (mode==='practice' || mode==='cards') {
     db.mode = mode
@@ -1532,7 +1741,7 @@ function changeMode(nextMode, id, again=false, selectedTopic='', source='') {
 function jump(id, top=true, edge=0) {
   item = pool.find(q => q.id === id) || pool[0]
   deck = sectioned() ? pool.filter(q => q.s === item.s) : pool.slice()
-  if (item && db.shuffled[mode]) {
+  if (item && !inExam() && db.shuffled[mode]) {
     const key = positionKey() + (sectioned() ? item.s : onlyAgain?'-again':'-all')
     const saved = db.orders[key] || []
     let ids = saved.filter(k => deck.some(q => q.id === k))
@@ -1549,7 +1758,8 @@ function jump(id, top=true, edge=0) {
     deck = ids.map(k => byID.get(k))
     if (edge) item = edge > 0 ? deck[0] : deck[deck.length-1]
   }
-  if (item && !onlyAgain) db.positions[positionKey()] = item.id
+  if (item && inExam()) db.exam.current = item.id
+  else if (item && !onlyAgain) db.positions[positionKey()] = item.id
   revealed = false
   saveDB()
   render()
@@ -1568,6 +1778,7 @@ function move(step, explicit=false) {
     return jump(list[step > 0 ? 0 : list.length-1].id, true, step)
   }
   if (step < 0) return
+  if (inExam()) return explicit?examFinish():toast('已到本卷最后一题')
   if (mode === 'practice') {
     if (!explicit) return toast('已到最后一题，可点击「提交评分」查看成绩')
     return score()
@@ -1595,7 +1806,11 @@ function render() {
     `data-mode="${key}" aria-pressed="${mode===key}"`)).join('')
   renderCounts()
   const tabs = $('#tabs')
-  if (sectioned()) {
+  $('#workspace').classList.toggle('examMode',inExam())
+  if (inExam()) {
+    tabs.className = 'collection'
+    tabs.innerHTML = examHeader()
+  } else if (sectioned()) {
     tabs.className = 'types'
     tabs.innerHTML = bank.sections.map((s,i)=>btn('section',
       `${s.name}<small>${s.items.length}</small>`, item.s===i?'current':'',
@@ -1612,6 +1827,11 @@ function render() {
         btn('home','返回练习','link'))
   }
   $('#workspace').classList.toggle('empty', !item)
+  if (inExam() && !item) {
+    $('#question').innerHTML = examOptions(25)
+    $('#board').innerHTML = $('#hints').innerHTML = ''
+    return
+  }
   if (!item) {
     const msg = mode === 'stars' ? '点题目旁的星标，就能在这里集中复习。' :
       onlyAgain ? '背题时选择「再复习」，就能把题目放在这里。' : '答错的客观题会自动加入这里，重练答对后移出。'
@@ -1640,13 +1860,15 @@ function questionHTML(q) {
 function toolRow() {
   const favorite = db.stars[item.id], random = db.shuffled[mode]
   const index = deck.indexOf(item)+1
-  const stamp = `<span class="tag">${esc(topic?item.name+' · 第 '+(item.n+1)+' 题':item.topic)}</span>`
+  const stamp = inExam() ? '' : `<span class="tag">${esc(topic?item.name+' · 第 '+(item.n+1)+' 题':item.topic)}</span>`
+  const ordering = inExam() ? `<span class="itemPoints">${examPoints()} 分 / 题</span>` :
+    btn('order',icon(random?'shuffle':'list',17)+'<span>'+(random?'随机练习':'顺序练习')+'</span>',
+        'link '+(random?'accent':''), `aria-label="${random?'切换顺序练习':'切换随机练习'}" title="${random?'切换顺序练习':'切换随机练习'}"`)
   return `<div class="qHeader">
     <div class="ord"><b>${String(index).padStart(2,'0')}</b><span>/</span>${deck.length}</div>${stamp}
     ${btn('board',icon('grid',16)+(cardMode()?'进度':'答题卡'),'mobileBoard')}
     <div class="controls">
-    ${btn('order',icon(random?'shuffle':'list',17)+'<span>'+(random?'随机练习':'顺序练习')+'</span>',
-        'link '+(random?'accent':''), `aria-label="${random?'切换顺序练习':'切换随机练习'}" title="${random?'切换顺序练习':'切换随机练习'}"`)}
+    ${ordering}
     <i class="divider"></i>
     ${btn('star',icon('stars',19)+'<span>'+(favorite?'已收藏':'收藏')+'</span>',
         'link '+(favorite?'starred':''),`aria-label="${favorite?'取消收藏':'收藏本题'}" aria-pressed="${!!favorite}"`)}
@@ -1682,7 +1904,8 @@ const caveats = {
 }
 function explanation(q, v, result) {
   const caveat = caveats[bank.id].has(q.id)
-  const verdict = result === null ? '' : caveat && q.opts ? (result?'符合原卷':'与原卷不同') : result ? '回答正确' : '回答错误'
+  const verdict = inExam() ? (result===null?'未答完 · 0 分':result?'答对 · +'+examPoints()+' 分':'答错 · 0 分') :
+    result === null ? '' : caveat && q.opts ? (result?'符合原卷':'与原卷不同') : result ? '回答正确' : '回答错误'
   const mine = Array.isArray(v) ? v.join(q.type==='fill'?'、':'') : v
   const head = q.points ? '<strong>参考要点</strong>' : isMissing(q) ? '<strong>本题不计分</strong>' :
     `${verdict ? `<strong class="${result?'ok':'bad'}">${icon(result?'check':'close')}${verdict}</strong>`:''}
@@ -1720,6 +1943,10 @@ function renderFooter() {
   const q = item
   const first = deck.indexOf(q)===0 && (!sectioned() || q.s===0)
   const last = deck.indexOf(q)===deck.length-1 && (!sectioned() || q.s===bank.sections.length-1)
+  if (inExam()) {
+    $('.qFooter').innerHTML = examFooter(first,last)
+    return
+  }
   const locked = checked(q) || revealed
   if (cardMode()) {
     const nextLabel = last ? '查看进度' : '下一题'
@@ -1748,6 +1975,7 @@ function renderFooter() {
 function state(q) {
   if (cardMode()) return db.memory[q.id] || ''
   if (isMissing(q)) return 'missing'
+  if (inExam() && !complete(q,answer(q))) return ''
   if (checked(q)) return grade(q,answer(q)) ? 'good' : 'miss'
   return complete(q,answer(q)) ? 'done' : ''
 }
@@ -1761,18 +1989,20 @@ function boardHTML(mobile=false) {
   const grid = deck.map((q,i) => {
     const status = state(q)
     const flags = {known:'已记住', again:'待复习', done:'已答', good:'答对', miss:'答错',missing:'缺题'}
-    const label = q.name+'第'+(q.n+1)+'题，'+(flags[status] || (cardMode()?'未标记':'未答'))
+    const label = (inExam()?'套卷第'+(i+1)+'题，'+q.name:q.name+'第'+(q.n+1)+'题')+'，'+(flags[status] || (cardMode()?'未标记':'未答'))
     return btn('jump', i+1,'cell '+status+(item===q?' here':''),
       `data-id="${q.id}" title="${label}" aria-label="${label}" ${item===q?'aria-current="true"':''}`)
   }).join('')
-  const legend = cardMode() ? [['good','记住了'],['miss','待复习'],['','未标记']] :
+  const legend = inExam() ? (db.exam.submitted?[['good','答对'],['miss','答错'],['','未答完']]:[['done','已答'],['','未答完']]) :
+    cardMode() ? [['good','记住了'],['miss','待复习'],['','未标记']] :
     [['good','答对'],['miss','答错'],['done','已答'],['','未答']]
   let footer = btn('score',icon('report')+'提交评分','secondary wide')
-  if (cardMode()) footer = btn('cardReport',icon('cards')+'查看记忆进度','secondary wide')
+  if (inExam()) footer = btn('examFinish',icon('report')+(db.exam.submitted?'查看成绩':'提交试卷'),'secondary wide')
+  else if (cardMode()) footer = btn('cardReport',icon('cards')+'查看记忆进度','secondary wide')
   else if (mode==='wrong') footer = btn('reviewReport','查看重练进度','secondary wide')
   else if (mode==='stars') footer = btn('home','返回练习','secondary wide')
   const hasMissing = deck.some(isMissing)
-  const next = nextUnfinished()
+  const next = inExam() && db.exam.submitted ? null : nextUnfinished()
   const resume = next && tally.some(q=>state(q)) ? btn('jump', (cardMode()?'定位未标记':'定位未答题')+icon('next',14),'link accent',`data-id="${next.id}"`) : ''
   return `${header}<div class="progressRow">
       <span>${sectioned()?'全卷':''}${cardMode()?'已记住':'已作答'} <b>${count}</b> / ${tally.length}</span><strong>${pct}%</strong></div>
@@ -1906,7 +2136,8 @@ function settings() {
     toggle('large','大号文字','放大题目、选项和记忆要点。') +
     toggle('dark','深色模式','使用深色背景，适合夜间复习。') +
     `<div class="dialogButtons backups">${btn('exportProgress',icon('download',17)+'导出进度','secondary')}${btn('pickProgress',icon('upload',17)+'导入进度','secondary')}</div>` +
-    `<div class="settingRow">${btn('replay',icon('play',16)+'重播开屏','link')}${btn('reset',icon('reset',16)+'重做本卷','link danger')}</div>` +
+    `<div class="settingRow">${btn('replay',icon('play',16)+'重播开屏','link')}${inExam()?
+      (db.exam?btn('examNew',icon('shuffle',16)+'换一套卷','link'):''):btn('reset',icon('reset',16)+'重做本卷','link danger')}</div>` +
     `<p class="muted">${canSave?'进度保存在当前浏览器。换设备或清理浏览器前，可导出两科进度备份。':'浏览器限制了存储，请在关闭前导出进度备份。'}</p>`)
 }
 function search() {
@@ -2054,7 +2285,10 @@ const actions = {
     changeMode(data.mode,retain?item?.id:null,false,retain||'')
   },
   subjects(){ subjects() },
-  bank(data){ modal.close(); if (bank.id!==data.bank) loadBank(data.bank) },
+  bank(data){ modal.close(); if (bank.id!==data.bank) loadBank(data.bank,inExam()) },
+  examLength(data,el){ el.closest('.examOptions').outerHTML=examOptions(+data.length) },
+  startExam(data){ startExam(+data.length) },
+  examNew, examFinish, examSubmit,
   settings, search, score, cardReport, reviewReport, star, retry, check,
   exportProgress, pickProgress, restoreProgress,
   topics(){ topics() },
@@ -2153,6 +2387,7 @@ document.addEventListener('input', e => {
   const el = e.target
   if (el.id==='query') return searchResults(el.value)
   if (!el.matches('#question input, #question textarea')) return
+  if (inExam() && db.exam.submitted) return
   const data = values().answers
   const wasComplete = complete(item, data[item.id])
   if (el.tagName==='TEXTAREA') {
