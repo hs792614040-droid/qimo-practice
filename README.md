@@ -1,5 +1,7 @@
 # 期末练习题
 
+**[打开在线练习](https://hs792614040-droid.github.io/qimo-practice/)**
+
 两门课程共 229 道题。下载 [期末练习题.html](./期末练习题.html)，用浏览器打开就可以离线刷题、背题和复习错题。题库、图解和插画都在这一个文件里。
 
 | 课程 | 范围 | 题量 |
@@ -28,5 +30,7 @@
 ## 构建与测试
 
 在项目根目录运行 `node src/build.mjs` 重新生成单文件。构建脚本使用 Node.js 内置模块，并检查题库、记忆要点和图解的关联。
+
+将更新后的 `期末练习题.html` 推送到 `main` 分支，GitHub Actions 会将它作为首页发布到 GitHub Pages。也可以在 Actions 页面手动运行 `Publish practice site`。
 
 如需运行回归测试，请先安装 Chrome 和 Playwright，然后运行 `node src/test.cjs`。
