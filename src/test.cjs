@@ -424,9 +424,35 @@ async function checkExam(browser,bank) {
   })
 }
 
+async function checkNightMode(page) {
+  const palette=()=>page.evaluate(()=>{
+    const style=selector=>getComputedStyle(document.querySelector(selector))
+    return [
+      style('html').backgroundColor, style('#workspace .panel').backgroundColor,
+      style('.qFooter .primary').backgroundColor, style('.qFooter .primary').color,
+      document.querySelector('meta[name=theme-color]').content
+    ]
+  })
+  const light=await palette()
+  await page.locator('#theme').click()
+  const dark=['rgb(0, 0, 0)','rgb(20, 20, 20)','rgb(232, 232, 232)','rgb(17, 17, 17)','#000000']
+  assert.deepEqual(await palette(),dark)
+  await page.reload()
+  assert.deepEqual(await palette(),dark)
+  await mode(page,'cards')
+  await action(page,'questionFigure')
+  assert.equal(await page.locator('.learningFig svg').evaluate(el=>getComputedStyle(el).backgroundColor),dark[0])
+  await page.locator('#modal [data-action=close]').click()
+  await mode(page,'practice')
+  await page.locator('#theme').click()
+  assert.deepEqual(await palette(),light)
+  console.log('通过 · 夜间模式纯黑背景、按钮对比度、刷新保持、图解与浅色模式恢复')
+}
+
 async function main() {
   const browser = await chromium.launch({channel:'chrome', headless:true})
   try {
+    await withBank(browser, 'vue', checkNightMode)
     await withBank(browser, 'vue', checkReview)
     await withBank(browser, 'vue', checkKeyboard)
     await withBank(browser, 'vue', checkCollections)

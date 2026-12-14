@@ -68,7 +68,7 @@ function drawQuestion(spec) {
       rect(123,60,215,84,green)+text(230,107,'内容区')],
     menu:()=>[160,times(3,i=>rect(33,22+32*i,101,24,i===0?teal:green)+rect(188+51*i,54,46,24,i===0?teal:green))+captions('默认竖排','horizontal 横排')],
     round:()=>[160,rect(28,46,128,46,teal,23)+text(92,74,'确认',16,'white')+dot(268,69,26,teal)+text(268,76,'+',24,'white')+captions('round 圆角','circle 圆形')],
-    inline:()=>[156,rect(20,37,320,71,green)+rect(33,50,174,45,'white')+text(110,78,'搜索关键词')+rect(220,50,105,45,teal)+text(272,78,'查询',15,'white')+tip('inline · 表单项在同一行')],
+    inline:()=>[156,rect(20,37,320,71,green)+rect(33,50,174,45,prefs.dark?'#141414':'white')+text(110,78,'搜索关键词')+rect(220,50,105,45,teal)+text(272,78,'查询',15,'white')+tip('inline · 表单项在同一行')],
     grid:()=>[160,times(6,i=>label(31+i%3*102,18+Math.floor(i/3)*50,94,String(i+1),i<3?green:apricot))+tip('column-num = 3')],
     pencil:()=>[160,line('M26 89C52 -28 62 135 91 66S119 120 153 37',teal,4)+line('M204 96L256 29 331 79',orange,4)+anchor(204,96)+anchor(256,29)+anchor(331,79)+captions('铅笔 · 随手画','钢笔 · 逐点画')],
     width:()=>[160,path('M21 86Q183 -6 339 86Q185 71 21 86',teal)+line('M180 39V80M174 39H186M174 80H186',ink)+anchor(180,39)+anchor(180,80)+text(180,25,'拖动宽度点')+tip('两端细，中间粗')],
@@ -117,7 +117,7 @@ function drawQuestion(spec) {
       path('M249 22C267 65 201 63 239 113Q268 123 297 113C335 63 269 65 287 22Z',teal)+
       '<ellipse cx="268" cy="22" rx="19" ry="5" fill="#154840"/>'+text(176,55,'360°')+captions('半边剖面','绕转成形')],
     rotate:()=>[160,times(12,i=>`<g transform="rotate(${30*i} 180 65)">${rect(176,11,8,22,i?teal:orange,3)}</g>`)+tip('每次旋转 30°，原图加 11 个副本')],
-    fade:()=>[160,grad(teal,'#f1f9f6')+dot(92,65,43,teal)+rect(202,23,134,84,'url(#tint)')+captions('剪切 · 看边界','不透明度 · 看明暗')],
+    fade:()=>[160,grad(teal,prefs.dark?'#000':'#f1f9f6')+dot(92,65,43,teal)+rect(202,23,134,84,'url(#tint)')+captions('剪切 · 看边界','不透明度 · 看明暗')],
     tabs:()=>[160,line('M169 18V117M274 18V117',teal,1)+group([['成分','含量','占比'],['蛋白质','6 g','10%'],['脂肪','3 g','5%']],(row,i)=>group(row,(s,j)=>text([64,197,297][j],37+i*33,s)))+tip('Tab 跳到固定制表位')],
     stroke:()=>[160,outline(92,66,34,ink,17)+outline(268,66,34,ink,17)+outline(268,66,34,gold,7)+arrow(154,66,204)+captions('粗线在下层','叠加细线在上层')]
   }
