@@ -1,7 +1,6 @@
 :root {
   --page:#f4f7f6; --card:#fff; --ink:#172a2b; --text:#304043; --soft:#607174; --muted:#778789;
   --green:#00846b; --solid:#00876d; --dark:#006b57; --mint:#e6f7f0; --pastel:#f1faf6;
-  --on-solid:#fff; --solid-hover:#00745e;
   --line:#e5ebe9; --edge:#dce5e3; --light:#f3f6f5; --dot:#dce3e1; --outline:#5fc5a9;
   --bad:#cb4b49; --redbg:#fff1ef; --rededge:#f5bbb7; --gold:#ba7714; --blue:#4976a8; --bluebg:#eaf2fb;
   --shadow:0 4px 14px rgba(24,67,56,.035),0 1px 2px rgba(24,67,56,.025);
@@ -12,11 +11,9 @@
 }
 :root[data-theme="dark"] {
   color-scheme:dark;
-  --page:#000; --card:#141414; --ink:#f5f5f5; --text:#e2e2e2; --soft:#b5b5b5; --muted:#999;
-  --green:#fafafa; --solid:#e8e8e8; --dark:#f2f2f2; --mint:#343434; --pastel:#232323;
-  --on-solid:#111; --solid-hover:#fff;
-  --line:#2a2a2a; --edge:#404040; --light:#242424; --dot:#555; --outline:#aaa;
-  --shadow:none;
+  --page:#121d1d; --card:#1b2929; --ink:#e6f3ee; --text:#d0dfdb; --soft:#a0b6b1; --muted:#95aba5;
+  --green:#65d8b6; --solid:#087d67; --dark:#8de4ca; --mint:#1f453d; --pastel:#1a3732;
+  --line:#2c3e3c; --edge:#394c49; --light:#233432; --dot:#52635f; --outline:#419c83;
   --bad:#ff9b94; --redbg:#452e2e; --rededge:#984e4a; --gold:#f8b653; --blue:#92bff7; --bluebg:#243957;
 }
 * {box-sizing:border-box}
@@ -59,15 +56,15 @@ main {padding-block:26px calc(30px + var(--nav) + env(safe-area-inset-bottom))}
 [data-theme=light] .hero[data-course=ai]::after {background:linear-gradient(90deg,#fff1de 1%,#fff1dec9 29%,transparent 64%)}
 [data-theme=light] .hero[data-course=ai] :is(.switchBank,#meta) {color:#78472a}
 .hero::after {content:""; z-index:-1; background:linear-gradient(90deg,#e0f5e9aa 0%,#e0f5e982 26%,transparent 56%)}
-[data-theme=dark] .hero {color:var(--ink); background:var(--card)}
-[data-theme=dark] .scenery {filter:grayscale(1) brightness(.72)}
-[data-theme=dark] .hero::after {background:linear-gradient(95deg,#141414 2%,#141414de 35%,transparent 80%)}
+[data-theme=dark] .hero {color:#f3fff7; background:#1b4541}
+[data-theme=dark] .scenery {filter:brightness(.68) saturate(.86)}
+[data-theme=dark] .hero::after {background:linear-gradient(95deg,#143e3c 2%,#153f3cba 35%,transparent 76%)}
 .titleLine {gap:17px}
 h1 {font-size:clamp(27px,2.5vw,34px); letter-spacing:-.5px; line-height:1.35; font-weight:750}
 .switchBank {background:rgba(255,255,255,.66); padding:7px 12px; border-radius:20px; border:1px solid #ffffff96; color:#23594c; font-size:13px; font-weight:550; gap:6px; white-space:nowrap}
-[data-theme=dark] .switchBank {background:#292929d9; border-color:#ffffff38; color:inherit}
+[data-theme=dark] .switchBank {background:#152f2ba8; border-color:#ffffff45; color:inherit}
 #meta {gap:0; margin-top:17px; color:#375e55; font-size:14px; font-weight:500}
-[data-theme=dark] #meta {color:var(--text)}
+[data-theme=dark] #meta {color:#d3eee3}
 #meta span {gap:8px}
 #meta span+span::before {content:""; height:13px; width:1px; background:currentColor; opacity:.24; margin:0 11px 0 19px}
 #workspace {display:grid; grid-template-columns:minmax(0,1fr) 326px; gap:22px; align-items:start; margin-top:22px; scroll-margin-top:14px}
@@ -108,7 +105,7 @@ mark {color:inherit; background:linear-gradient(transparent 68%,#ffc96685 68% 94
 .optionText {min-width:0; overflow-wrap:anywhere}
 .option>svg {margin-left:auto}
 .option.selected,.right {background:var(--pastel); border-color:var(--outline); color:var(--dark)}
-.right .letter,.selected .letter {color:var(--on-solid); background:var(--solid)}
+.right .letter,.selected .letter {color:white; background:var(--solid)}
 .incorrect {background:var(--redbg); color:var(--bad); border-color:var(--rededge)}
 .incorrect .letter {color:#fff; background:#d4534d}
 textarea {width:100%; resize:vertical; display:block; font-size:var(--size); padding:14px; outline:none; line-height:1.7}
@@ -119,7 +116,7 @@ textarea {width:100%; resize:vertical; display:block; font-size:var(--size); pad
 .field:focus-within,textarea:focus,.searchBox:focus-within {border-color:var(--green); box-shadow:0 0 0 3px var(--mint)}
 .counter {font-size:13px; color:var(--soft); margin-top:10px; justify-content:space-between}
 .qFooter {border-top:1px solid var(--line); justify-content:space-between; margin-top:28px; gap:8px; padding-block:22px 24px}
-.primary,.secondary {min-width:116px; padding:11px 18px; color:var(--on-solid); background:var(--solid); font-weight:600;
+.primary,.secondary {min-width:116px; padding:11px 18px; color:white; background:var(--solid); font-weight:600;
   font-size:15px; min-height:46px; border:1px solid transparent; border-radius:12px; gap:9px; white-space:nowrap}
 .secondary {color:var(--text); background:var(--card); border-color:var(--edge)}
 .secondary:disabled {color:var(--muted); opacity:.56; background:var(--light)}
@@ -140,14 +137,11 @@ textarea {width:100%; resize:vertical; display:block; font-size:var(--size); pad
 .legend span {gap:6px}
 .legend i {width:9px; height:9px; border-radius:50%; background:var(--dot)}
 .legend .good {background:#2eb28d}
-[data-theme=dark] .legend .good {background:var(--solid)}
 .legend .miss {background:#ed8179}
 .legend .done {background:#7ba6d7}
 .cells {display:grid; grid-template-columns:repeat(6,1fr); gap:10px; max-height:354px; overflow-y:auto; scrollbar-width:thin; padding:2px; margin:-2px}
 .cell {font:500 14px/1 "Segoe UI",sans-serif; height:37px; color:var(--soft); background:var(--light); border-radius:9px; border:1.5px solid transparent}
 .cell.good,.cell.known {color:var(--dark); background:var(--mint)}
-[data-theme=dark] .cell:is(.good,.known) {color:var(--on-solid); background:var(--solid)}
-[data-theme=dark] .cell.here:is(.good,.known) {box-shadow:inset 0 0 0 2px var(--card)}
 .cell.miss,.cell.again {color:var(--bad); background:var(--redbg)}
 .cell.done {color:var(--blue); background:var(--bluebg)}
 .cell.missing {color:var(--muted); text-decoration:line-through}
@@ -200,19 +194,16 @@ textarea {width:100%; resize:vertical; display:block; font-size:var(--size); pad
   color:white; background:#132d2bed; padding:11px 19px; opacity:0; max-width:90%; width:max-content; text-align:center;
   transform:translate(-50%,8px); transition:opacity .2s,transform .2s; pointer-events:none}
 #toast.visible {opacity:1; transform:translate(-50%,0)}
-[data-theme=dark] #toast {background:#333; border:1px solid #555}
 body:has(dialog[open]) {overflow:hidden}
 dialog {border:none; background:var(--card); color:var(--ink); width:min(440px,calc(100% - 32px)); max-width:100%; padding:0;
   border-radius:22px; box-shadow:0 18px 110px #071f2d30; max-height:84vh; max-height:84dvh; overscroll-behavior:contain}
 dialog[open] {animation:appear .22s ease-out}
 dialog::backdrop {background:rgba(13,34,37,.38); -webkit-backdrop-filter:blur(5px); backdrop-filter:blur(5px)}
-[data-theme=dark] dialog::backdrop {background:#0009}
-[data-theme=dark] dialog,[data-theme=dark] .welcoming .bankDialog {box-shadow:0 16px 70px #000a,0 0 0 1px var(--line)}
 /* Keep the opening landscape in view until the first course is chosen. */
 .welcoming::before {content:""; position:fixed; inset:0; z-index:9; background:#e6f5ee var(--lake) 72% center/cover no-repeat}
 .welcoming .bankDialog::backdrop {background:transparent; -webkit-backdrop-filter:none; backdrop-filter:none}
 .welcoming .bankDialog {box-shadow:0 16px 80px #163c3730}
-[data-theme=dark] .welcoming::before {filter:grayscale(1) brightness(.42)}
+[data-theme=dark] .welcoming::before {filter:brightness(.5) saturate(.8)}
 @media(min-width:910px) {
   .welcoming .bankDialog {margin-left:max(8vw,(100vw - 1120px)/2)}
   .welcoming .bankDialog .modalHead {padding:23px 20px 16px 30px}
@@ -226,7 +217,7 @@ dialog::backdrop {background:rgba(13,34,37,.38); -webkit-backdrop-filter:blur(5p
   .welcoming::after {content:"期末练习题"; position:fixed; z-index:9; inset:calc(8svh + env(safe-area-inset-top) / 2) 0 auto;
     text-align:center; font:700 clamp(28px,8.6vw,42px)/1.4 "Songti SC","STSong","SimSun",serif; color:#123d3b;
     letter-spacing:.18em; padding-left:.18em; text-shadow:0 2px 20px #ffffe7aa}
-  [data-theme=dark] .welcoming::after {color:var(--ink); text-shadow:0 2px 20px #000}
+  [data-theme=dark] .welcoming::after {color:#fff7dc}
 }
 @keyframes rise {from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
 .modalHead {display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:1; background:var(--card); padding:17px 15px 12px 24px}
@@ -251,15 +242,14 @@ dialog::backdrop {background:rgba(13,34,37,.38); -webkit-backdrop-filter:blur(5p
 .setting i {flex:none; background:var(--dot); border-radius:99px; width:46px; height:28px; position:relative}
 .setting i::before {content:""; background:#fff; border-radius:50%; position:absolute; left:3px; top:3px; width:22px; height:22px; box-shadow:0 1px 3px #0002; transition:transform .2s}
 .setting[aria-checked=true] i {background:var(--solid)}
-.setting[aria-checked=true] i::before {transform:translateX(18px); background:var(--on-solid)}
+.setting[aria-checked=true] i::before {transform:translateX(18px)}
 .settingRow {justify-content:space-between; margin-top:10px}
 .bank {justify-content:flex-start}
 .bank svg {margin-left:auto}
 .bank.current {color:var(--green)}
 .bankDialog,.topicDialog {width:min(480px,calc(100% - 32px))}
 .bankDialog .bank {display:block; padding:17px; border:1px solid var(--edge); border-radius:17px; background:linear-gradient(125deg,var(--pastel),var(--card) 86%)}
-:where(:root:not([data-theme=dark])) .bankDialog [data-bank=ai] {background:linear-gradient(125deg,#f6a33314,var(--card) 86%)}
-[data-theme=dark] .subjectCover {filter:grayscale(1) brightness(.85)}
+.bankDialog [data-bank=ai] {background:linear-gradient(125deg,#f6a33314,var(--card) 86%)}
 .bankDialog .bank.current,.topicCard.current {border-color:var(--outline); box-shadow:0 0 0 1px var(--outline)}
 .bankDialog .bank+.bank {margin-top:14px}
 .bankTitle,.bankStats {display:flex; align-items:center; gap:15px}
@@ -281,7 +271,7 @@ dialog::backdrop {background:rgba(13,34,37,.38); -webkit-backdrop-filter:blur(5p
 .topicCard .progressRow svg {color:var(--green)}
 .studyArt {display:inline-block; flex:none; width:36px; aspect-ratio:1; background-image:var(--atlas);
   background-repeat:no-repeat; mix-blend-mode:multiply; pointer-events:none}
-[data-theme=dark] .studyArt {mix-blend-mode:normal; border-radius:24%; background-color:#fff; filter:grayscale(1) brightness(.83)}
+[data-theme=dark] .studyArt {mix-blend-mode:normal; border-radius:24%; background-color:#fff; box-shadow:0 0 0 2px white}
 .topicLabel,#modalTitle,.noteHead,.figureNav {display:flex; align-items:center; gap:10px}
 .topicCard {padding:12px; line-height:1.35}
 .topicLabel {gap:8px}
@@ -297,7 +287,6 @@ dialog::backdrop {background:rgba(13,34,37,.38); -webkit-backdrop-filter:blur(5p
 .learningFig {margin:0; line-height:1.8; font-size:var(--size); color:var(--text)}
 .learningFig h3 {font-size:1.12em; font-weight:650}
 .learningFig svg {width:100%; height:auto; margin:14px 0; border-radius:16px; background:#f1f9f6}
-[data-theme=dark] .learningFig svg {background:var(--page)}
 .questionFig {overflow-wrap:anywhere}
 .figureSource {color:var(--soft); font-size:13px; margin-bottom:3px}
 .figureStem {line-height:1.65; color:var(--ink); font-weight:550}
@@ -348,8 +337,7 @@ dialog::backdrop {background:rgba(13,34,37,.38); -webkit-backdrop-filter:blur(5p
   font-size:clamp(32px,min(10vw,8vh),76px); font-weight:700; line-height:1.5; letter-spacing:.18em;
   padding-left:.18em; transform:translateY(-50%); text-shadow:0 2px 20px #ffffe7aa}
 #intro strong span {display:inline-block}
-[data-theme=dark] #intro {background:#000; filter:grayscale(1)}
-[data-theme=dark] #intro strong {color:#fff; text-shadow:0 2px 20px #000}
+[data-theme=dark] #intro strong {color:#fff5d8;text-shadow:0 2px 20px #6ce0c466}
 #intro .skip {top:calc(env(safe-area-inset-top) + 18px); right:calc(env(safe-area-inset-right) + 20px);
   display:flex; align-items:center; gap:4px; font-size:12px; line-height:1; border-radius:30px;
   padding:8px 12px; background:#102b354d; border:1px solid #fff5; color:white}
@@ -358,10 +346,9 @@ body:has(#intro.playing) {overflow:hidden}
 @media(hover:hover) {
   .tool:hover,.cell:hover,.secondary:hover:not(:disabled) {background:var(--mint); color:var(--green)}
   nav button:hover,.link:hover,.types button:hover,.bank:hover,.found:hover {color:var(--green)}
-  .primary:hover {background:var(--solid-hover)}
+  .primary:hover {background:#00745e}
   button.option:hover:not(:disabled) {background:var(--pastel); border-color:var(--outline)}
   .switchBank:hover {background:#fff; color:#154636}
-  [data-theme=dark] .switchBank:hover {background:var(--mint); color:var(--ink)}
   .bankDialog .bank:hover,.topicCard:hover {color:var(--green); border-color:var(--outline); background:var(--pastel)}
   .presets button:hover {background:var(--mint); color:var(--green)}
 }
@@ -458,7 +445,7 @@ body:has(#intro.playing) {overflow:hidden}
   :root {--pad:17px}
   .hero {min-height:123px; padding:16px 18px}
   .hero::after {background:linear-gradient(95deg,#e1f5e9 0%,#e1f5e9c9 42%,transparent 78%)}
-  [data-theme=dark] .hero::after {background:linear-gradient(95deg,#141414 0%,#141414cb 50%,transparent 91%)}
+  [data-theme=dark] .hero::after {background:linear-gradient(95deg,#153e3b 0%,#153e3bae 50%,transparent 91%)}
   .hero .scenery {aspect-ratio:3.03; background-size:auto 203%; background-position:78% 0%}
   .hero[data-course=ai] .scenery {background-position:78% 100%}
   [data-theme=light] .hero[data-course=ai]::after {background:linear-gradient(90deg,#fff1de 0%,#fff1deeb 39%,transparent 76%)}
@@ -632,7 +619,6 @@ body:has(#intro.playing) {overflow:hidden}
 .mixBar {height:8px; border-radius:10px; overflow:hidden; gap:3px}
 .mixBar i {height:100%}
 .mix0 {background:#159b80}
-[data-theme=dark] .mix0 {background:var(--solid)}
 .mix1 {background:#e79a42}
 .mix2 {background:#668dda}
 .mix3 {background:#9673cd}
@@ -655,7 +641,7 @@ body:has(#intro.playing) {overflow:hidden}
 .pointReview li+li {margin-top:9px}
 .pointReview b {flex:none; font-size:13px; margin:0}
 .examMode button.option.selected {background:var(--bluebg); border-color:var(--blue); color:var(--text)}
-.examMode .selected .letter {background:#446fa1; color:white}
+.examMode .selected .letter {background:#446fa1}
 .examMode #board .boardFooter {gap:10px; flex-wrap:wrap}
 .examMode .wide {min-width:120px; padding-inline:8px}
 .examReport .metric b {width:94px; white-space:nowrap}

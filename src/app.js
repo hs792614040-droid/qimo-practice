@@ -572,7 +572,7 @@ function topics(selected=cardMode()?'cards':'practice') {
 function updateTheme() {
   document.documentElement.dataset.theme = prefs.dark?'dark':'light'
   document.body.classList.toggle('large',prefs.large)
-  document.querySelector('meta[name="theme-color"]').content = prefs.dark?'#000000':'#f5f8f7'
+  document.querySelector('meta[name="theme-color"]').content = prefs.dark?'#121d1d':'#f5f8f7'
   $('#theme').innerHTML = icon(prefs.dark?'sun':'moon',21)
   $('#theme').ariaLabel = $('#theme').title = prefs.dark?'切换浅色模式':'切换深色模式'
 }
