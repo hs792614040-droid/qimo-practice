@@ -136,6 +136,53 @@ async function checkReview(page, read) {
   console.log('通过 · 错题重练保留原卷、重复评分、收藏、背题标记、搜索、跨科切换、刷新恢复')
 }
 
+async function checkAutoNext(page, read) {
+  const list=questions('vue')
+  const answer=id=>list.find(q=>q.id===id).ans
+  await page.clock.install()
+  const expectPosition=async id=>{
+    await page.clock.fastForward(1100)
+    assert.equal((await read()).positions.practice,id)
+  }
+  await choose(page,answer('0-0'))
+  await expectPosition('0-1')
+  await choose(page,answer('0-1')==='A'?'B':'A')
+  await expectPosition('0-1')
+  assert(await page.locator('#question .verdict .bad').isVisible())
+  await action(page,'retry')
+  await choose(page,answer('0-1'))
+  await action(page,'next')
+  await expectPosition('0-2')
+  await choose(page,answer('0-2'))
+  await action(page,'retry')
+  await expectPosition('0-2')
+  await choose(page,answer('0-2'))
+  await action(page,'board')
+  await page.locator('#modal [data-action=close]').click()
+  await expectPosition('0-2')
+  await page.locator('#tabs [data-section="1"]').click()
+  for (const key of answer('1-0')) await choose(page,key)
+  await expectPosition('1-0')
+  await action(page,'check')
+  await expectPosition('1-1')
+  for (const key of answer('1-1')) await choose(page,key)
+  await action(page,'check')
+  await expectPosition('2-0')
+  await choose(page,answer('2-0'))
+  await expectPosition('2-1')
+  await page.locator('#tabs [data-section="3"]').click()
+  await page.locator('#question input').fill(answer('3-0'))
+  await page.keyboard.press('Enter')
+  await expectPosition('3-1')
+  await page.locator('[data-action=settings]').click()
+  await page.locator('[data-pref=autoNext]').click()
+  await page.locator('#modal [data-action=close]').click()
+  await page.locator('#tabs [data-section="2"]').click()
+  await choose(page,answer('2-1'))
+  await expectPosition('2-1')
+  console.log('通过 · 答对自动前进、答错停留、确认多选和填空、跨题型、手动操作取消及设置开关')
+}
+
 async function checkKeyboard(page, read) {
   // 这道题的完整答案是 ABCD，故意漏选，用于验证确认和判错。
   const multi = questions('vue').find(q => q.type === 'multi')
@@ -481,6 +528,7 @@ async function main() {
   try {
     await withBank(browser, 'ai', checkSchedule)
     await withBank(browser, 'vue', checkReview)
+    await withBank(browser, 'vue', checkAutoNext)
     await withBank(browser, 'vue', checkKeyboard)
     await withBank(browser, 'vue', checkCollections)
     await withBank(browser, 'vue', checkVolatileStorage, {blockStorage:true})

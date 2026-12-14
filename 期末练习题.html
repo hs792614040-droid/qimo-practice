@@ -1800,7 +1800,7 @@ function toast(message) {
 }
 
 const modal = $('#modal')
-const prefs = {instant:true, dark:false, large:false, ...read('prefs', {})}
+const prefs = {instant:true, autoNext:true, dark:false, large:false, ...read('prefs', {})}
 const modes = {schedule:'考试时间', practice:'刷题练习', cards:'背题', wrong:'错题本', stars:'我的收藏', exam:'出套卷'}
 const empty = () => ({answers:{}, checked:{}, wrong:{}, stars:{}, memory:{}, positions:{}, shuffled:{}, orders:{}})
 let bank, all, db, byID, mode, item, pool, deck, review, revealed
@@ -1862,6 +1862,7 @@ function mark(q, v) {
   values().checked[q.id] = true
   if (right) delete db.wrong[q.id]
   else db.wrong[q.id] = true
+  return right
 }
 function getQuestions(b) {
   return b.sections.flatMap((s,i) => s.items.map((q,n) => ({
@@ -1889,6 +1890,7 @@ function scopedQuestions() {
   return all.filter(q=>(!topic||q.topic===topic) && (!source||db[source][q.id]))
 }
 function changeMode(nextMode, id, again=false, selectedTopic='', source='') {
+  cancelAutoNext()
   const fromHome = mode==='schedule'
   mode = nextMode
   if (fromHome || mode==='schedule') window.scrollTo(0,0)
@@ -1919,6 +1921,7 @@ function changeMode(nextMode, id, again=false, selectedTopic='', source='') {
   jump(id || db.positions[positionKey()])
 }
 function jump(id, top=true, edge=0) {
+  cancelAutoNext()
   item = pool.find(q => q.id === id) || pool[0]
   deck = sectioned() ? pool.filter(q => q.s === item.s) : pool.slice()
   if (item && !inExam() && db.shuffled[mode]) {
@@ -2139,10 +2142,13 @@ function renderQuestion() {
   $('#question').innerHTML = toolRow()+'<div class="body">'+body+'</div><div class="qFooter"></div>'
   renderFooter()
 }
+function isLastQuestion() {
+  return item===deck[deck.length-1] && (!sectioned() || item.s===bank.sections.length-1)
+}
 function renderFooter() {
   const q = item
   const first = deck.indexOf(q)===0 && (!sectioned() || q.s===0)
-  const last = deck.indexOf(q)===deck.length-1 && (!sectioned() || q.s===bank.sections.length-1)
+  const last = isLastQuestion()
   if (inExam()) {
     $('.qFooter').innerHTML = examFooter(first,last)
     return
@@ -2226,6 +2232,7 @@ function renderBoard() {
   }
 }
 function showDialog(title,content,css='') {
+  cancelAutoNext()
   modal.className = css
   modal.innerHTML = `<div class="modalHead"><h2 id="modalTitle" tabindex="-1" autofocus>${title}</h2>${btn('close',icon('close',21),'tool','aria-label="关闭"')}</div>
     <div class="modalBody">${content}</div>`
@@ -2407,6 +2414,7 @@ function settings() {
   const toggle = (key,title,detail) => btn('setting',`<span>${title}<small>${detail}</small></span><i></i>`,'setting',
     `role="switch" aria-checked="${prefs[key]}" data-pref="${key}"`)
   showDialog('练习设置',toggle('instant','即时反馈','关闭后，可在提交评分前修改答案。') +
+    toggle('autoNext','答对自动下一题','刷题时开启即时反馈后生效，答错时停留看解析。') +
     toggle('large','大号文字','放大题目、选项和记忆要点。') +
     toggle('dark','深色模式','使用深色背景，适合夜间复习。') +
     `<div class="dialogButtons backups">${btn('exportProgress',icon('download',17)+'导出进度','secondary')}${btn('pickProgress',icon('upload',17)+'导入进度','secondary')}</div>` +
@@ -2432,9 +2440,14 @@ function searchResults(value) {
   $('#results').innerHTML = `<p class="muted">${matches.length?'找到 '+matches.length+' 道题':'没有匹配的题目，试试更短的关键词。'}</p>` +
     matches.map(q=>btn('found',`${art(q.topic)}<span><small>${q.name} · 第 ${q.n+1} 题　${esc(q.topic)}</small>${esc(q.q)}</span>`, 'found', `data-id="${q.id}"`)).join('')
 }
+let autoNextTimer
+function cancelAutoNext() {
+  clearTimeout(autoNextTimer)
+}
+document.addEventListener('visibilitychange',cancelAutoNext)
 function check() {
   if (!complete(item,answer(item))) return toast('请先完成本题')
-  mark(item,answer(item))
+  const right = mark(item,answer(item))
   saveDB()
   if (mode==='wrong') render()
   else {
@@ -2442,7 +2455,11 @@ function check() {
     renderQuestion()
     renderBoard()
   }
-  ensureFeedback()
+  if (right && mode==='practice' && prefs.instant && prefs.autoNext && !isLastQuestion()) {
+    // 只在本次判对时前进，回看已答题时保留当前位置。
+    cancelAutoNext()
+    autoNextTimer = setTimeout(()=>move(1),700)
+  } else ensureFeedback()
 }
 function ensureFeedback() {
   const block = $('.explanation')
@@ -2470,6 +2487,7 @@ function choose(key) {
   $('.option[data-key="'+key+'"]')?.focus({preventScroll:true})
 }
 function retry() {
+  cancelAutoNext()
   if (checked(item)) {
     delete values().answers[item.id]
     delete values().checked[item.id]
