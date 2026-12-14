@@ -146,7 +146,7 @@ textarea {width:100%; resize:vertical; display:block; font-size:var(--size); pad
 .cell.done {color:var(--blue); background:var(--bluebg)}
 .cell.missing {color:var(--muted); text-decoration:line-through}
 .cell.here {border-color:var(--green); font-weight:700; box-shadow:inset 0 0 0 .5px var(--green)}
-.cell.here:not(.good,.miss,.done,.again,.known) {color:var(--green); background:var(--pastel)}
+.cell.here:not(.good,.miss,.done,.again,.known,.partial) {color:var(--green); background:var(--pastel)}
 .boardFooter {border-top:1px solid var(--line); margin-top:24px; padding-top:21px; gap:24px}
 .wide {width:100%; flex:1; color:var(--green); background:var(--pastel); border-color:var(--outline)}
 
@@ -622,6 +622,7 @@ body:has(#intro.playing) {overflow:hidden}
 .mix1 {background:#e79a42}
 .mix2 {background:#668dda}
 .mix3 {background:#9673cd}
+.mix4 {background:#e16d86}
 .mixLabels {gap:5px; justify-content:space-between; margin-top:12px; font-size:13px; color:var(--soft); flex-wrap:wrap}
 .mixLabels span {gap:4px}
 .mixLabels i {width:8px; height:8px; border-radius:50%}
@@ -629,13 +630,22 @@ body:has(#intro.playing) {overflow:hidden}
 .paperRules,.replaceNotice {color:var(--soft); font-size:14px; line-height:1.8; margin-top:18px}
 .replaceNotice {color:var(--bad); margin-top:8px}
 .examOptions .primary {width:100%; margin-top:20px}
-.examMode .legend {justify-content:flex-start; gap:24px}
+.examMode .legend {justify-content:space-between; gap:6px; flex-wrap:wrap}
+.legend .partial {background:#e79a42}
+.cell.partial,.partScore {color:#955705}
+.cell.partial {background:#fff0d9}
+[data-theme=dark] .cell.partial,[data-theme=dark] .partScore {color:#ffd28b}
+[data-theme=dark] .cell.partial {background:#483520}
+.pointReview {list-style:none; margin:12px 0; padding:0}
+.pointReview li {display:flex; gap:9px; align-items:baseline}
+.pointReview li+li {margin-top:9px}
+.pointReview b {flex:none; font-size:13px; margin:0}
 .examMode button.option.selected {background:var(--bluebg); border-color:var(--blue); color:var(--text)}
 .examMode .selected .letter {background:#446fa1}
 .examMode #board .boardFooter {gap:10px; flex-wrap:wrap}
 .examMode .wide {min-width:120px; padding-inline:8px}
-.examReport .metric b {width:80px}
-.examReport .ring b {font-size:17px}
+.examReport .metric b {width:94px; white-space:nowrap}
+.examReport .ring b {font-size:16px; white-space:nowrap}
 .examIssues {margin-top:15px; display:flex; align-items:baseline; gap:10px; font-size:14px; color:var(--soft)}
 .examIssues>span {flex:none}
 .examIssues>div {display:flex; gap:6px; flex-wrap:wrap}
@@ -657,6 +667,10 @@ body:has(#intro.playing) {overflow:hidden}
   .examSizes {gap:7px; margin:16px 0 19px}
   .paperIntro h2 {font-size:18px}
   .itemPoints {font-size:13px}
+}
+@media(max-width:450px) {
+  .mixLabels span {display:grid; grid-template-columns:auto auto; gap:3px; align-items:center}
+  .mixLabels b {grid-column:1/-1; text-align:center; font-size:16px}
 }
 @media(max-width:375px) {
   .mixLabels {font-size:12px}

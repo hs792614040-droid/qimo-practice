@@ -3,9 +3,11 @@ const inExam = () => mode==='exam'
 const examPoints = () => 100 / db.exam.ids.length
 const examSizes = [10,25,50]
 const examPlans = {
-  vue:{10:[4,1,2,3],25:[10,2,6,7],50:[20,2,14,14]},
-  ai:{10:[4,2,4],25:[10,5,10],50:[20,10,20]}
+  vue:{10:[4,1,2,2,1],25:[9,2,5,6,3],50:[18,2,12,13,5]},
+  ai:{10:[4,2,3,1],25:[9,5,8,3],50:[18,10,17,5]}
 }
+const examEligible = q => objective(q) || (q.type==='short' && q.rubric?.length>0)
+// 旧版套卷只含客观题，按原题号恢复，换卷时再应用新配比。
 function validExam(paper, questions) {
   if (!paper || !Array.isArray(paper.ids) || !examSizes.includes(paper.ids.length) ||
       !paper.ids.includes(paper.current) || typeof paper.submitted!=='boolean' ||
@@ -13,7 +15,7 @@ function validExam(paper, questions) {
   const seen = new Set()
   for (const id of paper.ids) {
     const q = questions.get(id)
-    if (!q || !objective(q) || seen.has(normal(q.q))) return false
+    if (!q || !examEligible(q) || seen.has(normal(q.q))) return false
     seen.add(normal(q.q))
   }
   return Object.entries(paper.answers).every(([id,v])=>paper.ids.includes(id) && validBackupAnswer(questions.get(id),v))
@@ -39,7 +41,7 @@ function examOptions(size) {
     <p>满分 <b>100</b> 分 · 每题 ${100/size} 分</p></div>${art('score')}</div>
     <div class="examSizes" role="group" aria-label="选择题量">${choices}</div>
     <div class="examMix"><div class="mixBar">${bar}</div><div class="mixLabels">${mix}</div></div>
-    <p class="paperRules">从当前题库随机抽取客观题，同卷不重复。多选和填空须整题答对才得分。交卷前可修改答案。</p>
+    <p class="paperRules">随机抽题，同卷不重复。多选和填空须全部答对。简答题按关键词估分，可得部分分数。</p>
     ${db.exam?`<p class="replaceNotice">开始新卷将替换当前${db.exam.submitted?'答卷':'未提交的套卷和作答'}。</p>`:''}
     ${btn('startExam',icon('shuffle',18)+'随机出卷 · '+size+' 题','primary',`data-length="${size}"`)}
   </div>`
@@ -52,7 +54,7 @@ function startExam(size) {
   const ids = [], seen = new Set()
   for (const {n,section} of examGroups(size)) {
     // 先洗牌，再按题干去重。相同题干的两种选项顺序都有机会入卷。
-    const candidates = all.filter(q=>q.s===section && objective(q) && !caveats[bank.id].has(q.id))
+    const candidates = all.filter(q=>q.s===section && examEligible(q) && !caveats[bank.id].has(q.id))
     let left = n
     while (left && candidates.length) {
       const i = Math.floor(Math.random()*candidates.length)
@@ -76,15 +78,36 @@ function examFooter(first,last) {
     (last?btn('board',icon('grid',16)+'答题卡','link'):btn('examFinish',action,'link accent'))+
     (last?btn('examFinish',action,'primary'):btn('next','下一题'+icon('next',17),'primary'))
 }
+function examMark(q, v) {
+  const full = examPoints()
+  if (objective(q)) {
+    const correct = grade(q,v)
+    return {status:correct===null?'':correct?'good':'miss', earned:correct?full:0}
+  }
+  const text = normal(v)
+  // 成对概念在同一条回答内匹配，其他要点允许分行作答。
+  const parts = String(v??'').split(/[。；;\n]|[,，](?=\s*\.?[a-z])/i).map(normal).filter(Boolean)
+  const hits = q.rubric.map(({groups,paired})=>{
+    const phrases = paired ? parts : [text]
+    return phrases.some(phrase=>groups.every(group=>group.some(word=>phrase.includes(word))))
+  })
+  const count = hits.filter(Boolean).length
+  const earned = Math.round(full*10*count/hits.length)/10
+  return {hits,count,earned,status:!text?'':count===hits.length?'good':count?'partial':'miss'}
+}
 function examStats() {
-  const right=[], errors=[], skipped=[]
+  const right=[], partial=[], errors=[], skipped=[]
+  const totals = bank.sections.map(()=>0)
   for (const q of pool) {
-    const result=grade(q,answer(q))
-    if (result===null) skipped.push(q)
-    else if (result) right.push(q)
+    const {status,earned}=examMark(q,answer(q))
+    totals[q.s]+=Math.round(earned*10)
+    if (!status) skipped.push(q)
+    else if (status==='good') right.push(q)
+    else if (status==='partial') partial.push(q)
     else errors.push(q)
   }
-  return {right,errors,skipped,score:right.length*examPoints()}
+  const score=totals.reduce((a,b)=>a+b,0)/10
+  return {right,partial,errors,skipped,score,totals:totals.map(n=>n/10)}
 }
 function examFinish() {
   if (!inExam() || !db.exam) return
@@ -101,18 +124,19 @@ function examFinish() {
 function examSubmit() {
   if (!inExam() || !db.exam || db.exam.submitted) return
   db.exam.submitted = true
-  for (const q of examStats().errors) db.wrong[q.id] = true
+  for (const q of examStats().errors) if (objective(q)) db.wrong[q.id] = true
   saveDB()
   render()
   examReport()
 }
 function examReport() {
-  const {right,errors,skipped,score}=examStats()
+  const {right,partial,errors,skipped,score,totals}=examStats()
+  const hasShort=pool.some(q=>q.type==='short')
   const rows=examGroups(pool.length).map(({name,section})=>{
     const total=pool.filter(q=>q.s===section).length
     if (!total) return ''
-    const n=right.filter(q=>q.s===section).length
-    return `<div class="metric"><span>${name}</span><div class="track"><div style="width:${n/total*100}%"></div></div><b>${n*examPoints()} / ${total*examPoints()} 分</b></div>`
+    const max=total*examPoints()
+    return `<div class="metric"><span>${name}</span><div class="track"><div style="width:${totals[section]/max*100}%"></div></div><b>${totals[section]} / ${max} 分</b></div>`
   }).join('')
   const list=(label,questions,cls)=>questions.length?`<div class="examIssues"><span>${label}</span><div>${
     questions.map(q=>btn('jump',pool.indexOf(q)+1,'cell '+cls,`data-id="${q.id}" aria-label="查看第 ${pool.indexOf(q)+1} 题解析"`)).join('')}</div></div>`:''
@@ -121,8 +145,7 @@ function examReport() {
     <div><h3>答对 ${right.length} / ${pool.length} 题</h3>
     <p>满分 100 分 · 每题 ${examPoints()} 分</p></div></div>
     ${rows}
-    ${list('答错',errors,'miss')}${list('未答完',skipped,'')}
-    <p class="muted">${score===100?'全部答对！可回看解析或再出一套。':
-      (errors.length?'答错的题已收入错题本。':'')+'点击题号查看本题作答和解析。'}</p>
+    ${list('部分得分',partial,'partial')}${list('未得分',errors,'miss')}${list('未答完',skipped,'')}
+    <p class="muted">${errors.some(objective)?'答错的客观题已收入错题本。':''}${hasShort?'简答题按关键词估分，可对照参考要点核对。':''}${score===100?'全部答对！':'点击题号查看作答和解析。'}</p>
     <div class="dialogButtons">${btn('jump','查看答卷','secondary',`data-id="${pool[0].id}"`)}${btn('examNew','再出一套','primary')}</div>`,'examReport')
 }

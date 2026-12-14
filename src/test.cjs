@@ -359,6 +359,15 @@ async function checkExam(browser,bank) {
       const press=s=>get(s).click()
       const saved=()=>JSON.parse(localStorage.getItem('shiti.'+JSON.parse(localStorage.getItem('shiti.active')))).exam
       const click=a=>press('#question [data-action="'+a+'"]')
+      for (const q of all.filter(q=>q.type==='short')) {
+        if (examMark(q,'  ').status!=='' || examMark(q,'不知道').earned || examMark(q,q.q).earned) throw Error('无效作答计分 '+q.q)
+        q.points.forEach((point,i)=>{
+          const grade=examMark(q,point)
+          if (grade.status!=='partial' || grade.count!==1 || !grade.hits[i] ||
+              grade.earned!==Math.round(40/q.points.length)/10) throw Error('单个要点判分错误 '+point)
+        })
+        if (examMark(q,q.points.join('\n')).earned!==4) throw Error('完整要点判分错误 '+q.q)
+      }
       for (const size of [25,10,50]) {
         const old=saved()
         press('#tabs [data-action=examNew]')
@@ -368,9 +377,14 @@ async function checkExam(browser,bank) {
         const items=exam.ids.map(id=>list.find(q=>q.id===id))
         if (exam.submitted || Object.keys(exam.answers).length || new Set(items.map(q=>q.q)).size!==size ||
           JSON.stringify(old.ids)===JSON.stringify(exam.ids)) throw Error('新卷状态异常')
+        if(items.filter(q=>q.type==='short').length!==({10:1,25:3,50:5})[size]) throw Error('简答题配比错误')
         for (const [i,q] of items.entries()) {
-          if(saved().current!==q.id || q.type==='short') throw Error('题序或题型不符')
-          if(q.type==='fill') {
+          if(saved().current!==q.id) throw Error('题序不符')
+          if(q.type==='short') {
+            const el=get('#question textarea')
+            el.value=q.points.join('\n')
+            el.dispatchEvent(new Event('input',{bubbles:true}))
+          } else if(q.type==='fill') {
             q.ans.split('；').forEach((value,n)=>{
               const field=get('#question [data-pos="'+n+'"]')
               field.value=value
@@ -385,13 +399,28 @@ async function checkExam(browser,bank) {
         click('examFinish')
         press('#modal [data-action=examSubmit]')
         if(get('#modal .ring b').textContent!=='100 分'||!saved().submitted) throw Error('满分判分错误')
+        if(!get('#question textarea').readOnly || document.querySelectorAll('.pointReview .ok').length!==items.at(-1).points.length) throw Error('简答题锁定或解析异常')
         press('#modal [data-action=close]')
       }
+      press('#tabs [data-action=examNew]')
+      press('#modal [data-action=examLength][data-length="10"]')
+      press('#modal [data-action=startExam]')
+      const last=pool.at(-1)
+      jump(last.id)
+      const el=get('#question textarea')
+      el.value=last.points[0]
+      el.dispatchEvent(new Event('input',{bubbles:true}))
+      click('examFinish')
+      press('#modal [data-action=examSubmit]')
+      const expected=Math.round(100/last.points.length)/10
+      if(get('#modal .ring b').textContent!==expected+' 分' || db.wrong[last.id]) throw Error('部分分或错题本异常')
+      press('#modal .cell.partial')
+      if(!get('.verdict .partScore') || document.querySelectorAll('.pointReview .ok').length!==1) throw Error('部分得分解析异常')
     },list)
     await page.reload()
     assert.equal((await read()).exam.submitted,true)
     assert.deepEqual((await read()).answers,practice)
-    console.log('通过 · '+bank+' 三种卷长、无重复、续答、漏答提醒、错题、试卷锁定与百分制批改')
+    console.log('通过 · '+bank+' 三种卷长、简答题配比、逐项估分、无重复、续答、漏答提醒、错题与百分制批改')
   })
 }
 

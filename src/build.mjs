@@ -5,6 +5,21 @@ import { dirname, join } from 'node:path'
 const src = dirname(fileURLToPath(import.meta.url))
 const read = name => readFileSync(join(src, name), 'utf8')
 const topics = JSON.parse(read('topics.json'))
+const rubrics = JSON.parse(read('short-rubrics.json'))
+function shortRubric(item) {
+  const rules = rubrics[item.q]
+  if (!item.points?.length || rules?.length !== item.points.length) throw Error('简答题评分要点缺失 '+item.q)
+  // 每条规则对应一个参考要点。& 分隔必需词组，组内的 | 表示任选其一，@ 要求在同一条内匹配。
+  return rules.map((rule,i)=>{
+    const paired = rule.startsWith('@')
+    const groups = rule.replace(/^@/,'').split('&').map(group=>group.split('|'))
+    const point = item.points[i].normalize('NFKC').toLowerCase().replace(/\s+/g,'')
+    if (groups.some(group=>group.includes('') || !group.some(word=>point.includes(word)))) {
+      throw Error('评分规则与参考要点不符 '+item.q+' '+item.points[i])
+    }
+    return {groups,paired}
+  })
+}
 function bank(id, title, scope) {
   const {sections} = JSON.parse(read(id + '.json'))
   const notes = JSON.parse(read(id + '-notes.json'))
@@ -24,6 +39,7 @@ function bank(id, title, scope) {
     section.items.forEach((item, j) => {
       if (!notes[i][j]?.trim()) throw Error('缺少提示')
       item.tip = notes[i][j]
+      if (section.key==='short') item.rubric = shortRubric(item)
       item.topic = topics[id][i][j].trim()
       const k = key(item.q,item.ans)
       item.figure = figures.get(k)

@@ -327,8 +327,12 @@ function choices(q, v, show, staticOnly=false) {
   }).join('') + '</div>'
 }
 function fields(q, v, locked) {
-  if (q.type === 'short') return `<textarea aria-label="简答题答案" placeholder="试着用自己的话写下要点…" rows="5">${esc(v)}</textarea>
-    <div class="counter"><span>简答题请对照参考要点自评</span><span id="written">${v?.length || 0} 字</span></div>`
+  if (q.type === 'short') {
+    const done = inExam() && locked
+    const hint = inExam() ? (done?'你的作答':`共 ${q.points.length} 个要点 · 交卷后自动估分`) : '简答题请对照参考要点自评'
+    return `<textarea aria-label="简答题答案" placeholder="${done?'本题未作答':'试着用自己的话写下要点…'}" rows="5" ${done?'readonly':''}>${esc(v)}</textarea>
+      <div class="counter"><span>${hint}</span><span id="written">${v?.length || 0} 字</span></div>`
+  }
   if (q.type === 'fill') return matchFields(q,v).map((result,i)=>{
     const style = !locked || !v?.[i] ? '' : result?'right':'incorrect'
     return `<label class="field ${style}"><span>第 ${i+1} 空</span><input type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="${q.fields[i+1]?'next':'done'}" data-pos="${i}" placeholder="请输入答案" value="${esc(v?.[i])}" ${locked?'readonly':''}></label>`
@@ -342,13 +346,18 @@ const caveats = {
 }
 function explanation(q, v, result) {
   const caveat = caveats[bank.id].has(q.id)
+  const mark = inExam() && q.type==='short' ? examMark(q,v) : null
   const verdict = inExam() ? (result===null?'未答完 · 0 分':result?'答对 · +'+examPoints()+' 分':'答错 · 0 分') :
     result === null ? '' : caveat && q.opts ? (result?'符合原卷':'与原卷不同') : result ? '回答正确' : '回答错误'
   const mine = Array.isArray(v) ? v.join(q.type==='fill'?'、':'') : v
-  const head = q.points ? '<strong>参考要点</strong>' : isMissing(q) ? '<strong>本题不计分</strong>' :
+  const head = mark ? `<strong class="${mark.status==='good'?'ok':mark.status==='partial'?'partScore':'bad'}">${mark.status?'估分':'未作答'} · ${mark.earned} / ${examPoints()} 分</strong><span>识别到 ${mark.count} / ${q.points.length} 个要点</span>` :
+    q.points ? '<strong>参考要点</strong>' : isMissing(q) ? '<strong>本题不计分</strong>' :
     `${verdict ? `<strong class="${result?'ok':'bad'}">${icon(result?'check':'close')}${verdict}</strong>`:''}
     <span>${q.referenceOnly?'参考答案':'原卷答案'} <b>${esc(q.ans)}</b></span>${result===false?`<span>你的答案 <b>${esc(mine)}</b></span>`:''}`
-  const points = q.points ? '<ol>'+q.points.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ol>' : ''
+  const points = mark ? `<ul class="pointReview">${q.points.map((p,i)=>
+    `<li><b class="${mark.hits[i]?'ok':'muted'}">${mark.hits[i]?'已识别':'未识别'}</b>${esc(p)}</li>`).join('')}</ul>
+    <small>按关键词估分，同义表达可能漏判，请对照以上参考要点核对。</small>` :
+    q.points ? '<ol>'+q.points.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ol>' : ''
   const detail = cardMode() && q.opts?.length ? q.opts.map((o,i)=>q.ans.includes(letter(i))?
     `<p><b>${letter(i)}.</b> ${esc(o)}</p>`:'').join('') : ''
   return `<section class="explanation" aria-live="polite"><div class="verdict">${head}</div>${detail}${points}
@@ -413,7 +422,7 @@ function renderFooter() {
 function state(q) {
   if (cardMode()) return db.memory[q.id] || ''
   if (isMissing(q)) return 'missing'
-  if (inExam() && !complete(q,answer(q))) return ''
+  if (inExam()) return checked(q) ? examMark(q,answer(q)).status : complete(q,answer(q))?'done':''
   if (checked(q)) return grade(q,answer(q)) ? 'good' : 'miss'
   return complete(q,answer(q)) ? 'done' : ''
 }
@@ -426,12 +435,12 @@ function boardHTML(mobile=false) {
   const pct = Math.round(count/(tally.length||1)*100)
   const grid = deck.map((q,i) => {
     const status = state(q)
-    const flags = {known:'已记住', again:'待复习', done:'已答', good:'答对', miss:'答错',missing:'缺题'}
+    const flags = {known:'已记住', again:'待复习', done:'已答', good:'答对', partial:'部分得分', miss:inExam()?'未得分':'答错',missing:'缺题'}
     const label = (inExam()?'套卷第'+(i+1)+'题，'+q.name:q.name+'第'+(q.n+1)+'题')+'，'+(flags[status] || (cardMode()?'未标记':'未答'))
     return btn('jump', i+1,'cell '+status+(item===q?' here':''),
       `data-id="${q.id}" title="${label}" aria-label="${label}" ${item===q?'aria-current="true"':''}`)
   }).join('')
-  const legend = inExam() ? (db.exam.submitted?[['good','答对'],['miss','答错'],['','未答完']]:[['done','已答'],['','未答完']]) :
+  const legend = inExam() ? (db.exam.submitted?[['good','全对'],['partial','部分得分'],['miss','未得分'],['','未答完']]:[['done','已答'],['','未答完']]) :
     cardMode() ? [['good','记住了'],['miss','待复习'],['','未标记']] :
     [['good','答对'],['miss','答错'],['done','已答'],['','未答']]
   let footer = btn('score',icon('report')+'提交评分','secondary wide')
