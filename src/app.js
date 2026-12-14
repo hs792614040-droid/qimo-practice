@@ -70,6 +70,11 @@ function toast(message) {
 
 const modal = $('#modal')
 const prefs = {instant:true, autoNext:true, dark:false, large:false, ...read('prefs', {})}
+// 旧版两个开关彼此独立，可能显示自动跳题已开启，实际却没有判分。
+if (prefs.feedbackVersion!==2) {
+  Object.assign(prefs,{feedbackVersion:2, instant:true, autoNext:true})
+  save('prefs',prefs)
+}
 const modes = {schedule:'考试时间', practice:'刷题练习', cards:'背题', wrong:'错题本', stars:'我的收藏', exam:'出套卷'}
 const empty = () => ({answers:{}, checked:{}, wrong:{}, stars:{}, memory:{}, positions:{}, shuffled:{}, orders:{}})
 let bank, all, db, byID, mode, item, pool, deck, review, revealed
@@ -679,8 +684,8 @@ function updateTheme() {
 function settings() {
   const toggle = (key,title,detail) => btn('setting',`<span>${title}<small>${detail}</small></span><i></i>`,'setting',
     `role="switch" aria-checked="${prefs[key]}" data-pref="${key}"`)
-  showDialog('练习设置',toggle('instant','即时反馈','关闭后，可在提交评分前修改答案。') +
-    toggle('autoNext','答对自动下一题','刷题时开启即时反馈后生效，答错时停留看解析。') +
+  showDialog('练习设置',toggle('instant','即时反馈','关闭后停止自动跳题，提交时统一评分。') +
+    toggle('autoNext','答对自动下一题','开启时同步打开即时反馈。刷题答对立即跳转，答错停留看解析。') +
     toggle('large','大号文字','放大题目、选项和记忆要点。') +
     toggle('dark','深色模式','使用深色背景，适合夜间复习。') +
     `<div class="dialogButtons backups">${btn('exportProgress',icon('download',17)+'导出进度','secondary')}${btn('pickProgress',icon('upload',17)+'导入进度','secondary')}</div>` +
@@ -710,7 +715,7 @@ function check() {
   if (!complete(item,answer(item))) return toast('请先完成本题')
   const right = mark(item,answer(item))
   // jump 会一起保存本题结果和下一题位置，无需先渲染本题解析。
-  if (right && mode==='practice' && prefs.instant && prefs.autoNext && !isLastQuestion()) return move(1)
+  if (right && mode==='practice' && prefs.autoNext && !isLastQuestion()) return move(1)
   saveDB()
   if (mode==='wrong') render()
   else {
@@ -857,13 +862,16 @@ const actions = {
     searchResults(data.term)
   },
   theme(){ prefs.dark=!prefs.dark; updateTheme(); save('prefs',prefs) },
-  setting(data,el) {
+  setting(data) {
     const key = data.pref
+    const wasInstant = prefs.instant
     prefs[key] = !prefs[key]
+    if (key==='autoNext' && prefs.autoNext) prefs.instant = true
+    if (key==='instant' && !prefs.instant) prefs.autoNext = false
     save('prefs',prefs)
     updateTheme()
-    el.setAttribute('aria-checked',prefs[key])
-    if (key==='instant') { revealed=false; render() }
+    modal.querySelectorAll('[data-pref]').forEach(toggle=>toggle.setAttribute('aria-checked',prefs[toggle.dataset.pref]))
+    if (wasInstant!==prefs.instant) { revealed=false; render() }
   },
   resetTopic(){
     showDialog('重做这个考点？',`<p>清空「${esc(topic)}」${pool.length} 题在本考点和原卷中的作答与成绩。其他考点、错题本、收藏和背题标记都会保留。</p>

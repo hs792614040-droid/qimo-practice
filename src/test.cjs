@@ -177,6 +177,48 @@ async function checkAutoNext(page, read) {
   console.log('通过 · 答对立即前进、答错停留、确认多选和填空、跨题型、回看解析及设置开关')
 }
 
+async function checkDesktop(browser) {
+  const page=await browser.newPage({viewport:{width:1237,height:760},reducedMotion:'reduce'})
+  try {
+    await page.goto(url)
+    for (const [bank,flags] of [['ai',{instant:false}],['vue',{instant:true,autoNext:false}]]) {
+      await page.evaluate(({bank,flags})=>{
+        localStorage.setItem('shiti.active',JSON.stringify(bank))
+        localStorage.setItem('shiti.prefs',JSON.stringify({...flags,dark:true}))
+      },{bank,flags})
+      await page.reload()
+      await assertHome(page)
+      assert.equal(await page.locator('html').getAttribute('data-theme'),'dark')
+      const ai=await page.locator('[data-slot=ai]').boundingBox()
+      const vue=await page.locator('[data-slot=vue]').boundingBox()
+      assert(ai.y+ai.height<=vue.y && ai.x===vue.x && ai.width===vue.width,'桌面考试时间应上下排列')
+      await enterCourse(page,bank)
+      const list=questions(bank)
+      await choose(page,list[0].ans)
+      const current=()=>page.locator('#board .here').getAttribute('data-id')
+      assert.equal(await current(),list[1].id)
+      await page.locator('[data-action=settings]').click()
+      const instant=page.locator('[data-pref=instant]')
+      const auto=page.locator('[data-pref=autoNext]')
+      await instant.click()
+      assert.equal(await auto.getAttribute('aria-checked'),'false')
+      await auto.click()
+      assert.equal(await instant.getAttribute('aria-checked'),'true')
+      await page.locator('#modal [data-action=close]').click()
+      await choose(page,list[1].ans)
+      assert.equal(await current(),list[2].id)
+      await page.locator('[data-action=settings]').click()
+      await auto.click()
+      await reloadAndResume(page,bank)
+      await choose(page,list[2].ans)
+      assert.equal(await current(),list[2].id,'新版用户关闭自动跳题后应保留选择')
+    }
+    console.log('通过 · 桌面上下排版、两科旧设置升级、立即跳题、开关联动和偏好保留')
+  } finally {
+    await page.close()
+  }
+}
+
 async function checkKeyboard(page, read) {
   // 这道题的完整答案是 ABCD，故意漏选，用于验证确认和判错。
   const multi = questions('vue').find(q => q.type === 'multi')
@@ -526,6 +568,7 @@ async function checkSchedule(page) {
 async function main() {
   const browser = await chromium.launch({channel:'chrome', headless:true})
   try {
+    await checkDesktop(browser)
     await withBank(browser, 'ai', checkSchedule)
     await withBank(browser, 'vue', checkReview)
     await withBank(browser, 'vue', checkAutoNext)

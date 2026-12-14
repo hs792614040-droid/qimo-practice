@@ -712,7 +712,7 @@ body:has(#intro.playing) {overflow:hidden}
 .scheduleHeading {margin:12px 0 24px; align-items:baseline}
 .scheduleHeading h1 {font-size:30px}
 .scheduleHeading span {font-size:14px; color:var(--soft)}
-.slotGrid {display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px}
+.slotGrid {display:grid; grid-template-columns:minmax(0,1fr); gap:22px}
 .examSlot {position:relative; border:1px solid var(--slotLine); background:var(--card); border-radius:var(--radius); overflow:hidden;
   box-shadow:var(--shadow); color:var(--slotInk); --inset:clamp(20px,2vw,30px)}
 .examSlot[data-slot=ai] {--slotBg:#fff1de; --slotInk:#663819; --slotLine:#efddcb; --slotAction:#b9470e; --sceneY:100%}
@@ -747,7 +747,18 @@ body:has(#intro.playing) {overflow:hidden}
 @media(hover:hover) {
   .slotAction:hover {box-shadow:inset 0 0 0 40px #0001}
 }
-@media(max-width:850px) {
+@media(min-width:761px) {
+  .examSlot {display:grid; grid-template-columns:55% minmax(0,1fr)}
+  .slotHeading {min-height:clamp(176px,17vw,216px)}
+  .slotHeading::before {background-position:88% var(--sceneY)}
+  .slotBody {display:grid; grid-template-rows:1fr 1fr}
+  .slotRemaining {min-height:0}
+  .slotFooter {padding:0}
+}
+@media(min-width:761px) and (max-width:950px) {
+  .examSlot {grid-template-columns:52% minmax(0,1fr)}
+}
+@media(max-width:950px) {
   .slotGrid {gap:15px}
   .slotRemaining [data-clock] {gap:7px}
   .slotRemaining b {font-size:22px}
@@ -756,7 +767,6 @@ body:has(#intro.playing) {overflow:hidden}
   .scheduleHeading {margin:4px 0 15px}
   .scheduleHeading h1 {font-size:23px}
   .scheduleHeading span {font-size:12px}
-  .slotGrid {grid-template-columns:1fr}
   .examSlot {--inset:18px}
   .slotHeading {min-height:118px; padding-block:15px}
   .slotHeading time {font-size:13px; margin-top:6px}
