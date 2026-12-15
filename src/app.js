@@ -369,7 +369,7 @@ function fields(q, v, locked) {
 }
 // Preserve the source key while flagging questions with version-specific or ambiguous wording.
 const caveats = {
-  vue:new Set(['0-6','0-14','0-18','0-20','0-24','0-27','0-28','0-29','2-6','2-7','2-33']),
+  vue:new Set(['0-1','0-14','0-18','0-20','0-24','0-27','0-28','0-29','2-6','2-7','2-33']),
   ai:new Set(['0-12','0-29','1-6','2-1','2-23','2-34'])
 }
 function explanation(q, v, result) {
