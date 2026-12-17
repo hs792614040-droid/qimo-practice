@@ -134,6 +134,7 @@ function pickProgress() {
 }
 
 function restoreProgress() {
+  flushReading()
   const button = modal.querySelector('[data-action="restoreProgress"]')
   const data = backupPreviews.get(button)
   if (!modal.open || !data) return

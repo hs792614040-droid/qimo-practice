@@ -69,9 +69,12 @@ async function switchBank(page, bank) {
 
 async function assertCard(page, q) {
   assert(await page.locator('#modes [data-mode="cards"][aria-pressed="true"]').isVisible())
-  const stem = await page.locator('#question .stem h2').innerText()
-  assert.equal(stem.replace(/\s/g, ''), q.q.replace(/\s/g, ''), '未恢复背题位置')
-  const key = page.locator('#question .verdict b').first()
+  const row = page.locator('[data-read="'+q.id+'"].readingNow')
+  const stem = await row.locator('.stem h2').innerText()
+  assert(await row.evaluate(el=>el.getBoundingClientRect().top < innerHeight && el.getBoundingClientRect().bottom > 0))
+  const compact=text=>text.replace(/\s/g,'').replace(/_+/g,'_')
+  assert.equal(compact(stem),compact(q.q),'未恢复背题位置')
+  const key = row.locator('.verdict b').first()
   assert(await key.isVisible(), '背题应直接显示答案')
   assert.equal(await key.innerText(), q.ans)
 }
@@ -111,11 +114,14 @@ async function checkReview(page, read) {
   await mode(page, 'wrong')
   assert(await page.locator('#question .placeholder').isVisible())
   await mode(page, 'cards')
-  await action(page, 'again')
-  await assertCard(page, list[1])
-  await page.locator('#question .stem').click()
-  await assertCard(page, list[1])
-  await action(page, 'known')
+  await assertCard(page, list[0])
+  const again=page.locator('[data-read="0-0"] [data-action="again"]')
+  await again.scrollIntoViewIfNeeded()
+  const before=await page.evaluate(()=>scrollY)
+  await again.click()
+  assert.equal(await page.evaluate(()=>scrollY),before,'标记不应跳题')
+  await assertCard(page,list[0])
+  await page.locator('[data-read="0-1"] [data-action="known"]').click()
   const target = list[5]
   await page.locator('[data-action="search"]').first().click()
   await page.locator('input#query').fill(target.q)
@@ -134,6 +140,39 @@ async function checkReview(page, read) {
   assert.equal(db.memory['0-0'], 'again')
   assert.equal(db.memory['0-1'], 'known')
   console.log('通过 · 错题重练保留原卷、重复评分、收藏、背题标记、搜索、跨科切换、刷新恢复')
+}
+
+async function checkReader(page) {
+  const list=questions('vue')
+  const rows=page.locator('#question [data-read]')
+  const shortcut=page.locator('[data-course-id="vue"]')
+  const order=page.locator('#tabs [data-action="order"]')
+  await mode(page,'schedule')
+  assert.equal(await shortcut.innerText(),'背题')
+  await shortcut.click()
+  assert.equal(await rows.count(),list.length)
+  const target=list[92]
+  await rows.nth(92).evaluate(el=>el.scrollIntoView({block:'start'}))
+  await assertCard(page,target)
+  await mode(page,'schedule')
+  assert.equal(await shortcut.innerText(),'练习')
+  await shortcut.click()
+  assert(await page.locator('#modes [data-mode=practice][aria-pressed=true]').isVisible())
+  await mode(page,'cards')
+  await assertCard(page,target)
+  await order.click()
+  const ids=await rows.evaluateAll(els=>els.map(el=>el.dataset.read))
+  assert.deepEqual(new Set(ids),new Set(list.map(q=>q.id)))
+  assert.equal(ids.length,list.length)
+  await assertCard(page,target)
+  await order.click()
+  assert.deepEqual(await rows.evaluateAll(els=>els.map(el=>el.dataset.read)),list.map(q=>q.id))
+  await page.locator('#tabs [data-action=board]').click()
+  await page.locator('#modal .cell').last().click()
+  assert(await rows.last().evaluate(el=>el.getBoundingClientRect().top<innerHeight))
+  await mode(page,'cards')
+  await assertCard(page,list[0])
+  console.log('通过 · 首页背题与练习入口、滚动续读、乱序不重不漏、目录定位末题与回顶部')
 }
 
 async function checkAutoNext(page, read) {
@@ -251,7 +290,9 @@ async function checkVolatileStorage(page) {
 
 // 批量操作仅通过 DOM 事件，预期值来自源题库，避免复用页面的判题逻辑。
 function traverse({bank, list, cards}) {
-  const root = document.querySelector('#question')
+  let root = document.querySelector('#question')
+  const rows = root.querySelectorAll('[data-read]')
+  if (cards && (rows.length!==list.length || root.querySelector('details,[data-action="next"],[data-action="prev"],[data-action="choose"]'))) throw Error('背题应全卷展开，直接连续阅读')
   const get = sel => root.querySelector(sel)
   const all = sel => Array.from(root.querySelectorAll(sel))
   const compact = text => text.replace(/\s+/g, '').replace(/（多选）$/, '').replace(/_+/g, '_')
@@ -269,12 +310,15 @@ function traverse({bank, list, cards}) {
       check(visible(el) && !el.disabled, '控件不可用 ' + selector)
       el.click()
     }
+    if(cards){
+      root=rows[index]
+      check(root.dataset.read===q.id,'题号不符')
+    }
     check(compact(get('.stem h2').textContent) === compact(q.q), '题干或顺序不匹配')
     const options = q.opts || (q.type === 'judge' && !cards ? ['正确','错误'] : [])
     if (cards) {
       check(visible(get('.explanation')), '进入背题未直接显示答案')
       check(!get('[data-action="reveal"]'), '背题不应需要翻面')
-      if (get('details summary')) click('details summary')
     }
     const rendered = all('.choices .optionText')
     check(rendered.length === options.length, '选项数量不正确')
@@ -313,13 +357,11 @@ function traverse({bank, list, cards}) {
     } else {
       const key = get('.verdict b')
       check(visible(key) && compact(key.innerText) === compact(q.ans), '答案与题库不一致')
-      if (cards && q.opts) for (const letter of q.ans) {
-        check(text.includes(compact(q.opts[letter.charCodeAt(0)-65])), '未展示正确选项原文')
-      }
+      if (cards && q.opts) check(all('.option.right .letter').map(el=>el.textContent).join('')===q.ans,'正确选项标注有误')
     }
     check(text.includes(compact(q.tip)), '记忆要点缺失')
     check(document.documentElement.scrollWidth <= innerWidth + 1, '横向溢出')
-    if (index + 1 < list.length) click('[data-action="next"]')
+    if (!cards && index + 1 < list.length) click('[data-action="next"]')
   }
 }
 
@@ -334,9 +376,11 @@ async function checkCollections(page, read) {
   await reloadAndResume(page,'vue')
   await assertCard(page,q)
   await click('again')
+  await click('cardReport')
   await click('onlyAgain')
   await assertCard(page,q)
   await click('known')
+  await click('cardReport')
   await click('close')
   assert((await read()).wrong[q.id], '背题不应移出错题本')
   await mode(page,'stars')
@@ -369,10 +413,14 @@ function checkTopics({list, topics}) {
     click('score')
     if (!get('#modal .result h3').textContent.includes(count+' / '+count)) throw Error(label+' 专项计分错误')
     click('close')
-    get('[data-mode="cards"]').click()
+    click('topics')
+    get('[data-action="topicMode"][data-kind="cards"]').click()
+    get('[data-topic="'+label+'"]').click()
+    const rows=document.querySelectorAll('#question [data-read]')
+    if(rows.length!==subset.length) throw Error(label+' 专项范围错误')
     for (const [i,q] of subset.entries()) {
-      if (!get('.explanation') || get('#board .here')?.dataset.id!==q.id) throw Error(label+' 背题跳转或答案错误')
-      const trigger=get('.note [data-action=questionFigure]')
+      if (!rows[i].querySelector('.explanation') || rows[i].dataset.read!==q.id) throw Error(label+' 背题跳转或答案错误')
+      const trigger=rows[i].querySelector('.note [data-action=questionFigure]')
       if (trigger?.dataset.id!==q.id) throw Error(label+' 图解关联错误')
       trigger.click()
       const fig=get('#modal[open] .questionFig')
@@ -381,7 +429,6 @@ function checkTopics({list, topics}) {
       if (!q.points && !fig.querySelector('.figureAnswer strong').textContent.endsWith(q.ans)) throw Error(q.q+' 图解答案不符')
       if (q.q.includes('关于单文件组件') && !fig.querySelector('svg').textContent.includes('两个同级根节点')) throw Error('根节点示例缺失')
       click('close')
-      if (i+1<subset.length) click('next')
     }
     click('cardReport')
     if (!get('#modal .result h3').textContent.includes('0 / '+subset.length+' 题')) throw Error(label+' 记忆进度范围错误')
@@ -534,7 +581,7 @@ async function checkSchedule(page) {
   }
   const ticker=async ()=>(await page.locator('.examTicker').textContent()).trim()
   await at('26T12:27:56')
-  assert.equal(await palette(),'#fbf7f1')
+  assert.equal(await palette(),'#f8f5f0')
   assert.equal(await ticker(),'距开考1天01时02分04秒')
   await mode(page,'schedule')
   await assertHome(page)
@@ -554,7 +601,7 @@ async function checkSchedule(page) {
   assert.equal(await palette(),'#201712')
   const title = await vue.locator('h2').boundingBox()
   await page.touchscreen.tap(title.x+15,title.y+8)
-  assert.equal(await palette(),'#121d1d')
+  assert.equal(await palette(),'#101518')
   await at('28T08:30:00')
   assert.equal(await ticker(),'距结束0天01时40分00秒')
   await at('28T10:10:00')
@@ -570,6 +617,7 @@ async function main() {
   try {
     await checkDesktop(browser)
     await withBank(browser, 'ai', checkSchedule)
+    await withBank(browser, 'vue', checkReader)
     await withBank(browser, 'vue', checkReview)
     await withBank(browser, 'vue', checkAutoNext)
     await withBank(browser, 'vue', checkKeyboard)
