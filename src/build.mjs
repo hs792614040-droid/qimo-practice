@@ -67,7 +67,6 @@ const source = read('template.html')
   .replace('/* EXAM */', () => read('exam.js'))
   .replace('/* APP */', () => '/* Lucide · https://github.com/lucide-icons/lucide\n' + read('lucide-LICENSE.txt') + '\n*/\n' + read('reader.js') + '\n' + read('app.js'))
   .replace('/* BANKS */', () => JSON.stringify(banks).replaceAll('<','\\u003c'))
-  .replace('LAKE_ASSET', () => webp('lake'))
   .replace('STUDY_VIEWS', () => webp('study-views'))
   .replace('STUDY_ATLAS', () => webp('study-atlas'))
 const filename = '期末练习题.html'

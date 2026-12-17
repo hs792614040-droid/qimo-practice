@@ -73,7 +73,7 @@ button.option .letter{border-radius:50%}
 .reading #tabs:after{content:"";position:absolute;inset:auto 0 -1px;height:2px;background:var(--green);opacity:.56;transform:scaleX(var(--position,0));transform-origin:left}
 .readBar,.readScope,.readMarks,.readMeta,.readTitle,.readLinks,.readCounts,.readEnd{display:flex;align-items:center;gap:12px}
 .readBar{height:56px;gap:18px}
-.readBar button,.readMarks button,.readMeta button{min-height:42px;gap:6px}
+.readBar button,.readMarks button{min-height:42px;gap:6px}
 .readBar button,.readMeta{font-size:14px;color:var(--soft)}
 #readLocation{font-weight:600;color:var(--text);font-size:14px}
 .readBar .readOrder{margin-left:auto}
@@ -81,9 +81,8 @@ button.option .letter{border-radius:50%}
 .readScope{height:47px;font-size:14px;justify-content:space-between;border-bottom:1px solid var(--line)}
 .readScope b{display:flex;align-items:center;gap:6px}
 .readRow{padding:20px 0 22px;border-bottom:1px solid var(--line);scroll-margin-top:var(--readOffset);overflow-wrap:anywhere}
-.readMeta{gap:12px;font-weight:500}
+.readMeta{gap:12px;font-weight:500;min-height:32px}
 .readNum{font-size:19px;line-height:1.1;font-weight:680;color:var(--green);letter-spacing:-.025em}
-.readMeta button{margin-left:auto;width:43px;margin-right:-9px}
 .readRow .stem{margin:3px 0 12px}
 .readRow .stem h2{font-size:var(--title);line-height:1.55;font-weight:620;letter-spacing:-.018em}
 .readRow .choices{display:grid;grid-template-columns:1fr;gap:3px}
@@ -141,7 +140,7 @@ button.option .letter{border-radius:50%}
   main{padding-top:12px}
   #modes{position:fixed;height:64px;inset:auto max(9px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));
     background:var(--glass);box-shadow:0 4px 18px var(--shade),inset 0 0 0 1px var(--rim);padding:5px;gap:1px;border-radius:30px;z-index:15}
-  #modes button{min-width:0;flex:1;padding:0;gap:2px;font-size:11.5px;line-height:1.35;letter-spacing:-.025em}
+  #modes button{min-width:0;flex:1;padding:0;gap:3px;font-size:12px;line-height:1.35;letter-spacing:-.025em}
   #modes .active:before{background:var(--mint);box-shadow:none}
   #modes .count{font-size:10px;line-height:16px}
   main.wrap{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
@@ -165,7 +164,7 @@ button.option .letter{border-radius:50%}
 }
 @media(max-width:400px){
   #modes{inset-inline:6px}
-  #modes button{font-size:10.5px}
+  #modes button{font-size:11.5px}
   .slotProgress img{display:none}
   .readBar{gap:7px}
   .readBar button{gap:3px;font-size:12px}

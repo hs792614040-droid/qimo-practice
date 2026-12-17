@@ -20,14 +20,12 @@ function readingOrder() {
   })
 }
 function readingArticle(q,i){
-  const favorite=!!db.stars[q.id], ref=`data-id="${q.id}"`
   const markButton=(key,name)=>btn(key,icon(key,16)+name,'readMark',
-    `${ref} aria-pressed="${state(q)===key}"`)
+    `data-id="${q.id}" aria-pressed="${state(q)===key}"`)
   const options=q.opts?.length ? choices(q,null,true,true) : ''
   return `<article class="readRow" data-read="${q.id}" aria-labelledby="stem-${q.id}">
     <div class="readMeta"><span class="readNum">${String(i+1).padStart(2,'0')}</span>
-    <span>${q.name} · ${esc(q.topic)}</span>
-    ${btn('star',icon('stars',18),favorite?'starred':'',`${ref} aria-label="${favorite?'取消收藏':'收藏本题'}" aria-pressed="${favorite}"`)}</div>
+    <span>${q.name} · ${esc(q.topic)}</span></div>
     <div class="stem"><h2 id="stem-${q.id}">${questionHTML(q)}</h2></div>
     ${options}${explanation(q,null,null)}
     <div class="readMarks">${markButton('again','再复习')}${markButton('known','记住了')}</div>
@@ -134,22 +132,4 @@ function updateReadingMark(q){
   row.querySelectorAll('.readMark').forEach(b=>b.setAttribute('aria-pressed',state(q)===b.dataset.action))
   readingProgress()
   $('#announce').textContent=state(q)==='known'?'已记住':state(q)==='again'?'已加入待复习':'已取消标记'
-}
-function readingStar(id){
-  const index=deck.findIndex(q=>q.id===id)
-  if(index<0)return
-  if(db.stars[id])delete db.stars[id]
-  else db.stars[id]=true
-  saveDB()
-  if(cardSource==='stars'&&!db.stars[id]){
-    const next=deck[index+1]||deck[index-1]
-    if(!next)return changeMode('stars')
-    return changeMode('cards',next.id,onlyAgain,topic,cardSource)
-  }
-  const el=readingRows[index].querySelector('[data-action=star]')
-  el.classList.toggle('starred',!!db.stars[id])
-  el.setAttribute('aria-label',db.stars[id]?'取消收藏':'收藏本题')
-  el.setAttribute('aria-pressed',!!db.stars[id])
-  renderCounts()
-  toast(db.stars[id]?'已加入我的收藏':'已取消收藏')
 }

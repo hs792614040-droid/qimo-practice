@@ -12,7 +12,6 @@ const icons = {
   again:'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8 M3 3v5h5',
   toTop:'M5 3h14 m18 13-6-6-6 6 M12 7v14',
   wrong:'M5 18V5a2 2 0 0 1 2-2h12v18H7a2 2 0 0 1 0-4h12M10 8l4 4M14 8l-4 4',
-  stars:'M12 2.7l3 6.1 6.8 1-4.9 4.8 1.2 6.7-6.1-3.2-6.1 3.2 1.2-6.7-4.9-4.8 6.8-1Z',
   search:'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5 5',
   moon:'M21 13A9 9 0 0 1 11 3a9.1 9.1 0 1 0 10 10Z',
   sun:'M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.3 1.3m11.4 11.4L19 19M5 19l1.3-1.3M17.7 6.3 19 5',
@@ -79,8 +78,8 @@ if (prefs.feedbackVersion!==2) {
   Object.assign(prefs,{feedbackVersion:2, instant:true, autoNext:true})
   save('prefs',prefs)
 }
-const modes = {schedule:'考试时间', practice:'刷题练习', cards:'背题', wrong:'错题本', stars:'我的收藏', exam:'出套卷'}
-const empty = () => ({answers:{}, checked:{}, wrong:{}, stars:{}, memory:{}, positions:{}, shuffled:{}, orders:{}})
+const modes = {schedule:'考试时间', practice:'刷题练习', cards:'背题', wrong:'错题本', exam:'出套卷'}
+const empty = () => ({answers:{}, checked:{}, wrong:{}, memory:{}, positions:{}, shuffled:{}, orders:{}})
 let bank, all, db, byID, mode, item, pool, deck, review, revealed
 let onlyAgain = false, topic = '', cardSource = ''
 const saveDB = () => save(bank.id, db)
@@ -165,8 +164,8 @@ function loadBank(id, initialMode='') {
   changeMode(resume, null, false, db.topic, db.cardSource)
 }
 function scopedQuestions() {
-  const source = cardSource || (mode==='wrong'||mode==='stars'?mode:'')
-  return all.filter(q=>(!topic||q.topic===topic) && (!source||db[source][q.id]))
+  const wrongOnly = mode==='wrong' || cardSource==='wrong'
+  return all.filter(q=>(!topic||q.topic===topic) && (!wrongOnly||db.wrong[q.id]))
 }
 function changeMode(nextMode, id, again=false, selectedTopic='', source='') {
   flushReading()
@@ -175,7 +174,7 @@ function changeMode(nextMode, id, again=false, selectedTopic='', source='') {
   if (fromHome || mode==='schedule' || $('#workspace').classList.contains('reading')) window.scrollTo(0,0)
   onlyAgain = again
   topic = all.some(q=>q.topic===selectedTopic) ? selectedTopic : ''
-  cardSource = cardMode() && ['wrong','stars'].includes(source)?source:''
+  cardSource = cardMode() && source==='wrong' ? 'wrong' : ''
   // 首页不覆盖题库内最近使用的模式和题号。
   if (mode==='schedule') {
     pool = deck = []
@@ -263,11 +262,8 @@ function toggleOrder() {
   toast(db.shuffled[mode] ? (cardMode() && sectioned() ? '已在各题型内打乱题序' : '已打乱题序，当前题排在第一位') : '已恢复原卷题序')
 }
 function renderCounts() {
-  for (const key of ['wrong','stars']) {
-    const badge = $('#modes [data-mode="'+key+'"] .count')
-    const n = Object.keys(db[key]).length
-    badge.textContent = n>99?'99+':n||''
-  }
+  const n = Object.keys(db.wrong).length
+  $('#modes [data-mode="wrong"] .count').textContent = n>99?'99+':n||''
 }
 function render() {
   const home = mode==='schedule'
@@ -282,7 +278,7 @@ function render() {
   const oldTab=nav.querySelector('.active')
   const from=oldTab?.getBoundingClientRect()
   if (!oldTab) nav.innerHTML = Object.keys(modes).map(key => btn('mode',
-    icon(key==='schedule'?'calendar':key,19)+'<span>'+modes[key]+'</span>'+(['wrong','stars'].includes(key)?'<small class="count"></small>':''),'',
+    icon(key==='schedule'?'calendar':key,19)+'<span>'+modes[key]+'</span>'+(key==='wrong'?'<small class="count"></small>':''),'',
     `data-mode="${key}"`)).join('')
   for (const button of nav.children) {
     const active=button.dataset.mode===mode
@@ -319,12 +315,11 @@ function render() {
       `data-section="${i}" aria-pressed="${item.s===i}"`)).join('')
   } else {
     tabs.className = 'collection'
-    const sourceName = cardSource==='wrong'?'背错题':'背收藏'
-    const caption = onlyAgain?'待复习':cardSource?sourceName:topic||modes[mode]
-    const canStudy = (mode==='wrong'||mode==='stars') && pool.some(q=>db[mode][q.id])
-    const back = onlyAgain && cardSource?'返回'+sourceName:onlyAgain && topic?'回到考点':mode==='wrong'?'返回练习':'返回全卷'
+    const caption = onlyAgain?'待复习':cardSource?'背错题':topic||modes[mode]
+    const canStudy = mode==='wrong' && pool.some(q=>db.wrong[q.id])
+    const back = onlyAgain && cardSource?'返回背错题':onlyAgain && topic?'回到考点':mode==='wrong'?'返回练习':'返回全卷'
     tabs.innerHTML = `<b>${icon(topic?'target':mode)}${esc(caption)} · ${pool.length} 题</b>` +
-      (canStudy ? btn('studyList',icon('cards',16)+(mode==='wrong'?'背错题':'背收藏'),'link accent'):
+      (canStudy ? btn('studyList',icon('cards',16)+'背错题','link accent'):
         topic||onlyAgain||cardSource ? btn('whole',icon('prev',15)+back,'link') :
         btn('home','返回练习','link'))
   }
@@ -335,9 +330,8 @@ function render() {
     return
   }
   if (!item) {
-    const msg = mode === 'stars' ? '点题目旁的星标，就能在这里集中复习。' :
-      onlyAgain ? '背题时选择「再复习」，就能把题目放在这里。' : '答错的客观题会自动加入这里，重练答对后移出。'
-    $('#question').innerHTML = `<div class="placeholder">${art(onlyAgain?'cards':mode)}<h2>${mode==='stars'?'还没有收藏':'暂无待复习的题目'}</h2><p>${msg}</p>${btn(onlyAgain?'allCards':'home',onlyAgain?'查看全部题目':'继续练习','primary')}</div>`
+    const msg = onlyAgain ? '背题时选择「再复习」，就能把题目放在这里。' : '答错的客观题会自动加入这里，重练答对后移出。'
+    $('#question').innerHTML = `<div class="placeholder">${art(onlyAgain?'cards':mode)}<h2>暂无待复习的题目</h2><p>${msg}</p>${btn(onlyAgain?'allCards':'home',onlyAgain?'查看全部题目':'继续练习','primary')}</div>`
     $('#board').innerHTML = $('#hints').innerHTML = ''
     return
   }
@@ -347,7 +341,7 @@ function render() {
   const shortcut = item.type==='judge'?'1 / 2 选择对错':item.opts?.length?
     'A – '+letter(item.opts.length-1)+' 选择答案':item.type==='fill' && practiceNow()?'Enter 确认答案':''
   $('#hints').innerHTML = icon('keyboard',17) + '<span>← → 切换题目</span>' +
-    (shortcut?'<span>'+shortcut+'</span>':'')+'<span>F 收藏</span>'
+    (shortcut?'<span>'+shortcut+'</span>':'')
 }
 const letter = i => String.fromCharCode(65+i)
 function typeset(text) {
@@ -361,7 +355,7 @@ function questionHTML(q) {
   return html
 }
 function toolRow() {
-  const favorite = db.stars[item.id], random = db.shuffled[mode]
+  const random = db.shuffled[mode]
   const index = deck.indexOf(item)+1
   const stamp = inExam() ? '' : `<span class="tag">${esc(topic?item.name+' · 第 '+(item.n+1)+' 题':item.topic)}</span>`
   const ordering = inExam() ? `<span class="itemPoints">${examPoints()} 分 / 题</span>` :
@@ -370,12 +364,7 @@ function toolRow() {
   return `<div class="qHeader">
     <div class="ord"><b>${String(index).padStart(2,'0')}</b><span>/</span>${deck.length}</div>${stamp}
     ${btn('board',icon('grid',16)+(cardMode()?'进度':'答题卡'),'mobileBoard')}
-    <div class="controls">
-    ${ordering}
-    <i class="divider"></i>
-    ${btn('star',icon('stars',19)+'<span>'+(favorite?'已收藏':'收藏')+'</span>',
-        'link '+(favorite?'starred':''),`aria-label="${favorite?'取消收藏':'收藏本题'}" aria-pressed="${!!favorite}"`)}
-    </div></div>`
+    <div class="controls">${ordering}</div></div>`
 }
 function choices(q, v, show, staticOnly=false) {
   const letters = q.type === 'judge' ? ['对','错'] : q.opts.map((_,i)=>letter(i))
@@ -497,7 +486,6 @@ function boardHTML(mobile=false) {
   if (inExam()) footer = btn('examFinish',icon('report')+(db.exam.submitted?'查看成绩':'提交试卷'),'secondary wide')
   else if (cardMode()) footer = btn('cardReport',icon('cards')+'查看记忆进度','secondary wide')
   else if (mode==='wrong') footer = btn('reviewReport','查看重练进度','secondary wide')
-  else if (mode==='stars') footer = btn('home','返回练习','secondary wide')
   const hasMissing = deck.some(isMissing)
   const next = inExam() && db.exam.submitted ? null : nextUnfinished()
   const resume = next && tally.some(q=>state(q)) ? btn('jump', (cardMode()?'定位未标记':'定位未答题')+icon('next',14),'link accent',`data-id="${next.id}"`) : ''
@@ -782,21 +770,6 @@ function retry() {
   renderQuestion()
   renderBoard()
 }
-function star(data={}) {
-  if (cardMode()) return readingStar(data.id || item.id)
-  const id = item.id
-  if (db.stars[id]) delete db.stars[id]
-  else db.stars[id] = true
-  saveDB()
-  if ((mode==='stars' || cardSource==='stars') && !db.stars[id]) {
-    const next = deck[deck.indexOf(item)+1] || deck[deck.indexOf(item)-1]
-    changeMode(mode,next?.id,onlyAgain && !!next,topic,cardSource)
-  } else {
-    $('.qHeader').outerHTML = toolRow()
-    renderCounts()
-  }
-  toast(db.stars[id]?'已加入我的收藏':'已取消收藏')
-}
 function rate(key,id=item.id) {
   const q = byID.get(id)
   if (!cardMode() || !deck.includes(q)) return
@@ -813,24 +786,28 @@ function finishIntro() {
   clearTimeout(introTimer)
   clearTimeout(stalledFrame)
   intro.hidden = true
-  intro.classList.remove('playing')
+  intro.classList.remove('playing','reveal')
   scene=null
   intro.querySelector('canvas').width=0
-  try { sessionStorage.setItem('shiti.dawn','1') } catch {}
+  try { sessionStorage.setItem('shiti.folio','1') } catch {}
 }
 function playIntro() {
   if (!motion()) return finishIntro()
   document.documentElement.classList.remove('visited')
   intro.hidden = false
   intro.classList.add('playing')
-  introTimer=setTimeout(finishIntro,3600)
-  scene=dawnScene(intro)
+  try {
+    scene=folioScene(intro)
+  } catch {
+    return finishIntro()
+  }
   if (!scene) return finishIntro()
   const startTime=performance.now()
+  introTimer=setTimeout(finishIntro,introDuration*1000)
   function frame(){
     clearTimeout(stalledFrame)
     const t=(performance.now()-startTime)/1000
-    if (t>=3.03 || !motion()) return finishIntro()
+    if (t>=introDuration || !motion()) return finishIntro()
     scene.paint(t)
     introFrame=requestAnimationFrame(frame)
     // WebKit may pause animation frames during orientation changes.
@@ -868,7 +845,7 @@ const actions = {
   examLength(data,el){ el.closest('.examOptions').outerHTML=examOptions(+data.length) },
   startExam(data){ startExam(+data.length) },
   examNew, examFinish, examSubmit,
-  settings, search, score, cardReport, reviewReport, star, retry, check,
+  settings, search, score, cardReport, reviewReport, retry, check,
   exportProgress, pickProgress, restoreProgress,
   topics(){ topics() },
   diagram(data){ diagram(data) },
@@ -901,7 +878,7 @@ const actions = {
     if (!cardMode() && wasInstant!==prefs.instant) { revealed=false; render() }
   },
   resetTopic(){
-    showDialog('重做这个考点？',`<p>清空「${esc(topic)}」${pool.length} 题在本考点和原卷中的作答与成绩。其他考点、错题本、收藏和背题标记都会保留。</p>
+    showDialog('重做这个考点？',`<p>清空「${esc(topic)}」${pool.length} 题在本考点和原卷中的作答与成绩。其他考点、错题本和背题标记都会保留。</p>
       <div class="dialogButtons">${btn('close','取消','secondary')}${btn('confirmTopic','确认重做','primary')}</div>`)
   },
   confirmTopic(){
@@ -917,7 +894,7 @@ const actions = {
     toast('已重新开始本考点')
   },
   reset(){
-    showDialog('重新练习本卷？',`<p>将清空「${bank.title}」的作答和成绩，保留错题、收藏和记忆标记。</p>
+    showDialog('重新练习本卷？',`<p>将清空「${bank.title}」的作答和成绩，保留错题和记忆标记。</p>
       <div class="dialogButtons">${btn('close','取消','secondary')}${btn('confirmReset','确认重做','primary')}</div>`)
   },
   confirmReset(){
@@ -1009,8 +986,7 @@ document.addEventListener('keydown', e => {
   if (e.key==='ArrowLeft' || e.key==='ArrowRight') {
     e.preventDefault()
     move(e.key==='ArrowRight'?1:-1)
-  } else if (e.key.toLowerCase()==='f') star()
-  else if (cardMode() && (e.key==='1'||e.key==='2')) rate(e.key==='1'?'again':'known')
+  } else if (cardMode() && (e.key==='1'||e.key==='2')) rate(e.key==='1'?'again':'known')
   else if (e.key==='Enter' && (!el.closest('button') || el.closest('.multi .option')) && !cardMode() && item.type==='multi' && practiceNow() && !checked(item) && !revealed) {
     e.preventDefault()
     check()

@@ -10,20 +10,19 @@
 <title>期末练习题</title>
 <link rel="icon" href="data:,">
 <style>
-:root { --lake:url("LAKE_ASSET"); --views:url("STUDY_VIEWS"); --atlas:url("STUDY_ATLAS") }
+:root { --views:url("STUDY_VIEWS"); --atlas:url("STUDY_ATLAS") }
 /* CSS */
 </style>
 <script>
 try {
   const preferences = JSON.parse(localStorage.getItem('shiti.prefs') || '{}')
   document.documentElement.dataset.theme = preferences.dark ? 'dark' : 'light'
-  if (sessionStorage.getItem('shiti.dawn')) document.documentElement.classList.add('visited')
+  if (sessionStorage.getItem('shiti.folio')) document.documentElement.classList.add('visited')
 } catch {}
 </script>
 </head>
 <body>
 <button id="intro" aria-label="跳过开屏动画" data-action="skipIntro">
-  <span class="vista" aria-hidden="true"></span>
   <canvas aria-hidden="true"></canvas>
   <strong aria-hidden="true">期末练习题</strong>
   <span class="skip" aria-hidden="true">跳过<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="m3 4 4 4-4 4m5-8 4 4-4 4"/></svg></span>

@@ -52,6 +52,8 @@ const enterCourse = (page,bank) => page.locator('#schedulePage [data-bank="'+ban
 
 async function assertHome(page) {
   assert(await page.locator('#modes [data-mode=schedule]:first-child[aria-pressed=true]').isVisible())
+  assert.deepEqual(await page.locator('#modes [data-mode]').evaluateAll(nodes=>nodes.map(el=>el.dataset.mode)),
+    ['schedule','practice','cards','wrong','exam'])
   assert.equal(await page.locator('#schedulePage .examSlot:visible').count(),2)
   assert.equal(await page.locator('#modal[open],#studyPage:visible').count(),0)
 }
@@ -83,12 +85,11 @@ async function checkReview(page, read) {
   const list = questions('vue')
   const correct = list[0].ans
   const mistake = correct === 'A' ? 'B' : 'A'
-  await action(page, 'star')
   await choose(page, mistake)
   assert(await page.locator('#question .verdict .bad').isVisible())
   await reloadAndResume(page,'vue')
   const saved = await read()
-  assert(saved.stars['0-0'] && saved.wrong['0-0'])
+  assert(saved.wrong['0-0'])
   assert.equal(saved.answers['0-0'], mistake)
   assert(await page.locator('#question .verdict .bad').isVisible())
   await mode(page, 'wrong')
@@ -108,9 +109,6 @@ async function checkReview(page, read) {
     assert.deepEqual((await read()).wrong, {}, '重复评分重新加入了已掌握的错题')
     await page.locator('#modal[open] [data-action="close"]').first().click()
   }
-  await mode(page, 'stars')
-  await action(page, 'star')
-  assert(await page.locator('#question .placeholder').isVisible())
   await mode(page, 'wrong')
   assert(await page.locator('#question .placeholder').isVisible())
   await mode(page, 'cards')
@@ -133,13 +131,12 @@ async function checkReview(page, read) {
   await reloadAndResume(page,'vue')
   await assertCard(page, target)
   const db = await read()
-  assert.deepEqual(db.stars, {})
   assert.deepEqual(db.wrong, {})
   assert.equal(db.answers['0-0'], mistake)
   assert.equal(db.answers['0-1'], undefined, '背题标记不应代替作答')
   assert.equal(db.memory['0-0'], 'again')
   assert.equal(db.memory['0-1'], 'known')
-  console.log('通过 · 错题重练保留原卷、重复评分、收藏、背题标记、搜索、跨科切换、刷新恢复')
+  console.log('通过 · 错题重练保留原卷、重复评分、背题标记、搜索、跨科切换、刷新恢复')
 }
 
 async function checkReader(page) {
@@ -275,7 +272,6 @@ async function checkKeyboard(page, read) {
 }
 
 async function checkVolatileStorage(page) {
-  await action(page, 'star')
   await choose(page, questions('vue')[0].ans)
   await switchBank(page, 'ai')
   assert(!await page.locator('#question .explanation').isVisible(), '两科作答混淆')
@@ -284,8 +280,42 @@ async function checkVolatileStorage(page) {
   await action(page,'prev')
   assert(await page.locator('#question .verdict .ok').isVisible(), '禁用存储后切科丢失作答')
   assert.equal(await page.locator('#question .verdict b').first().innerText(), questions('vue')[0].ans)
-  assert.equal(await page.locator('#question [data-action="star"]').getAttribute('aria-pressed'), 'true')
-  console.log('通过 · 禁用 localStorage 后切科保留本页作答与收藏')
+  console.log('通过 · 禁用 localStorage 后切科保留本页作答')
+}
+
+async function checkLegacyProgress(page,read) {
+  const legacy = {
+    answers:{'0-0':'A'}, checked:{'0-0':true}, wrong:{'0-0':true}, memory:{'0-1':'known'},
+    stars:{'0-2':true}, positions:{stars:'0-2','cards-stars':'0-2'}, exam:null
+  }
+  await page.evaluate(saved=>{
+    localStorage.setItem('shiti.vue',JSON.stringify({...saved,mode:'cards',cardSource:'stars'}))
+  },legacy)
+  await reloadAndResume(page,'vue')
+  assert.equal(await page.locator('#question [data-read]').count(),questions('vue').length,'旧版背收藏应回到全卷背题')
+  for (const key of ['cards','practice','wrong']) {
+    if (key!=='cards') await mode(page,key)
+    assert.equal(await page.locator('[data-action=star],[data-mode=stars],[aria-label*="收藏"]').count(),0)
+    assert.doesNotMatch(await page.locator('#studyPage').innerText(),/收藏|星标/)
+    await page.keyboard.press('f')
+    assert.deepEqual((await read()).stars,legacy.stars,'旧快捷键不应改变历史数据')
+  }
+  const restored = {...legacy,memory:{'0-5':'again'}}
+  const backup = {
+    format:'shiti-progress',version:2,exportedAt:new Date().toISOString(),active:'vue',
+    banks:{vue:restored,ai:{answers:{},checked:{},wrong:{},memory:{},stars:{},positions:{},exam:null}}
+  }
+  await page.locator('[data-action=settings]').click()
+  const picker=page.waitForEvent('filechooser')
+  await page.locator('#modal [data-action=pickProgress]').click()
+  await (await picker).setFiles({name:'legacy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(backup))})
+  const restore=page.locator('#modal [data-action=restoreProgress]')
+  await restore.waitFor()
+  assert.doesNotMatch(await page.locator('#modal').innerText(),/收藏|星标/)
+  await restore.click()
+  const saved=await read()
+  for (const key of ['answers','checked','wrong','memory','stars']) assert.deepEqual(saved[key],restored[key])
+  console.log('通过 · 移除收藏入口与快捷键，旧存档恢复全卷，兼容旧版进度备份')
 }
 
 // 批量操作仅通过 DOM 事件，预期值来自源题库，避免复用页面的判题逻辑。
@@ -365,10 +395,9 @@ function traverse({bank, list, cards}) {
   }
 }
 
-async function checkCollections(page, read) {
+async function checkWrongReview(page, read) {
   const q = questions('vue')[0]
   const click = name=>page.locator('[data-action="'+name+'"]:visible').first().click()
-  await action(page,'star')
   await choose(page, q.ans==='A'?'B':'A')
   await mode(page,'wrong')
   await click('studyList')
@@ -383,17 +412,12 @@ async function checkCollections(page, read) {
   await click('cardReport')
   await click('close')
   assert((await read()).wrong[q.id], '背题不应移出错题本')
-  await mode(page,'stars')
-  await click('studyList')
-  await assertCard(page,q)
-  await click('star')
-  assert.deepEqual((await read()).stars,{})
   await mode(page,'wrong')
   await choose(page,q.ans)
   await action(page,'next')
   assert.match(await page.locator('#modal[open]').innerText(),/全部掌握/)
   assert.deepEqual((await read()).wrong,{})
-  console.log('通过 · 背错题、待复习、背收藏、取消收藏、重练报告')
+  console.log('通过 · 背错题、待复习、重练报告')
 }
 
 function checkTopics({list, topics}) {
@@ -473,8 +497,9 @@ async function checkExam(browser,bank) {
     const first=list[0]
     await choose(page,first.ans)
     const practice=(await read()).answers
-    await page.locator('#modes [data-mode="stars"] + [data-mode="exam"]').click()
+    await mode(page,'exam')
     await action(page,'startExam')
+    assert.equal(await page.locator('#question [data-action=star]').count(),0)
     const draft=(await read()).exam
     assert.equal(draft.ids.length,25)
     assert.deepEqual(draft.answers,{})
@@ -612,16 +637,52 @@ async function checkSchedule(page) {
   console.log('通过 · 两科配色、考试日期与星期、开考和结束时刻、倒计时与切科')
 }
 
+async function checkOpening(browser) {
+  const page=await browser.newPage({viewport:{width:402,height:874},isMobile:true,hasTouch:true,offline:true,reducedMotion:'no-preference'})
+  const errors=[]
+  page.on('pageerror',error=>errors.push(error.message))
+  const intro=page.locator('#intro')
+  const replay=async()=>{
+    await page.locator('[data-action=settings]').click()
+    await page.locator('#modal [data-action=replay]').click()
+    assert(await intro.isVisible())
+  }
+  try {
+    await page.goto(url)
+    assert(await intro.isVisible())
+    assert(await page.locator('#intro canvas').evaluate(c=>c.width>0 && c.height>0))
+    assert.equal(await page.evaluate(()=>introDuration),3.03)
+    await intro.waitFor({state:'hidden',timeout:5500})
+    await assertHome(page)
+    await page.reload()
+    assert(await intro.isHidden(),'同一标签页刷新不应重复播放开屏')
+    await replay()
+    await page.keyboard.press('Escape')
+    assert(await intro.isHidden())
+    await replay()
+    await page.touchscreen.tap(150,360)
+    assert(await intro.isHidden())
+    assert.equal(await page.locator('#intro canvas').evaluate(c=>c.width),0)
+    await assertHome(page)
+    assert.deepEqual(errors,[])
+    console.log('通过 · 3.03 秒开屏、刷新免重播、设置重播、键盘及点按跳过')
+  } finally {
+    await page.close()
+  }
+}
+
 async function main() {
   const browser = await chromium.launch({channel:'chrome', headless:true})
   try {
+    await checkOpening(browser)
     await checkDesktop(browser)
     await withBank(browser, 'ai', checkSchedule)
     await withBank(browser, 'vue', checkReader)
     await withBank(browser, 'vue', checkReview)
     await withBank(browser, 'vue', checkAutoNext)
     await withBank(browser, 'vue', checkKeyboard)
-    await withBank(browser, 'vue', checkCollections)
+    await withBank(browser, 'vue', checkWrongReview)
+    await withBank(browser, 'vue', checkLegacyProgress)
     await withBank(browser, 'vue', checkVolatileStorage, {blockStorage:true})
     await checkAll(browser, 'vue', 121, 104)
     await checkAll(browser, 'ai', 108, 93)

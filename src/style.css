@@ -3,7 +3,7 @@
   --page:#f4f7f6; --card:#fff; --ink:#172a2b; --text:#304043; --soft:#607174; --muted:#778789;
   --green:#00846b; --solid:#00876d; --dark:#006b57; --mint:#e6f7f0; --pastel:#f1faf6;
   --line:#e5ebe9; --edge:#dce5e3; --light:#f3f6f5; --dot:#dce3e1; --outline:#5fc5a9;
-  --bad:#cb4b49; --redbg:#fff1ef; --rededge:#f5bbb7; --gold:#ba7714; --blue:#4976a8; --bluebg:#eaf2fb;
+  --bad:#cb4b49; --redbg:#fff1ef; --rededge:#f5bbb7; --blue:#4976a8; --bluebg:#eaf2fb;
   --shadow:0 4px 14px rgba(24,67,56,.035),0 1px 2px rgba(24,67,56,.025);
   --radius:20px; --pad:32px; --nav:0px; --size:16px; --title:21px;
   color-scheme:light;
@@ -16,7 +16,7 @@
   --page:#121d1d; --card:#1b2929; --ink:#e6f3ee; --text:#d0dfdb; --soft:#a0b6b1; --muted:#95aba5;
   --green:#65d8b6; --solid:#087d67; --dark:#8de4ca; --mint:#1f453d; --pastel:#1a3732;
   --line:#2c3e3c; --edge:#394c49; --light:#233432; --dot:#52635f; --outline:#419c83;
-  --bad:#ff9b94; --redbg:#452e2e; --rededge:#984e4a; --gold:#f8b653; --blue:#92bff7; --bluebg:#243957;
+  --bad:#ff9b94; --redbg:#452e2e; --rededge:#984e4a; --blue:#92bff7; --bluebg:#243957;
 }
 /* 图形设计 · 沿用画架横幅的杏色纸张、橙色枫叶与深棕木色。 */
 :root[data-course=ai] {
@@ -98,8 +98,6 @@ h1 {font-size:clamp(27px,2.5vw,34px); letter-spacing:-.5px; line-height:1.35; fo
 .types .current small {color:var(--green); background:var(--mint)}
 .collection b {display:flex; align-items:center; color:var(--green); gap:9px}
 .link {font-size:14px; color:var(--soft); gap:7px; min-height:44px}
-.link.starred {color:var(--gold)}
-.starred svg {fill:#ffc053; stroke:#e9a12c}
 #question {padding:0 var(--pad)}
 .qHeader {gap:14px; padding-top:15px; margin-bottom:9px; min-height:59px}
 .ord {color:var(--muted); font:500 15px/1.2 "Segoe UI",sans-serif; gap:8px}
@@ -107,7 +105,6 @@ h1 {font-size:clamp(27px,2.5vw,34px); letter-spacing:-.5px; line-height:1.35; fo
 .ord span {color:var(--dot); font-size:18px; margin:0 1px}
 .controls {margin-left:auto; gap:10px}
 .controls .link {font-size:14px}
-.controls .divider {height:15px}
 .mobileBoard {display:none}
 .body {font-size:var(--size); overflow-wrap:anywhere}
 .stem {display:flex; gap:9px; align-items:baseline; margin-bottom:22px}
@@ -328,25 +325,21 @@ dialog::backdrop {background:rgba(13,34,37,.38); -webkit-backdrop-filter:blur(5p
 .metric .track {flex:1; margin-top:0}
 .dialogButtons {margin-top:22px; gap:12px}
 .dialogButtons button {flex:1}
-#intro {position:fixed; z-index:99; inset:0; width:100%; height:100%; border-radius:0;
-  background:#082137; overflow:hidden; isolation:isolate; touch-action:none; transition:none;
-  -webkit-user-select:none; user-select:none; transform:none}
-#intro>* {position:absolute; pointer-events:none}
-#intro .vista,#intro canvas {inset:0; width:100%; height:100%; transform:translateZ(0)}
-#intro .vista {background:linear-gradient(175deg,#70c8ce 0%,#caeee1 30%,#ffefca 59%,#9bdace 77%,#338e91 100%)}
-#intro .vista::before {content:""; position:absolute; width:var(--sw); height:var(--sh);
-  top:var(--sy); left:var(--sx); background:var(--lake) center/cover;
-  -webkit-mask-image:linear-gradient(transparent,#000 31%,#000 84%,transparent);
-  mask-image:linear-gradient(transparent,#000 31%,#000 84%,transparent)}
+#intro {position:fixed;z-index:99;inset:0;width:100%;height:100%;border-radius:0;
+  background:#050f21;overflow:hidden;isolation:isolate;touch-action:none;transition:none;
+  -webkit-user-select:none;user-select:none;transform:none}
+#intro>* {position:absolute;pointer-events:none}
+#intro canvas {inset:0;width:100%;height:100%;transform:translateZ(0)}
+#intro.playing:not(.reveal) ~ :is(header,main) {visibility:hidden}
 #intro:not(.playing)>* {visibility:hidden}
-#intro strong {white-space:nowrap; color:#123d3b; font-family:"Songti SC","STSong","SimSun",serif;
-  font-size:clamp(32px,min(10vw,8vh),76px); font-weight:700; line-height:1.5; letter-spacing:.18em;
-  padding-left:.18em; transform:translateY(-50%); text-shadow:0 2px 20px #ffffe7aa}
-#intro strong span {display:inline-block}
-[data-theme=dark] #intro strong {color:#fff5d8;text-shadow:0 2px 20px #6ce0c466}
-#intro .skip {top:calc(env(safe-area-inset-top) + 18px); right:calc(env(safe-area-inset-right) + 20px);
-  display:flex; align-items:center; gap:4px; font-size:12px; line-height:1; border-radius:30px;
-  padding:8px 12px; background:#102b354d; border:1px solid #fff5; color:white}
+#intro strong {white-space:nowrap;color:#fff8de;font-family:"Songti SC","STSong","SimSun",serif;
+  font-weight:700;line-height:1.45;letter-spacing:.16em;padding-left:.16em;transform:translateY(-50%);
+  filter:drop-shadow(0 0 14px #ffeab535) drop-shadow(0 2px 3px #08152744)}
+#intro strong span {display:inline-block;background:linear-gradient(155deg,#fff2ca 6%,#fffffc 42%,#ffe1a0 94%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#intro .skip {top:calc(env(safe-area-inset-top) + 18px);right:calc(env(safe-area-inset-right) + 20px);
+  display:flex;align-items:center;gap:4px;font-size:12px;line-height:1;border-radius:30px;
+  padding:8px 12px;background:#e3f9ff0c;border:1px solid #d4edf625;color:#f1f8ffc9}
 body:has(#intro.playing) {overflow:hidden}
 @keyframes appear {from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
 @media(hover:hover) {
@@ -437,7 +430,6 @@ body:has(#intro.playing) {overflow:hidden}
   .ord {font-size:14px; gap:6px}
   .controls {gap:6px}
   .controls .link,.mobileBoard {font-size:13px; gap:5px; min-width:44px}
-  .controls .divider {margin-inline:4px}
   .mobileBoard {display:flex}
   .stem {margin-bottom:17px}
   .choices {gap:11px}
@@ -507,8 +499,6 @@ body:has(#intro.playing) {overflow:hidden}
   :root {--pad:14px}
   .wrap {margin-inline:12px}
   .controls {gap:2px}
-  .controls .link[data-action=star] span {display:none}
-  .controls .link[data-action=star] {min-width:44px; margin-right:-6px}
   .qHeader {gap:6px}
   .qFooter .link {font-size:13px; gap:4px}
   .option {gap:10px; padding:10px 12px}
@@ -528,7 +518,7 @@ body:has(#intro.playing) {overflow:hidden}
 @media(max-width:350px) {
   :root {--pad:12px;--title:18px}
   .types button,.qFooter button {font-size:13px}
-  .qFooter .link svg,.controls .divider {display:none}
+  .qFooter .link svg {display:none}
   .primary,.secondary {min-width:76px; padding-inline:7px}
   .hero {padding-left:13px}
   h1 {font-size:18px}

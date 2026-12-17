@@ -1,3 +1,4 @@
+// Keep the legacy stars keys in v1/v2 backups so existing files still round-trip.
 const progressKeys = ['answers','checked','wrong','stars','memory','positions']
 const backupLimit = 1024 * 1024
 const backupPreviews = new WeakMap()
@@ -50,7 +51,7 @@ function parseBackup(text) {
     }
     for (const [key,value] of Object.entries(saved.positions)) {
       const q = questions.get(value)
-      const prefixes = [...Object.keys(modes),'cards-stars','cards-wrong']
+      const prefixes = [...Object.keys(modes),'stars','cards-stars','cards-wrong']
       verify(q && prefixes.some(prefix=>key===prefix || key===prefix+'-'+q.topic))
     }
   }
@@ -114,12 +115,12 @@ function pickProgress() {
         const memory = Object.values(saved.memory)
         const known = memory.filter(value => value === 'known').length
         return `<div class="bank"><img class="subjectCover" src="${b.cover}" alt="" width="56" height="56">
-          <span>${esc(b.title)}<small>已答 ${done} · 错题 ${Object.keys(saved.wrong).length} · 收藏 ${Object.keys(saved.stars).length}<br>
+          <span>${esc(b.title)}<small>已答 ${done} · 错题 ${Object.keys(saved.wrong).length}<br>
           已记住 ${known} · 待复习 ${memory.length-known}</small></span></div>`
       }).join('')
       const time = new Date(data.exportedAt).toLocaleString('zh-CN')
       showDialog('恢复两科进度？',`<p>备份时间 ${esc(time)}</p>${rows}
-        <p class="muted">恢复会覆盖本机两科的作答、错题、收藏、背题记录${data.version===2?'和当前套卷':''}，无法撤销。练习设置保持不变。</p>
+        <p class="muted">恢复会覆盖本机两科的作答、错题、背题记录${data.version===2?'和当前套卷':''}，无法撤销。练习设置保持不变。</p>
         <div class="dialogButtons">${btn('close','取消','secondary')}${btn('restoreProgress','确认恢复','primary')}</div>`)
       backupPreviews.set(modal.querySelector('[data-action="restoreProgress"]'),data)
       $('#modalTitle').focus()
