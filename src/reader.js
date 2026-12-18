@@ -87,14 +87,14 @@ function updateExercise(q,advance=false){
     $('#tabs .readScope').innerHTML=reviewScope()
   }else{
     renderBoard()
-    // Reflow the answered row before aligning the next stem below the sticky bar.
-    if(advance && deck[i+1])return locateReading(deck[i+1].id)
   }
+  // Resolve the next row in the displayed order, after the explanation has expanded.
+  if(advance && deck[i+1])return locateReading(deck[i+1].id)
   const note=row.querySelector('.explanation')
   if(note){
     row.focus({preventScroll:true})
     const top=note.getBoundingClientRect().top
-    const space=innerHeight-$('#modes').offsetHeight-24
+    const space=innerHeight-24
     if(top>space-80) window.scrollBy({top:top-space+140,behavior:motion()?'smooth':'instant'})
   }else{
     row.querySelector('input,button.option,button[data-action=reveal]')?.focus({preventScroll:true})
@@ -224,7 +224,9 @@ function clearReading(){
   cancelAnimationFrame(readingFrame)
   readingFrame=0
   readingRows=[]
+  alignedScroll=null
 }
+let alignedScroll=null
 function locateReading(id){
   const q=byID.get(id),index=deck.indexOf(q)
   if(index<0 || !readingRows[index])return
@@ -233,11 +235,15 @@ function locateReading(id){
   flushReading()
   if(!index)window.scrollTo(0,0)
   else readingTarget(index).scrollIntoView({block:'start',behavior:'instant'})
+  alignedScroll=scrollY
   $('#announce').textContent=sectionLabel(q)+'，第 '+(index+1)+' 题'
 }
 function trackReading(){
   readingFrame=0
   if(!readingRows.length||!continuous()||modal.open)return
+  // At the end of a short list several targets may share the same scroll limit.
+  if(alignedScroll!==null && Math.abs(scrollY-alignedScroll)<1)return
+  alignedScroll=null
   const line=$('#tabs').getBoundingClientRect().bottom+28
   let lo=0,hi=readingRows.length-1
   if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)lo=hi

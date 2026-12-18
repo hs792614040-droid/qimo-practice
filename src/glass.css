@@ -1,63 +1,98 @@
-/* Chromed surfaces stay translucent. Study text is always on a quiet, opaque page. */
+/* Frosted surfaces share a palette, with a separate tint for each course. */
 :root {
-  --glass:rgba(255,255,255,.79); --rim:rgba(255,255,255,.9); --shade:rgba(29,48,63,.09);
-  --float:0 10px 32px -8px var(--shade),0 2px 6px -2px var(--shade),inset 0 1px 0 var(--rim);
-  --barHeight:calc(70px + env(safe-area-inset-top)); --readBar:57px;
-  --radius:24px; --page:#f3f5f7; --theme-color:var(--page);
-  --ink:#1a232b; --text:#303f47; --soft:#586875; --line:#e6ebee; --edge:#dfe5e9;
-  --light:#f1f4f6; --solid:#00765f; --green:#00745e;
-  --wash:rgba(100,191,173,.16); --cool:rgba(159,187,222,.17);
+  font-family:system-ui,-apple-system,"SF Pro Display","PingFang SC",sans-serif;
+  --bar:86px;--barHeight:calc(var(--bar) + env(safe-area-inset-top));--readBar:57px;
+  --radius:30px;--ease:cubic-bezier(.32,.72,0,1);--lens:blur(24px) saturate(180%);
+  --page:#eef6f8;--theme-color:var(--page);--ink:#112933;--text:#203c45;--soft:#435e6b;
+  --muted:#516b73;--green:#006f5a;--solid:#00765f;--dark:#005844;
+  --line:#1d546321;--edge:#14465a2b;--light:#e6f0f2;--dot:#cddde1;
+  --wash:#63dfbc85;--cool:#7fbafa80;--haze:#b9a5ff59;--sun:#ffdf9a6e;
+  --glass:#ffffff78;--dense:#ffffffbd;--rim:#ffffffda;--glow:#ffffff85;--glint:#ffffffef;
+  --shade:#1736521b;--inner:#2050670d;--veil:#eaf5faed;--tint:#f6fffc8a;
+  --scrim:#08192a50;--frost:#ffffff5e;
+  --sheen:linear-gradient(139deg,var(--glow),transparent 33%,transparent 69%,var(--frost));
+  --depth:inset 0 1px 1px var(--glint),inset 1px 0 1px var(--rim),inset 0 -2px 5px var(--inner);
+  --float:var(--depth),0 15px 42px -12px var(--shade),0 3px 9px -4px var(--shade);
+  --lift:var(--depth),0 8px 18px -5px var(--shade);
 }
-:root[data-course=ai] {--wash:#f1c89944; --cool:#ddbfa330; --page:#f8f5f0; --solid:#ab460f}
+:root[data-course=ai] {
+  --page:#fff5ec;--soft:#6b5040;--green:#9d390b;--solid:#b0400b;
+  --line:#74360822;--edge:#74360833;--light:#fcf1e7;
+  --wash:#ffb26a96;--cool:#f2a29b78;--haze:#bda2fa59;--sun:#ffd86aa3;
+  --shade:#64260820;--tint:#fff9ec8c;--veil:#fff2e5eb;
+}
 :root[data-theme=dark] {
-  --glass:rgba(32,38,42,.83); --rim:#ffffff1f; --shade:#0003; --wash:#1b403953; --cool:#162e424f;
-  --page:#101518; --card:#1c2326; --light:#273135; --line:#303a3e; --edge:#39464a;
+  --page:#0c121c;--ink:#f4fbff;--text:#e1edf6;--soft:#b6cad7;--muted:#adc1ce;
+  --card:#192532;--light:#273847;--line:#d8ebff24;--edge:#d8ebff33;--solid:#007963;
+  --wash:#009e8066;--cool:#255ebc6b;--haze:#7555b45e;--sun:#b57d3533;
+  --glass:#14212eb3;--dense:#192737de;--rim:#e1f6ff2d;--glow:#edfaff14;--glint:#ffffff36;
+  --shade:#02040d76;--inner:#02071231;--veil:#0c1424e6;--tint:#09162659;
+  --scrim:#02040c88;--frost:#d6ecff08;
 }
-:root[data-course=ai][data-theme=dark]{--glass:#302620dc;--wash:#8f532636;--cool:#51231636}
-body{min-height:100dvh;letter-spacing:-.012em}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:
-  radial-gradient(ellipse 70% 67% at 8% -5%,var(--wash),transparent),
-  radial-gradient(ellipse 62% 59% at 95% 29%,var(--cool),transparent)}
+:root[data-course=ai][data-theme=dark]{
+  --page:#1a1215;--card:#30252a;--light:#423337;--soft:#ddc4b4;--text:#ffeade;
+  --wash:#cd612657;--cool:#a2374d69;--haze:#764db259;--sun:#e8a02d3b;
+  --glass:#271b20ad;--dense:#342327e8;--veil:#1c1318ed;--tint:#36181a59;
+}
+body{min-height:100vh;min-height:100dvh;letter-spacing:-.012em}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(ellipse 52% 60% at 4% 10%,var(--wash),transparent),
+    radial-gradient(ellipse 55% 65% at 100% 28%,var(--cool),transparent),
+    radial-gradient(ellipse 50% 55% at 68% 100%,var(--haze),transparent),
+    radial-gradient(ellipse 38% 55% at 12% 89%,var(--sun),transparent),var(--page)}
 body>header{position:sticky;top:0;z-index:12;border:0;background:transparent}
-body>header:before{content:"";position:absolute;inset:0;z-index:-1;background:var(--glass);border-bottom:1px solid var(--shade)}
-body>header:before,.readerTools,dialog .modalHead,.switchBank,.examTicker,.readCourse,.readScope,
-body>header #modes {
-  -webkit-backdrop-filter:saturate(165%) blur(22px);backdrop-filter:saturate(165%) blur(22px)
-}
-.topbar{height:70px;gap:12px}
-#modes{height:48px;border-radius:28px;gap:2px;padding:4px;background:color-mix(in srgb,var(--soft) 8%,transparent);box-shadow:inset 0 0 0 1px var(--shade)}
-#modes button{border-radius:22px;gap:6px;font-weight:550;padding:0 14px;font-size:14px;transition:color .2s,background-color .22s,box-shadow .22s,transform .18s}
-#modes .active{isolation:isolate;color:var(--green);font-weight:650}
-#modes .active:before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;background:var(--card);box-shadow:var(--float);transform-origin:left}
+body>header:before{content:"";position:absolute;inset:0 0 -18px;z-index:-1;pointer-events:none;
+  background:linear-gradient(var(--veil),var(--dense));opacity:0;
+  -webkit-backdrop-filter:var(--lens);backdrop-filter:var(--lens);transition:opacity .36s var(--ease);
+  mask-image:linear-gradient(black calc(100% - 18px),transparent);-webkit-mask-image:linear-gradient(black calc(100% - 18px),transparent)}
+body>header.compact:before{opacity:1}
+.topbar{position:relative;height:var(--bar);justify-content:center;gap:0}
+#modes,.utilities .tool,.utilities .topicTool,.panel,.examSlot,dialog,.readCourse,.secondary,
+.hero .switchBank,.hero .examTicker,.slotTime small,.readMark[aria-pressed=false],.examSize[aria-pressed=false]{
+  background:var(--sheen),var(--glass);border:1px solid var(--rim);box-shadow:var(--float)}
+#modes,.utilities .tool,.utilities .topicTool,.panel,.examSlot,dialog,.readCourse,.secondary,.readerTools,
+.hero .switchBank,.hero .examTicker,.slotTime small,dialog .modalHead,.explanation,.readRow .note{
+  -webkit-backdrop-filter:var(--lens);backdrop-filter:var(--lens)}
+#modes{position:relative;inset:auto;z-index:2;height:56px;border-radius:40px;gap:2px;padding:5px;
+  transition:transform .38s var(--ease),background-color .38s var(--ease)}
+.compact #modes{transform:scale(.966);background-color:var(--dense)}
+#modes button{border-radius:28px;gap:6px;font-weight:550;padding:0 14px;font-size:14px;transition:color .32s,background-color .32s,transform .32s var(--ease)}
+#modes .active{isolation:isolate;color:var(--green);font-weight:700}
+#modes .active:before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;
+  background:var(--sheen),var(--dense);border:1px solid var(--rim);box-shadow:var(--lift);transform-origin:left}
 @media(prefers-reduced-motion:no-preference){
-  #modes .active:before{animation:glide .34s cubic-bezier(.22,.8,.21,1)}
-  .reading #tabs:after{transition:transform .18s ease-out}
+  #modes .active:before{animation:glide .38s var(--ease)}
+  .reading #tabs:after{transition:transform .32s var(--ease)}
 }
 @keyframes glide{from{transform:translateX(var(--slide-x,0)) scaleX(var(--slide-ratio,1))}}
 #modes .active:after{display:none}
-.utilities{margin-right:0;gap:4px}
+.utilities{position:absolute;inset:0;margin:0;gap:8px;pointer-events:none}
+.utilities button{pointer-events:auto}
+.utilities .divider{display:none}
+.utilities .tool,.utilities .topicTool{margin:0;height:44px;box-shadow:var(--lift);color:var(--text)}
+.utilities .tool{width:44px}
 .utilities .topicTool,.utilities [data-action=search],.primary,.secondary,.slotAction,.readCourse,.switchBank{border-radius:28px}
-.utilities .topicTool{background:transparent;color:var(--text)}
-.utilities [data-action=search]{color:var(--soft)}
-main{padding-top:24px}
-.hero,.examSlot,.panel,dialog{box-shadow:var(--float)}
-.hero,.examSlot{border-radius:var(--radius)}
-.hero .switchBank,.hero .examTicker{border:1px solid #ffffff63;box-shadow:0 1px 5px #081c3110}
-.panel,dialog{border:1px solid var(--rim)}
-.panel:not(.practice),.examSlot{background:var(--glass)}
+.utilities [data-action=search]{margin-right:auto;color:var(--soft)}
+@media(min-width:1231px){.utilities [data-action=search]{width:188px;padding-inline:15px}}
+main{padding-top:14px}
+.hero,.panel,.examSlot,dialog{border-radius:var(--radius);border:1px solid var(--rim);box-shadow:var(--float)}
+.hero:before,.slotHeading:after{box-shadow:var(--depth)}
+.hero:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
+.hero .switchBank,.hero .examTicker,.slotTime small,.readCourse,.secondary,.readMark[aria-pressed=false],.examSize[aria-pressed=false]{box-shadow:var(--lift)}
+.slotHeading{border-radius:calc(var(--radius) - 1px) 0 0 calc(var(--radius) - 1px)}
+.slotBody{background:linear-gradient(125deg,var(--tint),transparent)}
 .slotFooter{gap:10px}
 .slotProgress{margin-right:auto}
 .slotAction,.readCourse{padding:0 16px;min-height:44px;font-size:14px}
-.slotAction{box-shadow:inset 0 1px 1px #fff3,0 3px 8px #071e2e13}
-.readCourse{color:var(--slotInk);border:1px solid var(--slotLine);background:var(--slotBg);position:relative;z-index:1}
-.scheduleHeading{margin:6px 2px 23px}
+.readCourse{color:var(--slotInk);position:relative;z-index:1}
+.scheduleHeading{margin:10px 2px 24px}
 .scheduleHeading h1{font-size:clamp(27px,2.7vw,36px);font-weight:700;letter-spacing:-.04em}
 .slotHeading h2,.hero h1{font-weight:700}
 .slotRemaining b{letter-spacing:-.04em}
 .slotTime small{border-radius:16px;padding-inline:10px}
-dialog{border-radius:25px}
-dialog::backdrop{background:#101d2d44;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
-dialog .modalHead{background:var(--glass)}
+dialog{background-color:var(--dense)}
+dialog::backdrop{background:var(--scrim);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
+dialog .modalHead{background:var(--dense)}
 button.option{border-radius:16px;transition:border-color .18s,background-color .18s,transform .15s}
 button.option .letter{border-radius:50%}
 .types .current:after{height:2px}
@@ -67,8 +102,11 @@ button.option .letter{border-radius:50%}
 #workspace{scroll-margin-top:calc(var(--barHeight) + 12px)}
 #workspace.reading{--readOffset:calc(var(--barHeight) + var(--readBar));grid-template-columns:minmax(0,1fr) 286px;align-items:start}
 .reading:has(.readScope){--readBar:104px}
-.reading .practice{overflow:visible}
-.reading #tabs{display:block;position:sticky;top:var(--barHeight);z-index:4;background:var(--glass);border-radius:var(--radius) var(--radius) 0 0;
+/* Filter the sheet separately so the sticky tools can blur the text scrolling below. */
+.reading .practice{overflow:visible;position:relative;isolation:isolate;backdrop-filter:none;-webkit-backdrop-filter:none}
+.reading .practice:before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
+  backdrop-filter:var(--lens);-webkit-backdrop-filter:var(--lens)}
+.reading #tabs{display:block;position:sticky;top:var(--barHeight);z-index:4;border-radius:var(--radius) var(--radius) 0 0;
   min-height:0;padding:0 var(--pad);box-shadow:0 4px 12px -7px var(--shade)}
 .reading #tabs:after{content:"";position:absolute;inset:auto 0 -1px;height:2px;background:var(--green);opacity:.56;transform:scaleX(var(--position,0));transform-origin:left}
 .readBar,.readScope,.readMarks,.readMeta,.readTitle,.readLinks,.readCounts,.readEnd{display:flex;align-items:center;gap:12px}
@@ -129,21 +167,11 @@ button.option .letter{border-radius:50%}
 }
 @media(min-width:761px) and (max-width:1010px){
   #modes button{font-size:13px;padding-inline:8px}
-  #modes button svg{display:none}
   .utilities .topicTool{font-size:13px}
   #workspace.reading{grid-template-columns:minmax(0,1fr) 238px}
   .reading #board{padding:18px}
 }
 @media(max-width:760px){
-  :root{--radius:20px;--barHeight:calc(54px + env(safe-area-inset-top))}
-  .topbar{height:54px}
-  main{padding-top:12px}
-  #modes{position:fixed;height:64px;inset:auto max(9px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));
-    background:var(--glass);box-shadow:0 4px 18px var(--shade),inset 0 0 0 1px var(--rim);padding:5px;gap:1px;border-radius:30px;z-index:15}
-  #modes button{min-width:0;flex:1;padding:0;gap:3px;font-size:12px;line-height:1.35;letter-spacing:-.025em}
-  #modes .active:before{background:var(--mint);box-shadow:none}
-  #modes .count{font-size:10px;line-height:16px}
-  main.wrap{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
   .slotGrid{gap:16px}
   .slotFooter{gap:8px}
   .readCourse,.slotAction{font-size:13px;min-height:41px;gap:5px;padding:0 13px}
@@ -154,7 +182,6 @@ button.option .letter{border-radius:50%}
   #readLocation{line-height:1.45}
   #readLocation span{display:block;color:var(--green);font-size:12px}
   #readLocation,.readBar button{font-size:13px;white-space:nowrap}
-  .reading #tabs{border-radius:16px 16px 0 0}
   .readRow{padding-block:13px 16px}
   .readRow .stem h3{font-size:calc(var(--title) - 1px)}
   .readMeta{font-size:13px}
@@ -165,7 +192,6 @@ button.option .letter{border-radius:50%}
   .readMarks button{min-height:41px}
 }
 @media(max-width:400px){
-  #modes{inset-inline:6px}
   #modes button{font-size:11.5px}
   .slotProgress img{display:none}
   .readBar{gap:7px}
@@ -180,15 +206,6 @@ button.option .letter{border-radius:50%}
   .slotAction,.readCourse{padding-inline:8px}
   .readBar #readLocation{font-size:12px}
   .readScope{font-size:12px}
-}
-@media(orientation:landscape) and (max-height:530px){
-  :root{--barHeight:0px}
-  #modes .count{display:none}
-  body>header{position:relative}
-  #modes{position:static;inset:auto;height:42px;gap:1px;background:var(--light);padding:2px}
-  #modes button{font-size:12px;flex-direction:row;padding-inline:4px}
-  #modes button svg{display:none}
-  main.wrap{padding-bottom:28px}
 }
 /* 套卷与背题共用定位和吸顶栏，答题区保留可操作的选项和独立输入框。 */
 .paperBar{font-size:14px;white-space:nowrap}
@@ -249,6 +266,83 @@ button.option .letter{border-radius:50%}
   .paperBar .paperSubmit{padding-inline:10px}
   .paperBar{gap:6px;font-size:12px}
 }
+/* Use one optical layer for the long sheet, plus smaller raised controls. */
+.reading #tabs{background:var(--sheen),var(--dense);box-shadow:var(--depth),0 6px 16px -10px var(--shade)}
+.reading #tabs:after{inset-inline:var(--pad)}
+.explanation,.readRow .note,.figureAnswer:not(.negative),.bankDialog .bank,.reviewLink{
+  background:var(--sheen),var(--tint);border:1px solid var(--rim);border-radius:24px;box-shadow:var(--lift)}
+.field:not(.right,.incorrect),textarea,.searchBox,button.option:not(.right,.selected,.incorrect){
+  background-color:var(--tint);box-shadow:inset 0 1px 2px var(--glow)}
+.field:focus-within,textarea:focus,.searchBox:focus-within{box-shadow:0 0 0 3px var(--mint)}
+.primary,.slotAction,.paperBar .paperSubmit{box-shadow:inset 0 1px 1px var(--glow),0 5px 12px var(--shade)}
+button:not(#intro){transition:background-color .32s var(--ease),border-color .32s var(--ease),color .32s var(--ease),box-shadow .32s var(--ease),transform .32s var(--ease)}
+@media(hover:hover) and (pointer:fine){
+  :is(.primary,.secondary,.readCourse,.switchBank,.examTicker,.readMark,.utilities button,.examSize,button.option):hover:not(:disabled){
+    transform:translateY(-2px);box-shadow:var(--float);filter:brightness(1.04)}
+  .slotAction:hover{box-shadow:var(--float);filter:brightness(1.06)}
+  .examSlot:has(.slotAction:hover){translate:0 -2px}
+  #modes button:hover{transform:translateY(-1px)}
+}
+@keyframes glassIn{from{opacity:0;translate:0 12px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:no-preference){
+  .glassEnter:not(article),article.glassEnter:not(.readingNow)>*,dialog[open],.explanation{animation:glassIn .4s var(--ease)}
+  .examSlot{transition:translate .32s var(--ease)}
+}
+@media(min-width:941px) and (max-width:1120px){
+  .topbar.wrap{width:calc(100% - 36px)}
+  #modes button{padding-inline:9px}
+  .utilities{gap:5px}
+}
+@media(max-width:940px){
+  :root{--bar:121px;--radius:25px;--nav:0px}
+  body>header{position:sticky}
+  .topbar.wrap{flex-direction:column;gap:6px;max-width:600px;margin-inline:auto;width:calc(100% - 24px)}
+  body>header #modes{width:100%;height:58px;gap:1px;padding:4px;display:flex;position:relative;inset:auto}
+  #modes button{flex:1;min-width:0;padding:0;gap:3px;font-size:13px}
+  #modes button svg{display:block}
+  .utilities{position:static;flex:none;width:100%;gap:5px;justify-content:flex-end}
+  .utilities [data-action=search]{width:auto;flex:1;max-width:205px;padding-inline:12px;justify-content:flex-start}
+  .utilities [data-action=search]:after{display:inline;content:"搜索题目、考点";white-space:nowrap}
+  .utilities .tool,.utilities .topicTool{height:40px;font-size:13px;margin:0;gap:5px}
+  .utilities .tool{width:40px}
+  .utilities .topicTool{padding-inline:11px}
+  main.wrap{padding-block:10px calc(32px + env(safe-area-inset-bottom))}
+  #workspace.reading{grid-template-columns:minmax(0,1fr)}
+  .reading #tabs{border-radius:var(--radius) var(--radius) 0 0}
+}
+@media(max-width:760px){
+  #modes button{flex-direction:column;font-size:12px;line-height:1.25;gap:2px}
+  #modes .count:not(:empty){display:block;position:absolute;top:1px;left:calc(50% + 6px)}
+  #modes .active:before{background:var(--sheen),var(--dense);box-shadow:var(--lift)}
+  .slotHeading{border-radius:calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0}
+  .scheduleHeading h1{font-size:26px}
+  .examSlot{display:block}
+}
+@media(max-width:365px){
+  .utilities [data-action=search]:after{content:"搜索题目"}
+  .utilities [data-action=search]{padding-inline:8px}
+  .utilities .topicTool{padding-inline:7px}
+  #modes button{font-size:11px}
+}
+@media(orientation:landscape) and (min-width:620px) and (max-height:530px){
+  :root{--bar:62px}
+  body>header{position:sticky}
+  .topbar.wrap{width:calc(100% - 24px);max-width:unset;flex-direction:row}
+  body>header #modes{flex:none;width:min(480px,calc(100% - 310px));height:46px}
+  #modes button{flex-direction:row;font-size:12px;padding-inline:0;flex:1}
+  #modes button svg,#modes .count:not(:empty),.utilities [data-action=search]:after,.utilities .topicTool span{display:none}
+  .utilities{position:absolute;width:auto;gap:3px}
+  .utilities [data-action=search]{flex:none;width:40px;padding:0;justify-content:center;margin-right:auto}
+  .utilities .topicTool{padding-inline:5px}
+}
+@media(prefers-reduced-motion:reduce){
+  .compact #modes,button:not(#intro):hover{transform:none!important}
+  .examSlot{translate:none!important}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  :root,:root[data-course][data-theme]{--glass:var(--card);--dense:var(--card);--tint:var(--light);--veil:var(--page)}
+}
 @media(prefers-reduced-transparency:reduce){
-  body>header:before,.reading #tabs,#modes,dialog .modalHead,.panel,.examSlot{background:var(--card)}
+  :root,:root[data-course][data-theme]{--glass:var(--card);--dense:var(--card);--tint:var(--light);--veil:var(--page);--lens:none}
+  body:before{background:var(--page)}
 }

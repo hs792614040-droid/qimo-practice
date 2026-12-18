@@ -73,6 +73,7 @@ function toast(message) {
 
 const modal = $('#modal')
 const prefs = {instant:true, autoNext:true, dark:false, large:false, ...read('prefs', {})}
+prefs.followSystem ??= !prefs.dark
 // 旧版两个开关彼此独立，可能显示自动跳题已开启，实际却没有判分。
 if (prefs.feedbackVersion!==2) {
   Object.assign(prefs,{feedbackVersion:2, instant:true, autoNext:true})
@@ -225,7 +226,40 @@ function renderCounts() {
   const n = Object.keys(db.wrong).length
   $('#modes [data-mode="wrong"] .count').textContent = n>99?'99+':n||''
 }
+// Only animate a row's contents, keeping navigation and scroll targets stationary.
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
+let entrances
+function observePage(){
+  entrances?.disconnect()
+  if(reduceMotion.matches || !('IntersectionObserver' in window))return
+  entrances ??= new IntersectionObserver(entries=>{
+    for(const {target,isIntersecting} of entries){
+      if(!isIntersecting)continue
+      entrances.unobserve(target)
+      if(!target.isConnected || target.matches('.readingNow'))continue
+      target.classList.add('glassEnter')
+    }
+  })
+  const targets = mode==='schedule' ? '#schedulePage .examSlot' :
+    '#studyPage .hero, #board:not(:empty), #question article, #question .examOptions, #question .placeholder'
+  document.querySelectorAll(targets).forEach(el=>{
+    el.classList.remove('glassEnter')
+    entrances.observe(el)
+  })
+}
+document.addEventListener('animationend',e=>{
+  if(e.animationName==='glassIn')e.target.closest('.glassEnter')?.classList.remove('glassEnter')
+})
+function syncHeader(){
+  document.querySelector('body>header').classList.toggle('compact',scrollY>22)
+}
+window.addEventListener('scroll',syncHeader,{passive:true})
 function render() {
+  renderPage()
+  syncHeader()
+  observePage()
+}
+function renderPage() {
   const home = mode==='schedule'
   document.body.dataset.mode = mode
   $('#workspace').classList.toggle('reading',continuous() && !!item)
@@ -584,7 +618,20 @@ function topics(selected=cardMode()?'cards':'practice') {
     <div class="topicGrid">${rows}</div>
     <p class="muted">${cards?'答案常显，背题标记与全卷同步。':'点击考点开始练习，作答同步，成绩单独统计。'}</p>`,'topicDialog')
 }
+function setDark(value){
+  prefs.dark=value
+  prefs.followSystem=value===systemDark.matches
+  save('prefs',prefs)
+  updateTheme()
+}
+function syncSystemTheme(){
+  updateTheme()
+  modal.querySelector('[data-pref="dark"]')?.setAttribute('aria-checked',prefs.dark)
+}
+if(systemDark.addEventListener)systemDark.addEventListener('change',syncSystemTheme)
+else systemDark.addListener(syncSystemTheme)
 function updateTheme() {
+  prefs.dark=themeIsDark(prefs)
   const root = document.documentElement
   root.dataset.course = bank.id
   root.dataset.theme = prefs.dark?'dark':'light'
@@ -627,7 +674,7 @@ function check(q) {
   if (!q || checked(q) || shownAnswers.has(q.id)) return
   if (!complete(q,answer(q))) return toast('请先完成本题')
   const right = mark(q,answer(q))
-  const advance = right && mode==='practice' && prefs.autoNext
+  const advance = right && (reviewing() || (mode==='practice' && prefs.autoNext))
   updateExercise(q,advance)
   saveDB()
 }
@@ -667,10 +714,12 @@ function finishIntro() {
   cancelAnimationFrame(introFrame)
   clearTimeout(introTimer)
   clearTimeout(stalledFrame)
+  const wasPlaying=intro.classList.contains('playing')
   intro.hidden = true
   intro.classList.remove('playing','reveal')
   scene=null
   intro.querySelector('canvas').width=0
+  if(wasPlaying)observePage()
   try { sessionStorage.setItem('shiti.folio','1') } catch {}
 }
 function playIntro() {
@@ -748,9 +797,14 @@ const actions = {
     $('#query').blur()
     searchResults(data.term)
   },
-  theme(){ prefs.dark=!prefs.dark; updateTheme(); save('prefs',prefs) },
+  theme(){ setDark(!prefs.dark) },
   setting(data) {
     const key = data.pref
+    if (key==='dark') {
+      setDark(!prefs.dark)
+      modal.querySelector('[data-pref="dark"]').setAttribute('aria-checked',prefs.dark)
+      return
+    }
     const wasInstant = prefs.instant
     prefs[key] = !prefs[key]
     if (key==='autoNext' && prefs.autoNext) prefs.instant = true
