@@ -922,10 +922,18 @@ main{padding-top:14px}
 .slotRemaining b{letter-spacing:-.04em}
 .slotTime small{border-radius:16px;padding-inline:10px}
 dialog{background-color:var(--dense)}
+dialog:has(.tapTest){background-color:var(--veil)}
 dialog::backdrop{background:var(--scrim);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
 dialog .modalHead{background:var(--dense)}
-button.option{border-radius:16px;transition:border-color .18s,background-color .18s,transform .15s}
+:is(button,label).option{border-radius:16px;transition:border-color .18s,background-color .18s,transform .15s}
 button.option .letter{border-radius:50%}
+/* Keep WebKit's native appearance for touch feedback. The label is the visible hit area. */
+.tapControl{position:relative;cursor:pointer;touch-action:manipulation;overflow:hidden}
+.tapControl .tapInput{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:inherit}
+.tapControl:has(.tapInput:focus-visible){outline:3px solid var(--outline);outline-offset:3px}
+.tapControl.primary,.tapTest{display:inline-flex;align-items:center;justify-content:center;line-height:1.45}
+.tapTest{min-height:42px;padding:0 16px;margin-top:10px;border-radius:24px;color:var(--dark);background:var(--mint);font-size:14px;font-weight:600}
+.tapTest:has(:disabled){display:none}
 .types .current:after{height:2px}
 .types small{border-radius:14px}
 .tag{border-radius:12px}
@@ -1106,7 +1114,7 @@ button.option .letter{border-radius:50%}
 .reading #tabs:after{inset-inline:var(--pad)}
 .explanation,.figureAnswer:not(.negative),.bankDialog .bank,.reviewLink{
   background:var(--sheen),var(--tint);border:1px solid var(--rim);border-radius:24px;box-shadow:var(--lift)}
-.field:not(.right,.incorrect),textarea,.searchBox,button.option:not(.right,.selected,.incorrect){
+.field:not(.right,.incorrect),textarea,.searchBox,:is(button,label).option:not(.right,.selected,.incorrect){
   background-color:var(--tint);box-shadow:inset 0 1px 2px var(--glow)}
 .field:focus-within,textarea:focus,.searchBox:focus-within{box-shadow:0 0 0 3px var(--mint)}
 .primary,.slotAction,.paperBar .paperSubmit{box-shadow:inset 0 1px 1px var(--glow),0 5px 12px var(--shade)}
@@ -2593,8 +2601,10 @@ function exerciseControls(q){
     return btn('retry',icon('reset',16)+(checked(q)?'重新作答':'返回作答'),'link')
   if(!practiceNow())return ''
   const confirm=q.type==='multi'||q.type==='fill'
+  const enabled=confirm && complete(q,answer(q))
+  const control=nativeTap && enabled ? tapControl : btn
   return btn('reveal',icon('eye',16)+'查看答案','link')+
-    (confirm?btn('check','确认答案','primary',complete(q,answer(q))?'':'disabled'):'')
+    (confirm?control('check','确认答案','primary',enabled?'':'disabled'):'')
 }
 function exerciseBody(q,i){
   const v=answer(q), locked=checked(q)||shownAnswers.has(q.id)||isMissing(q)
@@ -3144,6 +3154,12 @@ function questionHTML(q) {
   if (q.opts) html = html.replace(/错误|不属于|不正确|不会破坏/g,'<mark>$&</mark>')
   return html
 }
+// A real tap on a WebKit switch can produce a system tick. Keep the native
+// control rendered and let the label activate it; only the input owns the action.
+function tapControl(action, content, cls, attrs='') {
+  return `<label class="tapControl ${cls}"><input type="checkbox" role="button" class="tapInput"
+    ${prefs.vibration?'switch':''} data-action="${action}" ${attrs}>${content}</label>`
+}
 function choices(q, v, show, staticOnly=false) {
   const letters = q.type === 'judge' ? ['对','错'] : q.opts.map((_,i)=>letter(i))
   return `<div class="choices ${q.type}">` + letters.map((key,i) => {
@@ -3154,8 +3170,9 @@ function choices(q, v, show, staticOnly=false) {
     const title = q.type === 'judge' ? ['正确','错误'][i] : typeset(q.opts[i])
     const content = `<span class="letter">${leading}</span><span class="optionText">${title}</span>` +
       (correct||selected ? icon(show&& !correct?'close':'yes',20) : '')
-    return staticOnly ? `<div class="option ${style}">${content}</div>` :
-      btn('choose',content,'option '+style,`data-key="${key}" aria-pressed="${!!selected}" ${show?'disabled':''}`)
+    if (staticOnly) return `<div class="option ${style}">${content}</div>`
+    const control = nativeTap && !show && practiceNow() && q.type!=='multi' ? tapControl : btn
+    return control('choose',content,'option '+style,`data-key="${key}" aria-pressed="${!!selected}" ${show?'disabled':''}`)
   }).join('') + '</div>'
 }
 function fields(q, v, locked) {
@@ -3449,6 +3466,7 @@ function updateTheme() {
 }
 const touchDevice = navigator.maxTouchPoints>0 || matchMedia('(any-pointer: coarse)').matches
 const canVibrate = () => typeof navigator.vibrate==='function'
+const nativeTap = touchDevice && !canVibrate() && 'switch' in HTMLInputElement.prototype
 function settings() {
   const toggle = (key,title,detail) => btn('setting',`<span>${title}<small>${detail}</small></span><i></i>`,'setting',
     `role="switch" aria-checked="${prefs[key]}" data-pref="${key}"`)
@@ -3457,8 +3475,10 @@ function settings() {
     toggle('sound','答题音效','逐题判分时，答对播放上行音，答错播放低音。') +
     (touchDevice ? toggle('vibration','答题振动',canVibrate()
       ? '答对轻振一次，答错振两次。'
+      : nativeTap ? '点按判分时由系统提供轻触感，答对和答错的触感相同。'
       : motion() ? '浏览器不支持振动，改用亮边提示。答对一次，答错两次。'
         : '浏览器不支持振动，减弱动态效果已关闭亮边提示。') : '') +
+    (nativeTap ? tapControl('testTap','<span>试试触感</span>','tapTest',prefs.vibration?'':'disabled') : '') +
     toggle('large','大号文字','放大题目、选项和解析。') +
     toggle('dark','深色模式','使用深色背景，适合夜间复习。') +
     `<div class="dialogButtons backups">${btn('exportProgress',icon('download',17)+'导出进度','secondary')}${btn('pickProgress',icon('upload',17)+'导入进度','secondary')}</div>` +
@@ -3664,6 +3684,9 @@ const actions = {
     searchResults(data.term)
   },
   theme(){ setDark(!prefs.dark) },
+  testTap(data,el){
+    el.nextElementSibling.textContent = '再试一次'
+  },
   setting(data) {
     const key = data.pref
     if (key==='dark') {
@@ -3673,6 +3696,10 @@ const actions = {
     }
     const wasInstant = prefs.instant
     prefs[key] = !prefs[key]
+    if (key==='vibration' && nativeTap) {
+      document.querySelectorAll('.tapInput').forEach(input=>input.toggleAttribute('switch',prefs.vibration))
+      modal.querySelector('.tapTest input').disabled = !prefs.vibration
+    }
     if (key==='autoNext' && prefs.autoNext) prefs.instant = true
     if (key==='instant' && !prefs.instant) prefs.autoNext = false
     save('prefs',prefs)
@@ -3746,7 +3773,7 @@ modal.addEventListener('click', e => {
 document.addEventListener('input', e => {
   const el = e.target
   if (el.id==='query') return searchResults(el.value)
-  if (!el.matches('#question input, #question textarea')) return
+  if (!el.matches('#question input[data-pos], #question textarea')) return
   if (inExam() && db.exam.submitted) return
   if (questionAt(el)!==item) setReadingItem(questionAt(el))
   const data = values().answers
@@ -3772,7 +3799,12 @@ document.addEventListener('keydown', e => {
   }
   if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || modal.open) return
   const el = e.target
-  if (el.matches('input,textarea')) {
+  if (el.matches('.tapInput') && e.key==='Enter') {
+    e.preventDefault()
+    if (!e.repeat && !el.disabled) actions[el.dataset.action](el.dataset,el)
+    return
+  }
+  if (el.matches('input:not(.tapInput),textarea')) {
     if (el.matches('.field input') && e.key==='Enter') {
       e.preventDefault()
       const next = el.closest('.body').querySelector('.field input[data-pos="'+(+el.dataset.pos+1)+'"]')
@@ -3798,7 +3830,7 @@ document.addEventListener('keydown', e => {
     }
   }
   else if (!cardMode()) {
-    const q = el.matches('.option:focus-visible') ? questionAt(el) : item
+    const q = el.matches('.option:focus-visible,.option .tapInput:focus-visible') ? questionAt(el) : item
     if (!q?.opts && q?.type!=='judge') return
     const index = /^[1-9]$/.test(e.key)?Number(e.key)-1:e.key.toUpperCase().charCodeAt(0)-65
     if (e.key.length===1 && index>=0 && index<(q.opts?.length??2)) choose(q.type==='judge'?['对','错'][index]:letter(index),q)

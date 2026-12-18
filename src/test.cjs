@@ -280,6 +280,51 @@ async function checkAnswerFeedback(page) {
   console.log('通过 · 答对、答错、错题重练音效、振动节奏与独立开关')
 }
 
+// Emulate the WebKit switch interface. Physical haptics require an iPhone.
+async function checkTapControls(page,read) {
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator,'vibrate',{value:undefined})
+    Object.defineProperty(HTMLInputElement.prototype,'switch',{get(){return this.hasAttribute('switch')}})
+    window.tapLog=[]
+    document.addEventListener('click',e=>{
+      if (e.target.matches('input[switch]')) tapLog.push([e.isTrusted,e.target.dataset.action])
+    },true)
+  })
+  await reloadAndResume(page,'vue')
+  const tap=selector=>page.locator(selector).tap()
+  const list=questions('vue')
+  await tap('[data-action=settings]')
+  await tap('.tapTest')
+  assert.equal(await page.locator('.tapTest').textContent(),'再试一次')
+  await tap('#modal [data-action=close]')
+  await tap('.readingNow [data-key="'+list[0].ans+'"]')
+  assert.equal((await read()).positions.practice,'0-1')
+  await tap('.readingNow [data-key="'+(list[1].ans==='A'?'B':'A')+'"]')
+  assert(await page.locator('.readingNow .bad').isVisible())
+  await mode(page,'wrong')
+  await tap('.readingNow [data-key="'+list[1].ans+'"]')
+  await mode(page,'practice')
+  await goToQuestion(page,'1-0')
+  for(const key of list.find(q=>q.id==='1-0').ans) await choose(page,key)
+  await tap('.readingNow [data-action=check]')
+  await goToQuestion(page,'3-0')
+  await page.locator('.readingNow input[data-pos]').first().fill(list.find(q=>q.id==='3-0').ans)
+  await tap('.readingNow [data-action=check]')
+  assert.deepEqual(await page.evaluate(()=>tapLog),
+    ['testTap','choose','choose','choose','check','check'].map(action=>[true,action]))
+  await tap('[data-action=settings]')
+  await tap('[data-pref=vibration]')
+  assert.equal(await page.locator('input[switch]').count(),0)
+  assert(!await page.locator('.tapTest').isVisible())
+  await tap('#modal [data-action=close]')
+  await goToQuestion(page,'2-0')
+  await tap('.readingNow [data-key="'+list.find(q=>q.id==='2-0').ans+'"]')
+  assert.equal((await read()).positions.practice,'2-1')
+  await mode(page,'cards')
+  assert.equal(await page.locator('.tapInput').count(),0)
+  console.log('通过 · 原生开关点按、单次判分、错题重练、多选填空确认及关闭触感')
+}
+
 async function checkPhoneNavigation(page) {
   for (const [width,height] of [[402,874],[844,390],[600,900],[320,667]]) {
     await page.setViewportSize({width,height})
@@ -882,6 +927,7 @@ async function main() {
     await withBank(browser, 'vue', checkReview)
     await withBank(browser, 'vue', checkAutoNext)
     await withBank(browser, 'vue', checkAnswerFeedback)
+    await withBank(browser, 'vue', checkTapControls)
     await withBank(browser, 'vue', checkKeyboard)
     await withBank(browser, 'vue', checkWrongReview)
     for(const bank of ['vue','ai']) await withBank(browser,bank,(page,read)=>checkReviewList(page,read,bank))

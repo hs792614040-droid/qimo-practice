@@ -55,8 +55,10 @@ function exerciseControls(q){
     return btn('retry',icon('reset',16)+(checked(q)?'重新作答':'返回作答'),'link')
   if(!practiceNow())return ''
   const confirm=q.type==='multi'||q.type==='fill'
+  const enabled=confirm && complete(q,answer(q))
+  const control=nativeTap && enabled ? tapControl : btn
   return btn('reveal',icon('eye',16)+'查看答案','link')+
-    (confirm?btn('check','确认答案','primary',complete(q,answer(q))?'':'disabled'):'')
+    (confirm?control('check','确认答案','primary',enabled?'':'disabled'):'')
 }
 function exerciseBody(q,i){
   const v=answer(q), locked=checked(q)||shownAnswers.has(q.id)||isMissing(q)
