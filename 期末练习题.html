@@ -882,7 +882,7 @@ body>header.compact:before{opacity:1}
 .hero .switchBank,.hero .examTicker,.slotTime small,.readMark[aria-pressed=false],.examSize[aria-pressed=false]{
   background:var(--sheen),var(--glass);border:1px solid var(--rim);box-shadow:var(--float)}
 #modes,.utilities .tool,.utilities .topicTool,.panel,.examSlot,dialog,.readCourse,.secondary,.readerTools,
-.hero .switchBank,.hero .examTicker,.slotTime small,dialog .modalHead,.explanation,.readRow .note{
+.hero .switchBank,.hero .examTicker,.slotTime small,dialog .modalHead,.explanation{
   -webkit-backdrop-filter:var(--lens);backdrop-filter:var(--lens)}
 #modes{position:relative;inset:auto;z-index:2;height:56px;border-radius:40px;gap:2px;padding:5px;
   transition:transform .38s var(--ease),background-color .38s var(--ease)}
@@ -954,20 +954,28 @@ button.option .letter{border-radius:50%}
 .readNum{font-size:19px;line-height:1.1;font-weight:680;color:var(--green);letter-spacing:-.025em}
 .readRow .stem{margin:3px 0 12px}
 .readRow .stem h3{font-size:var(--title);line-height:1.55;font-weight:620;letter-spacing:-.018em}
-.readRow .choices{display:grid;grid-template-columns:1fr;gap:3px}
-.readRow .option{border:0;min-height:0;padding:5px 10px;gap:11px;align-items:baseline;font-size:var(--size);line-height:1.55;border-radius:10px;background:transparent}
-.readRow .letter{font:600 .86em/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:none;border:0;color:var(--soft);flex:none;width:19px;height:auto}
-.readRow .right{background:var(--pastel);font-weight:550;color:var(--dark)}
-.readRow .right .letter{color:inherit}
-.readRow .right>svg{align-self:center;width:18px}
-.readRow .explanation{background:none;padding:0;border:0;margin:12px 0 0;animation:none;line-height:1.68}
-.readRow .verdict{font-size:.91em;color:var(--soft);line-height:1.65}
-.readRow .verdict b,.readRow .verdict strong{font-size:1.1em;color:var(--dark);margin-left:4px}
-.readRow .note{font-size:.95em;padding:10px 16px 13px;line-height:1.65;background:var(--light);border:0;border-radius:14px;margin-top:12px}
+/* Keep the answer key and its explanation inside a single glass panel. */
+.readRow{--answer:var(--green);--onAnswer:#fff}
+[data-theme=dark] .readRow{--answer:#77dfc1;--onAnswer:#082f28}
+[data-theme=dark][data-course=ai] .readRow{--answer:#ffb87e;--onAnswer:#401d09}
+.readRow .choices{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.readRow .option{border:0;min-height:0;padding:7px 12px;gap:11px;align-items:flex-start;font-size:var(--size);line-height:1.55;border-radius:13px;background:transparent}
+.readRow .letter{font:650 .86em/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:none;border:0;color:var(--soft);flex:none;width:1.8em;height:1.8em}
+.readRow .right,.readRow .verdict b{background:var(--answer);color:var(--onAnswer);font-weight:600}
+.readRow .right .letter{background:var(--onAnswer);color:var(--answer);font-weight:750}
+.readRow .right>svg{align-self:center;width:19px;flex:none;stroke-width:2.5}
+.readRow .explanation{min-width:0;max-width:100%;padding:14px 18px 16px;margin:12px 0 0;border-radius:20px;animation:none;line-height:1.68;overflow-wrap:anywhere}
+.readRow .verdict{font-size:.94em;color:var(--ink);line-height:1.55;font-weight:600}
+.readRow .verdict>span{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;max-width:100%}
+.readRow .verdict b{max-width:100%;min-width:2em;text-align:center;padding:3px 10px;border-radius:9px;font-size:1.08em;line-height:1.5;letter-spacing:.015em}
+.readRow .verdict strong{color:var(--answer);font-size:1.08em}
+.readRow .explanation li+li{margin-top:5px}
+.readRow .note{font-size:.95em;padding:8px 0 0;line-height:1.7;border-top:1px solid var(--line);margin-top:10px}
 .readRow .noteHead{margin:0 0 3px}
-.readRow .noteHead b{font-size:.94em;color:var(--ink)}
-.readRow .noteHead .studyArt{width:22px;height:22px}
-.readRow .diagramLink{min-height:34px}
+.readRow .noteHead b{min-width:0;font-size:.96em;color:var(--ink)}
+.readRow .noteHead .studyArt{width:22px;height:22px;flex:none}
+.readRow .diagramLink{min-height:36px;flex:none}
+.readRow .diagramLink::before{inset-inline:0}
 .readMarks{margin-top:10px;justify-content:flex-end;gap:10px}
 .readMark{background:transparent;padding:0 15px;border:1px solid var(--edge);border-radius:24px;color:var(--soft);font-weight:550}
 .readMark[aria-pressed=true]{background:var(--solid);color:white;border-color:transparent}
@@ -1016,9 +1024,8 @@ button.option .letter{border-radius:50%}
   .readRow{padding-block:13px 16px}
   .readRow .stem h3{font-size:calc(var(--title) - 1px)}
   .readMeta{font-size:13px}
-  .readRow .option{padding-inline:5px;gap:7px}
-  .readRow .note{padding:8px 12px 12px}
-  .readRow .explanation{margin-top:10px}
+  .readRow .option{padding-inline:8px;gap:8px}
+  .readRow .explanation{margin-top:10px;padding:12px 14px 14px}
   .readMarks{margin-top:13px}
   .readMarks button{min-height:41px}
 }
@@ -1100,7 +1107,7 @@ button.option .letter{border-radius:50%}
 /* Use one optical layer for the long sheet, plus smaller raised controls. */
 .reading #tabs{background:var(--sheen),var(--dense);box-shadow:var(--depth),0 6px 16px -10px var(--shade)}
 .reading #tabs:after{inset-inline:var(--pad)}
-.explanation,.readRow .note,.figureAnswer:not(.negative),.bankDialog .bank,.reviewLink{
+.explanation,.figureAnswer:not(.negative),.bankDialog .bank,.reviewLink{
   background:var(--sheen),var(--tint);border:1px solid var(--rim);border-radius:24px;box-shadow:var(--lift)}
 .field:not(.right,.incorrect),textarea,.searchBox,button.option:not(.right,.selected,.incorrect){
   background-color:var(--tint);box-shadow:inset 0 1px 2px var(--glow)}

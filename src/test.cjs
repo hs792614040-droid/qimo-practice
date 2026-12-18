@@ -430,6 +430,15 @@ function traverse({bank, list, cards}) {
       check(visible(key) && compact(key.innerText) === compact(q.ans), '答案与题库不一致')
       if (cards && q.opts) check(all('.option.right .letter').map(el=>el.textContent).join('')===q.ans,'正确选项标注有误')
     }
+    if (cards) {
+      const box = explanation.getBoundingClientRect()
+      for (const el of all('.explanation .verdict, .verdict b, .explanation ol, .explanation .note')) {
+        const rect = el.getBoundingClientRect()
+        check(rect.left >= box.left + 6 && rect.right <= box.right - 6 &&
+          rect.top >= box.top + 6 && rect.bottom <= box.bottom - 6 &&
+          el.scrollWidth <= el.clientWidth + 1, '答案或解析超出卡片内边距')
+      }
+    }
     check(text.includes(compact(q.tip)), '记忆要点缺失')
     check(document.documentElement.scrollWidth <= innerWidth + 1, '横向溢出')
   }
