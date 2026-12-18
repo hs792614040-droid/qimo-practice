@@ -72,7 +72,7 @@ function toast(message) {
 }
 
 const modal = $('#modal')
-const prefs = {instant:true, autoNext:true, sound:true, dark:false, large:false, ...read('prefs', {})}
+const prefs = {instant:true, autoNext:true, sound:true, vibration:true, dark:false, large:false, ...read('prefs', {})}
 prefs.followSystem ??= !prefs.dark
 // 旧版两个开关彼此独立，可能显示自动跳题已开启，实际却没有判分。
 if (prefs.feedbackVersion!==2) {
@@ -640,12 +640,18 @@ function updateTheme() {
   $('#theme').innerHTML = icon(prefs.dark?'sun':'moon',21)
   $('#theme').ariaLabel = $('#theme').title = prefs.dark?'切换浅色模式':'切换深色模式'
 }
+const touchDevice = navigator.maxTouchPoints>0 || matchMedia('(any-pointer: coarse)').matches
+const canVibrate = () => typeof navigator.vibrate==='function'
 function settings() {
   const toggle = (key,title,detail) => btn('setting',`<span>${title}<small>${detail}</small></span><i></i>`,'setting',
     `role="switch" aria-checked="${prefs[key]}" data-pref="${key}"`)
   showDialog('练习设置',toggle('instant','即时反馈','关闭后停止自动跳题，提交时统一评分。') +
     toggle('autoNext','答对自动下一题','开启时同步打开即时反馈。刷题答对立即跳转，答错停留看解析。') +
     toggle('sound','答题音效','逐题判分时，答对播放上行音，答错播放低音。') +
+    (touchDevice ? toggle('vibration','答题振动',canVibrate()
+      ? '答对轻振一次，答错振两次。'
+      : motion() ? '浏览器不支持振动，改用亮边提示。答对一次，答错两次。'
+        : '浏览器不支持振动，减弱动态效果已关闭亮边提示。') : '') +
     toggle('large','大号文字','放大题目、选项和解析。') +
     toggle('dark','深色模式','使用深色背景，适合夜间复习。') +
     `<div class="dialogButtons backups">${btn('exportProgress',icon('download',17)+'导出进度','secondary')}${btn('pickProgress',icon('upload',17)+'导入进度','secondary')}</div>` +
@@ -705,6 +711,22 @@ function playAnswerSound(right) {
     // Audio may be unavailable in embedded browsers. Grading remains independent.
   }
 }
+let answerPulse
+function vibrateAnswer(right) {
+  if (!touchDevice || !prefs.vibration || typeof right!=='boolean') return
+  if (canVibrate()) {
+    try {
+      if (navigator.vibrate(right ? 28 : [48,70,48])) return
+    } catch { /* Some embedded browsers block vibration. */ }
+  }
+  // Safari lacks the Vibration API. Keep the cue visible even after auto-advance.
+  const bar = $('#tabs .readBar')
+  if (!motion() || !bar?.animate) return
+  answerPulse?.cancel()
+  const edge = 'inset 0 -3px ' + (right ? 'var(--green)' : 'var(--bad)')
+  answerPulse = bar.animate({boxShadow:['inset 0 -3px transparent',edge,'inset 0 -3px transparent']},
+    {duration:right ? 300 : 220,iterations:right ? 1 : 2,easing:'ease-in-out'})
+}
 function check(q) {
   if (!q || checked(q) || shownAnswers.has(q.id)) return
   if (!complete(q,answer(q))) return toast('请先完成本题')
@@ -713,6 +735,7 @@ function check(q) {
   updateExercise(q,advance)
   saveDB()
   playAnswerSound(right)
+  vibrateAnswer(right)
 }
 function questionAt(el) {
   return byID.get(el.closest('[data-read]')?.dataset.read)

@@ -235,10 +235,12 @@ async function checkAutoNext(page, read) {
   console.log('通过 · 答对立即前进、答错停留、确认多选和填空、跨题型、回看解析及设置开关')
 }
 
-async function checkSounds(page) {
+async function checkAnswerFeedback(page) {
   const [first,second]=questions('vue')
   await page.evaluate(()=>{
     window.played=[]
+    window.pulses=[]
+    Object.defineProperty(navigator,'vibrate',{value:pattern=>{ window.pulses.push(pattern); return true }})
     const start=OscillatorNode.prototype.start
     OscillatorNode.prototype.start=function(...args){
       window.played.push(this.frequency.value)
@@ -246,6 +248,7 @@ async function checkSounds(page) {
     }
   })
   const played=()=>page.evaluate(()=>window.played)
+  const pulses=()=>page.evaluate(()=>window.pulses)
   await choose(page,first.ans)
   const up=await played()
   assert(up.length===2 && up[1]>up[0],'答对时应播放一次上行音')
@@ -262,10 +265,19 @@ async function checkSounds(page) {
   await goToQuestion(page,'0-2')
   await choose(page,questions('vue')[2].ans)
   assert.equal((await played()).length,6,'关闭音效后仍然播放')
+  assert.deepEqual(await pulses(),[28,[48,70,48],28,28],'答题和错题重练应分别振动，静音不影响振动')
+  await page.locator('[data-action=settings]').click()
+  await page.locator('[data-pref=vibration]').click()
+  await page.locator('[data-pref=sound]').click()
+  await page.locator('#modal [data-action=close]').click()
+  await choose(page,questions('vue')[3].ans)
+  assert.equal((await pulses()).length,4,'关闭振动后仍有振动')
+  assert.equal((await played()).length,8,'关闭振动不应静音')
   await reloadAndResume(page,'vue')
   await page.locator('[data-action=settings]').click()
-  assert.equal(await page.locator('[data-pref=sound]').getAttribute('aria-checked'),'false')
-  console.log('通过 · 答对、答错、错题重练音效和静音偏好')
+  assert.equal(await page.locator('[data-pref=sound]').getAttribute('aria-checked'),'true')
+  assert.equal(await page.locator('[data-pref=vibration]').getAttribute('aria-checked'),'false')
+  console.log('通过 · 答对、答错、错题重练音效、振动节奏与独立开关')
 }
 
 async function checkPhoneNavigation(page) {
@@ -274,6 +286,7 @@ async function checkPhoneNavigation(page) {
     assert(await page.locator('.utilities').evaluate(bar=>{
       const [search,...tools]=[...bar.querySelectorAll('button')].map(el=>el.getBoundingClientRect())
       return Math.abs(search.left-bar.getBoundingClientRect().left)<1 &&
+        tools[0].left-search.right>=Math.min(90,innerWidth*.14) &&
         tools.every((rect,i)=>rect.left-(tools[i-1]||search).right>=7)
     }),'搜索应靠左，工具按钮之间应保留间距')
     const nav=page.locator('#modes')
@@ -868,7 +881,7 @@ async function main() {
     await withBank(browser, 'vue', checkReader)
     await withBank(browser, 'vue', checkReview)
     await withBank(browser, 'vue', checkAutoNext)
-    await withBank(browser, 'vue', checkSounds)
+    await withBank(browser, 'vue', checkAnswerFeedback)
     await withBank(browser, 'vue', checkKeyboard)
     await withBank(browser, 'vue', checkWrongReview)
     for(const bank of ['vue','ai']) await withBank(browser,bank,(page,read)=>checkReviewList(page,read,bank))
