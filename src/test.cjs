@@ -235,9 +235,47 @@ async function checkAutoNext(page, read) {
   console.log('通过 · 答对立即前进、答错停留、确认多选和填空、跨题型、回看解析及设置开关')
 }
 
+async function checkSounds(page) {
+  const [first,second]=questions('vue')
+  await page.evaluate(()=>{
+    window.played=[]
+    const start=OscillatorNode.prototype.start
+    OscillatorNode.prototype.start=function(...args){
+      window.played.push(this.frequency.value)
+      return start.apply(this,args)
+    }
+  })
+  const played=()=>page.evaluate(()=>window.played)
+  await choose(page,first.ans)
+  const up=await played()
+  assert(up.length===2 && up[1]>up[0],'答对时应播放一次上行音')
+  await choose(page,second.ans==='A'?'B':'A')
+  const down=(await played()).slice(2)
+  assert(down.length===2 && down[1]<down[0],'答错时应播放一次下行音')
+  await mode(page,'wrong')
+  await choose(page,second.ans)
+  assert.deepEqual((await played()).slice(4),up,'错题重练的正确提示应一致')
+  await mode(page,'practice')
+  await page.locator('[data-action=settings]').click()
+  await page.locator('[data-pref=sound]').click()
+  await page.locator('#modal [data-action=close]').click()
+  await goToQuestion(page,'0-2')
+  await choose(page,questions('vue')[2].ans)
+  assert.equal((await played()).length,6,'关闭音效后仍然播放')
+  await reloadAndResume(page,'vue')
+  await page.locator('[data-action=settings]').click()
+  assert.equal(await page.locator('[data-pref=sound]').getAttribute('aria-checked'),'false')
+  console.log('通过 · 答对、答错、错题重练音效和静音偏好')
+}
+
 async function checkPhoneNavigation(page) {
-  for (const [width,height] of [[402,874],[844,390],[320,667]]) {
+  for (const [width,height] of [[402,874],[844,390],[600,900],[320,667]]) {
     await page.setViewportSize({width,height})
+    assert(await page.locator('.utilities').evaluate(bar=>{
+      const [search,...tools]=[...bar.querySelectorAll('button')].map(el=>el.getBoundingClientRect())
+      return Math.abs(search.left-bar.getBoundingClientRect().left)<1 &&
+        tools.every((rect,i)=>rect.left-(tools[i-1]||search).right>=7)
+    }),'搜索应靠左，工具按钮之间应保留间距')
     const nav=page.locator('#modes')
     const box=await nav.boundingBox()
     assert(box.y+box.height<=height && box.y>=height-90,'手机导航应悬浮于底部')
@@ -830,6 +868,7 @@ async function main() {
     await withBank(browser, 'vue', checkReader)
     await withBank(browser, 'vue', checkReview)
     await withBank(browser, 'vue', checkAutoNext)
+    await withBank(browser, 'vue', checkSounds)
     await withBank(browser, 'vue', checkKeyboard)
     await withBank(browser, 'vue', checkWrongReview)
     for(const bank of ['vue','ai']) await withBank(browser,bank,(page,read)=>checkReviewList(page,read,bank))

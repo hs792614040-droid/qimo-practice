@@ -897,14 +897,14 @@ body>header.compact:before{opacity:1}
 }
 @keyframes glide{from{transform:translateX(var(--slide-x,0)) scaleX(var(--slide-ratio,1))}}
 #modes .active:after{display:none}
-.utilities{position:absolute;inset:0;margin:0;gap:8px;pointer-events:none}
+.utilities{position:absolute;inset:0;margin:0;gap:12px;pointer-events:none}
 .utilities button{pointer-events:auto}
 .utilities .divider{display:none}
 .utilities .tool,.utilities .topicTool{margin:0;height:44px;box-shadow:var(--lift);color:var(--text)}
 .utilities .tool{width:44px}
 .utilities .topicTool,.utilities [data-action=search],.primary,.secondary,.slotAction,.readCourse,.switchBank{border-radius:28px}
-.utilities [data-action=search]{margin-right:auto;color:var(--soft)}
-@media(min-width:1231px){.utilities [data-action=search]{width:188px;padding-inline:15px}}
+.utilities [data-action=search]{margin-right:auto;color:var(--soft);width:clamp(172px,18vw,220px);padding-inline:15px;justify-content:flex-start}
+.utilities [data-action=search]::after{display:inline;content:"搜索题目、考点";white-space:nowrap;font-weight:400}
 main{padding-top:14px}
 .hero,.panel,.examSlot,dialog{border-radius:var(--radius);border:1px solid var(--rim);box-shadow:var(--float)}
 .hero:before,.slotHeading:after{box-shadow:var(--depth)}
@@ -999,10 +999,7 @@ button.option .letter{border-radius:50%}
 }
 @media(min-width:761px) and (max-width:1230px){
   #modes button{gap:5px;padding-inline:clamp(6px,.9vw,12px);font-size:14px}
-  .utilities{gap:1px}
-  .utilities .topicTool{padding-inline:7px}
-  .utilities [data-action=search]{width:38px;padding:0}
-  .utilities [data-action=search]:after{display:none}
+  .utilities .topicTool{padding-inline:9px}
 }
 @media(min-width:761px) and (max-width:1010px){
   #modes button{font-size:13px;padding-inline:8px}
@@ -1129,7 +1126,6 @@ button:not(#intro){transition:background-color .32s var(--ease),border-color .32
 @media(min-width:941px) and (max-width:1120px){
   .topbar.wrap{width:calc(100% - 36px)}
   #modes button{padding-inline:9px}
-  .utilities{gap:5px}
 }
 @media(max-width:940px){
   :root{--bar:121px;--radius:25px;--nav:0px}
@@ -1138,12 +1134,11 @@ button:not(#intro){transition:background-color .32s var(--ease),border-color .32
   body>header #modes{width:100%;height:58px;gap:1px;padding:4px;display:flex;position:relative;inset:auto}
   #modes button{flex:1;min-width:0;padding:0;gap:3px;font-size:13px}
   #modes button svg{display:block}
-  .utilities{position:static;flex:none;width:100%;gap:5px;justify-content:flex-end}
-  .utilities [data-action=search]{width:auto;flex:1;max-width:205px;padding-inline:12px;justify-content:flex-start}
-  .utilities [data-action=search]:after{display:inline;content:"搜索题目、考点";white-space:nowrap}
-  .utilities .tool,.utilities .topicTool{height:40px;font-size:13px;margin:0;gap:5px}
+  .utilities{position:static;flex:none;width:100%;gap:clamp(8px,2.5vw,12px)}
+  .utilities .tool,.utilities .topicTool{height:40px;font-size:13px;gap:5px}
   .utilities .tool{width:40px}
-  .utilities .topicTool{padding-inline:11px}
+  .utilities .topicTool{padding-inline:10px}
+  .utilities [data-action=search]{flex:0 1 min(38vw,220px);min-width:0;padding-inline:11px;gap:7px}
   main.wrap{padding-block:10px calc(32px + env(safe-area-inset-bottom))}
   #workspace.reading{grid-template-columns:minmax(0,1fr)}
   .reading #tabs{border-radius:var(--radius) var(--radius) 0 0}
@@ -1156,13 +1151,15 @@ button:not(#intro){transition:background-color .32s var(--ease),border-color .32
   .scheduleHeading h1{font-size:26px}
   .examSlot{display:block}
 }
-@media(max-width:365px){
-  .utilities [data-action=search]:after{content:"搜索题目"}
-  .utilities [data-action=search]{padding-inline:8px}
+@media(max-width:389px){
+  .utilities [data-action=search]::after{content:"搜索题目"}
+  .utilities [data-action=search]{flex-basis:32vw;padding-inline:8px;gap:5px}
   .utilities .topicTool{padding-inline:7px}
+}
+@media(max-width:365px){
   #modes button{font-size:11px}
 }
-@media(orientation:landscape) and (min-width:620px) and (max-height:530px){
+@media(orientation:landscape) and (min-width:761px) and (max-width:940px) and (max-height:530px) and (pointer:fine){
   :root{--bar:62px}
   body>header{position:sticky}
   .topbar.wrap{width:calc(100% - 24px);max-width:unset;flex-direction:row}
@@ -1181,6 +1178,7 @@ button:not(#intro){transition:background-color .32s var(--ease),border-color .32
     --dock-space:calc(var(--nav) + env(safe-area-inset-bottom));
     scroll-padding-bottom:calc(var(--dock-space) + 10px)
   }
+  .topbar.wrap{max-width:none}
   body>header #modes{
     display:flex;position:fixed;inset:auto max(10px,env(safe-area-inset-right)) calc(var(--dock-gap) + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
     width:auto;max-width:520px;height:var(--dock-height);margin-inline:auto;padding:5px;gap:1px;
@@ -1193,8 +1191,9 @@ button:not(#intro){transition:background-color .32s var(--ease),border-color .32
 }
 @media(orientation:landscape) and (max-height:530px) and (pointer:coarse){
   :root{--bar:50px;--dock-height:54px;--dock-gap:6px}
-  .topbar.wrap{width:calc(100% - 2 * max(12px,env(safe-area-inset-left),env(safe-area-inset-right)));max-width:600px}
-  .utilities{width:100%;position:static;gap:5px}
+  .topbar.wrap{width:calc(100% - 2 * max(12px,env(safe-area-inset-left),env(safe-area-inset-right)))}
+  .utilities{width:100%;position:static;gap:12px}
+  .utilities [data-action=search]{flex:0 1 min(38vw,220px)}
   body>header #modes{max-width:570px;padding:4px}
   #modes button{gap:5px;font-size:12px;flex-direction:row}
   #modes button svg{display:block;width:17px;height:17px}
@@ -2880,7 +2879,7 @@ function toast(message) {
 }
 
 const modal = $('#modal')
-const prefs = {instant:true, autoNext:true, dark:false, large:false, ...read('prefs', {})}
+const prefs = {instant:true, autoNext:true, sound:true, dark:false, large:false, ...read('prefs', {})}
 prefs.followSystem ??= !prefs.dark
 // 旧版两个开关彼此独立，可能显示自动跳题已开启，实际却没有判分。
 if (prefs.feedbackVersion!==2) {
@@ -3453,6 +3452,7 @@ function settings() {
     `role="switch" aria-checked="${prefs[key]}" data-pref="${key}"`)
   showDialog('练习设置',toggle('instant','即时反馈','关闭后停止自动跳题，提交时统一评分。') +
     toggle('autoNext','答对自动下一题','开启时同步打开即时反馈。刷题答对立即跳转，答错停留看解析。') +
+    toggle('sound','答题音效','逐题判分时，答对播放上行音，答错播放低音。') +
     toggle('large','大号文字','放大题目、选项和解析。') +
     toggle('dark','深色模式','使用深色背景，适合夜间复习。') +
     `<div class="dialogButtons backups">${btn('exportProgress',icon('download',17)+'导出进度','secondary')}${btn('pickProgress',icon('upload',17)+'导入进度','secondary')}</div>` +
@@ -3478,6 +3478,40 @@ function searchResults(value) {
   $('#results').innerHTML = `<p class="muted">${matches.length?'找到 '+matches.length+' 道题':'没有匹配的题目，试试更短的关键词。'}</p>` +
     matches.map(q=>btn('found',`${art(q.topic)}<span><small>${q.name} · 第 ${q.n+1} 题　${esc(q.topic)}</small>${esc(q.q)}</span>`, 'found', `data-id="${q.id}"`)).join('')
 }
+// Synthesise a short two-note cue on the answer gesture, including offline.
+let feedbackAudio, activeCue
+function playAnswerSound(right) {
+  if (!prefs.sound || typeof right !== 'boolean') return
+  const Audio = window.AudioContext || window.webkitAudioContext
+  if (!Audio) return
+  try {
+    if (!feedbackAudio || feedbackAudio.state==='closed') feedbackAudio = new Audio()
+    const ctx = feedbackAudio
+    if (ctx.state!=='running') ctx.resume().catch(()=>{})
+    const now = ctx.currentTime
+    // Fade out the previous cue when answering several questions rapidly.
+    if (activeCue) activeCue.gain.setTargetAtTime(0,now,.006)
+    activeCue = ctx.createGain()
+    activeCue.connect(ctx.destination)
+    const tones = right ? [659.26,987.77] : [329.63,246.94]
+    tones.forEach((hz,i)=>{
+      const start = now + i*.095
+      const end = start + (i ? .23 : .15)
+      const note = ctx.createOscillator()
+      const envelope = ctx.createGain()
+      note.frequency.value = hz
+      envelope.gain.setValueAtTime(0,start)
+      envelope.gain.linearRampToValueAtTime(right ? .085 : .075,start+.012)
+      envelope.gain.exponentialRampToValueAtTime(.0001,end)
+      note.connect(envelope)
+      envelope.connect(activeCue)
+      note.start(start)
+      note.stop(end+.01)
+    })
+  } catch {
+    // Audio may be unavailable in embedded browsers. Grading remains independent.
+  }
+}
 function check(q) {
   if (!q || checked(q) || shownAnswers.has(q.id)) return
   if (!complete(q,answer(q))) return toast('请先完成本题')
@@ -3485,6 +3519,7 @@ function check(q) {
   const advance = right && (reviewing() || (mode==='practice' && prefs.autoNext))
   updateExercise(q,advance)
   saveDB()
+  playAnswerSound(right)
 }
 function questionAt(el) {
   return byID.get(el.closest('[data-read]')?.dataset.read)

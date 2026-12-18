@@ -72,7 +72,7 @@ function toast(message) {
 }
 
 const modal = $('#modal')
-const prefs = {instant:true, autoNext:true, dark:false, large:false, ...read('prefs', {})}
+const prefs = {instant:true, autoNext:true, sound:true, dark:false, large:false, ...read('prefs', {})}
 prefs.followSystem ??= !prefs.dark
 // 旧版两个开关彼此独立，可能显示自动跳题已开启，实际却没有判分。
 if (prefs.feedbackVersion!==2) {
@@ -645,6 +645,7 @@ function settings() {
     `role="switch" aria-checked="${prefs[key]}" data-pref="${key}"`)
   showDialog('练习设置',toggle('instant','即时反馈','关闭后停止自动跳题，提交时统一评分。') +
     toggle('autoNext','答对自动下一题','开启时同步打开即时反馈。刷题答对立即跳转，答错停留看解析。') +
+    toggle('sound','答题音效','逐题判分时，答对播放上行音，答错播放低音。') +
     toggle('large','大号文字','放大题目、选项和解析。') +
     toggle('dark','深色模式','使用深色背景，适合夜间复习。') +
     `<div class="dialogButtons backups">${btn('exportProgress',icon('download',17)+'导出进度','secondary')}${btn('pickProgress',icon('upload',17)+'导入进度','secondary')}</div>` +
@@ -670,6 +671,40 @@ function searchResults(value) {
   $('#results').innerHTML = `<p class="muted">${matches.length?'找到 '+matches.length+' 道题':'没有匹配的题目，试试更短的关键词。'}</p>` +
     matches.map(q=>btn('found',`${art(q.topic)}<span><small>${q.name} · 第 ${q.n+1} 题　${esc(q.topic)}</small>${esc(q.q)}</span>`, 'found', `data-id="${q.id}"`)).join('')
 }
+// Synthesise a short two-note cue on the answer gesture, including offline.
+let feedbackAudio, activeCue
+function playAnswerSound(right) {
+  if (!prefs.sound || typeof right !== 'boolean') return
+  const Audio = window.AudioContext || window.webkitAudioContext
+  if (!Audio) return
+  try {
+    if (!feedbackAudio || feedbackAudio.state==='closed') feedbackAudio = new Audio()
+    const ctx = feedbackAudio
+    if (ctx.state!=='running') ctx.resume().catch(()=>{})
+    const now = ctx.currentTime
+    // Fade out the previous cue when answering several questions rapidly.
+    if (activeCue) activeCue.gain.setTargetAtTime(0,now,.006)
+    activeCue = ctx.createGain()
+    activeCue.connect(ctx.destination)
+    const tones = right ? [659.26,987.77] : [329.63,246.94]
+    tones.forEach((hz,i)=>{
+      const start = now + i*.095
+      const end = start + (i ? .23 : .15)
+      const note = ctx.createOscillator()
+      const envelope = ctx.createGain()
+      note.frequency.value = hz
+      envelope.gain.setValueAtTime(0,start)
+      envelope.gain.linearRampToValueAtTime(right ? .085 : .075,start+.012)
+      envelope.gain.exponentialRampToValueAtTime(.0001,end)
+      note.connect(envelope)
+      envelope.connect(activeCue)
+      note.start(start)
+      note.stop(end+.01)
+    })
+  } catch {
+    // Audio may be unavailable in embedded browsers. Grading remains independent.
+  }
+}
 function check(q) {
   if (!q || checked(q) || shownAnswers.has(q.id)) return
   if (!complete(q,answer(q))) return toast('请先完成本题')
@@ -677,6 +712,7 @@ function check(q) {
   const advance = right && (reviewing() || (mode==='practice' && prefs.autoNext))
   updateExercise(q,advance)
   saveDB()
+  playAnswerSound(right)
 }
 function questionAt(el) {
   return byID.get(el.closest('[data-read]')?.dataset.read)
