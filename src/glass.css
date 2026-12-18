@@ -335,6 +335,33 @@ button:not(#intro){transition:background-color .32s var(--ease),border-color .32
   .utilities [data-action=search]{flex:none;width:40px;padding:0;justify-content:center;margin-right:auto}
   .utilities .topicTool{padding-inline:5px}
 }
+/* Phone navigation floats above the home indicator. The header still holds the tools. */
+@media(max-width:760px), (orientation:landscape) and (max-height:530px) and (pointer:coarse){
+  :root{
+    --bar:58px;--dock-height:66px;--dock-gap:9px;
+    --nav:calc(var(--dock-height) + var(--dock-gap));
+    --dock-space:calc(var(--nav) + env(safe-area-inset-bottom));
+    scroll-padding-bottom:calc(var(--dock-space) + 10px)
+  }
+  body>header #modes{
+    display:flex;position:fixed;inset:auto max(10px,env(safe-area-inset-right)) calc(var(--dock-gap) + env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+    width:auto;max-width:520px;height:var(--dock-height);margin-inline:auto;padding:5px;gap:1px;
+    box-shadow:var(--float),0 -3px 18px -7px var(--shade)
+  }
+  #modes button{min-width:0;flex:1;padding:0}
+  #modes .count:not(:empty){display:block;position:absolute;top:1px;left:calc(50% + 6px);font-size:10px;line-height:15px}
+  main.wrap{padding-bottom:calc(var(--dock-space) + 20px)}
+  .paperRow :is(button,input,textarea){scroll-margin-bottom:12px}
+}
+@media(orientation:landscape) and (max-height:530px) and (pointer:coarse){
+  :root{--bar:50px;--dock-height:54px;--dock-gap:6px}
+  .topbar.wrap{width:calc(100% - 2 * max(12px,env(safe-area-inset-left),env(safe-area-inset-right)));max-width:600px}
+  .utilities{width:100%;position:static;gap:5px}
+  body>header #modes{max-width:570px;padding:4px}
+  #modes button{gap:5px;font-size:12px;flex-direction:row}
+  #modes button svg{display:block;width:17px;height:17px}
+  #modes .count:not(:empty){top:0;left:auto;right:0}
+}
 @media(prefers-reduced-motion:reduce){
   .compact #modes,button:not(#intro):hover{transform:none!important}
   .examSlot{translate:none!important}

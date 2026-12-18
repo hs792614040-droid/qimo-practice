@@ -94,7 +94,8 @@ function updateExercise(q,advance=false){
   if(note){
     row.focus({preventScroll:true})
     const top=note.getBoundingClientRect().top
-    const space=innerHeight-24
+    const nav=$('#modes')
+    const space=(getComputedStyle(nav).position==='fixed' ? nav.getBoundingClientRect().top : innerHeight)-24
     if(top>space-80) window.scrollBy({top:top-space+140,behavior:motion()?'smooth':'instant'})
   }else{
     row.querySelector('input,button.option,button[data-action=reveal]')?.focus({preventScroll:true})

@@ -235,6 +235,25 @@ async function checkAutoNext(page, read) {
   console.log('通过 · 答对立即前进、答错停留、确认多选和填空、跨题型、回看解析及设置开关')
 }
 
+async function checkPhoneNavigation(page) {
+  for (const [width,height] of [[402,874],[844,390],[320,667]]) {
+    await page.setViewportSize({width,height})
+    const nav=page.locator('#modes')
+    const box=await nav.boundingBox()
+    assert(box.y+box.height<=height && box.y>=height-90,'手机导航应悬浮于底部')
+    assert(await nav.evaluate(el=>getComputedStyle(el).backdropFilter.includes('blur')),'导航应保留玻璃模糊')
+    await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight))
+    const end=await page.locator('.readEnd .primary').boundingBox()
+    assert(end.y+end.height<box.y,'末尾提交按钮被导航遮挡')
+    assert.equal((await nav.boundingBox()).y,box.y,'滚动后导航离开底部')
+    assert(await nav.locator('button').evaluateAll(list=>list.length===5 && list.every(el=>{
+      const r=el.getBoundingClientRect()
+      return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+    })),'导航按钮被遮挡')
+  }
+  console.log('通过 · 手机横竖屏底部玻璃导航、滚动固定及末题提交按钮')
+}
+
 async function checkDesktop(browser) {
   const page=await browser.newPage({viewport:{width:1237,height:760},reducedMotion:'reduce'})
   try {
@@ -247,6 +266,7 @@ async function checkDesktop(browser) {
       await page.reload()
       await assertHome(page)
       assert.equal(await page.locator('html').getAttribute('data-theme'),'dark')
+      assert((await page.locator('#modes').boundingBox()).y<40,'桌面导航应留在顶部')
       const ai=await page.locator('[data-slot=ai]').boundingBox()
       const vue=await page.locator('[data-slot=vue]').boundingBox()
       assert(ai.y+ai.height<=vue.y && ai.x===vue.x && ai.width===vue.width,'桌面考试时间应上下排列')
@@ -796,6 +816,7 @@ async function main() {
   try {
     await checkOpening(browser)
     await checkDesktop(browser)
+    await withBank(browser,'vue',checkPhoneNavigation)
     await withBank(browser, 'ai', checkSchedule)
     await withBank(browser, 'vue', checkReader)
     await withBank(browser, 'vue', checkReview)
