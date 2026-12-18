@@ -213,23 +213,24 @@ button.option .letter{border-radius:50%}
 .paperRow .stem{margin-bottom:16px;gap:12px}
 .paperRow h3{font-size:var(--title);line-height:1.55;font-weight:600;min-width:0;overflow-wrap:anywhere}
 .paperRow .readNum{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
-.reviewRow .readMeta{margin-bottom:5px}
-.reviewRow .explanation{margin-top:14px}
-.reviewControls{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin-top:12px;min-height:42px}
-.reviewControls .link{font-size:14px;gap:6px;min-height:42px}
-.reviewControls .primary{font-size:14px;min-width:0;min-height:42px;padding:8px 18px}
-.reviewControls .primary:disabled{color:var(--soft);background:var(--light);cursor:default}
-.paperPart:last-of-type .reviewRow:last-child{border-bottom:1px solid var(--line)}
+.exerciseRow .readMeta{margin-bottom:5px}
+.exerciseRow .explanation{margin-top:14px}
+.exerciseControls{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin-top:12px;min-height:42px}
+.exerciseControls:empty{display:none}
+.exerciseControls .link{font-size:14px;gap:6px;min-height:42px}
+.exerciseControls .primary{font-size:14px;min-width:0;min-height:42px;padding:8px 18px}
+.exerciseControls .primary:disabled{color:var(--soft);background:var(--light);cursor:default}
+.paperPart:last-of-type .exerciseRow:last-child{border-bottom:1px solid var(--line)}
 .paperRow .choices{gap:9px}
 .paperRow .option{min-height:48px;padding:9px 14px;line-height:1.5}
 .paperRow .multi .letter{border-radius:9px}
 .paperRow :is(button,input,textarea){scroll-margin-block:calc(var(--readOffset) + 12px) 105px}
-.examMode .readGroup{color:var(--soft);font-weight:600;font-size:13px}
-.examMode #board .cells{max-height:clamp(146px,100dvh - 425px,510px);position:relative;gap:7px}
-.examMode #board .boardFooter{margin-top:18px;padding-top:16px}
-.examMode #board .readGroup{margin:10px 0 2px}
-.examMode #board .readGroup:first-child{margin-top:0}
-.examMode #board .cell{height:34px}
+.reading .readGroup{color:var(--soft);font-weight:600;font-size:13px}
+.reading #board .cells{max-height:clamp(146px,100dvh - 425px,510px);position:relative;gap:7px}
+.reading #board .boardFooter{margin-top:18px;padding-top:16px}
+.reading #board .readGroup{margin:10px 0 2px}
+.reading #board .readGroup:first-child{margin-top:0}
+.reading #board .cell{height:34px}
 .examReport .metric b{width:auto}
 @media(max-width:760px){
   .paperBar{gap:9px;font-size:13px}

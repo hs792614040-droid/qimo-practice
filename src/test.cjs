@@ -47,7 +47,12 @@ async function withBank(browser, bank, test, {blockStorage=false} = {}) {
 
 const mode = (page, key) => page.locator('#modes [data-mode="' + key + '"]').click()
 const action = (page, key) => page.locator('#question [data-action="' + key + '"]').click()
-const choose = (page, key) => page.locator('#question [data-key="' + key + '"]').click()
+const choose = (page, key) => page.locator('#question .readingNow [data-key="' + key + '"]').click()
+const goToQuestion = async (page,id) => {
+  await page.locator('#tabs [data-action=board]').click()
+  await page.locator('#modal .cell[data-id="'+id+'"]').click()
+  assert.equal(await page.locator('.readingNow').getAttribute('data-read'),id)
+}
 const enterCourse = (page,bank) => page.locator('#schedulePage [data-bank="'+bank+'"]').click()
 
 async function assertHome(page) {
@@ -102,7 +107,7 @@ async function checkReview(page, read) {
   await mode(page, 'practice')
   assert(await page.locator('#question .verdict .bad').isVisible())
   for (let i = 0; i < 2; i++) {
-    await action(page, 'board')
+    await page.locator('#tabs [data-action=board]').click()
     await page.locator('#modal[open] [data-action="score"]').click()
     const score = await page.locator('#modal[open]').innerText()
     assert.match(score, /0\s*\/\s*104/, '错题重练改写了原卷成绩')
@@ -177,39 +182,56 @@ async function checkAutoNext(page, read) {
   const answer=id=>list.find(q=>q.id===id).ans
   const expectPosition=async id=>{
     assert.equal((await read()).positions.practice,id)
+    assert.equal(await page.locator('.readingNow').getAttribute('data-read'),id)
+    assert(await page.locator('.readingNow').evaluate(el=>{
+      const top=el.getBoundingClientRect().top
+      return top>=document.getElementById('tabs').getBoundingClientRect().bottom-1 && top<innerHeight
+    }),'当前题被顶栏遮挡或未跳转 '+id)
   }
   await choose(page,answer('0-0'))
   await expectPosition('0-1')
   await choose(page,answer('0-1')==='A'?'B':'A')
   await expectPosition('0-1')
   assert(await page.locator('#question .verdict .bad').isVisible())
-  await action(page,'retry')
+  await page.locator('.readingNow [data-action=retry]').click()
   await choose(page,answer('0-1'))
   await expectPosition('0-2')
-  await action(page,'prev')
-  assert(await page.locator('#question .verdict .ok').isVisible())
-  await action(page,'next')
+  await page.keyboard.press('ArrowLeft')
+  assert(await page.locator('.readingNow .verdict .ok').isVisible())
+  await page.keyboard.press('ArrowRight')
   await expectPosition('0-2')
-  await page.locator('#tabs [data-section="1"]').click()
+  await goToQuestion(page,'1-0')
   for (const key of answer('1-0')) await choose(page,key)
   await expectPosition('1-0')
-  await action(page,'check')
+  await page.locator('.readingNow [data-action=check]').click()
   await expectPosition('1-1')
   for (const key of answer('1-1')) await choose(page,key)
-  await action(page,'check')
+  await page.locator('.readingNow [data-action=check]').click()
   await expectPosition('2-0')
   await choose(page,answer('2-0'))
   await expectPosition('2-1')
-  await page.locator('#tabs [data-section="3"]').click()
-  await page.locator('#question input').fill(answer('3-0'))
+  await goToQuestion(page,'3-0')
+  await page.locator('.readingNow input').fill(answer('3-0'))
   await page.keyboard.press('Enter')
   await expectPosition('3-1')
   await page.locator('[data-action=settings]').click()
   await page.locator('[data-pref=autoNext]').click()
   await page.locator('#modal [data-action=close]').click()
-  await page.locator('#tabs [data-section="2"]').click()
+  await goToQuestion(page,'2-1')
   await choose(page,answer('2-1'))
   await expectPosition('2-1')
+  const remain=page.locator('[data-read="2-1"]')
+  assert(await remain.locator('.verdict .ok').isVisible())
+  await page.locator('[data-action=settings]').click()
+  await page.locator('[data-pref=instant]').click()
+  await page.locator('#modal [data-action=close]').click()
+  await goToQuestion(page,'0-3')
+  await choose(page,answer('0-3'))
+  await expectPosition('0-3')
+  assert.equal(await page.locator('[data-read="0-3"] .explanation').count(),0)
+  await page.locator('#tabs [data-action=score]').click()
+  await page.locator('#modal [data-action=close]').first().click()
+  assert(await page.locator('[data-read="0-3"] .verdict .ok').isVisible())
   console.log('通过 · 答对立即前进、答错停留、确认多选和填空、跨题型、回看解析及设置开关')
 }
 
@@ -258,7 +280,7 @@ async function checkDesktop(browser) {
 async function checkKeyboard(page, read) {
   // 这道题的完整答案是 ABCD，故意漏选，用于验证确认和判错。
   const multi = questions('vue').find(q => q.type === 'multi')
-  await page.locator('#tabs [data-section="' + multi.id.split('-')[0] + '"]').click()
+  await goToQuestion(page,multi.id)
   await page.keyboard.press('A')
   await page.keyboard.press('B')
   assert.deepEqual((await read()).answers[multi.id], ['A', 'B'])
@@ -277,7 +299,7 @@ async function checkVolatileStorage(page) {
   assert(!await page.locator('#question .explanation').isVisible(), '两科作答混淆')
   await choose(page, questions('ai')[0].ans)
   await switchBank(page, 'vue')
-  await action(page,'prev')
+  await page.keyboard.press('ArrowLeft')
   assert(await page.locator('#question .verdict .ok').isVisible(), '禁用存储后切科丢失作答')
   assert.equal(await page.locator('#question .verdict b').first().innerText(), questions('vue')[0].ans)
   console.log('通过 · 禁用 localStorage 后切科保留本页作答')
@@ -322,6 +344,7 @@ async function checkLegacyProgress(page,read) {
 function traverse({bank, list, cards}) {
   let root = document.querySelector('#question')
   const rows = root.querySelectorAll('[data-read]')
+  if (rows.length!==list.length || root.querySelector('.qFooter')) throw Error('应按大题连续展示全卷')
   if (cards && (rows.length!==list.length || root.querySelector('details,[data-action="next"],[data-action="prev"],[data-action="choose"]'))) throw Error('背题应全卷展开，直接连续阅读')
   const get = sel => root.querySelector(sel)
   const all = sel => Array.from(root.querySelectorAll(sel))
@@ -340,11 +363,9 @@ function traverse({bank, list, cards}) {
       check(visible(el) && !el.disabled, '控件不可用 ' + selector)
       el.click()
     }
-    if(cards){
-      root=rows[index]
-      check(root.dataset.read===q.id,'题号不符')
-    }
-    check(compact(get(cards?'.stem h3':'.stem h2').textContent) === compact(q.q), '题干或顺序不匹配')
+    root=rows[index]
+    check(root.dataset.read===q.id,'题号不符')
+    check(compact(get('.stem h3').textContent) === compact(q.q), '题干或顺序不匹配')
     const options = q.opts || (q.type === 'judge' && !cards ? ['正确','错误'] : [])
     if (cards) {
       check(visible(get('.explanation')), '进入背题未直接显示答案')
@@ -375,7 +396,7 @@ function traverse({bank, list, cards}) {
       }
       if (!q.points) {
         check(document.querySelector('#board .here')?.dataset.id===list[index+1].id, '答对后没有立即进入下一题')
-        click('[data-action="prev"]')
+        check(rows[index+1].classList.contains('readingNow'), '下一题定位错误')
         check(visible(get('.verdict .ok')), '正确答案未通过')
       }
     }
@@ -391,7 +412,6 @@ function traverse({bank, list, cards}) {
     }
     check(text.includes(compact(q.tip)), '记忆要点缺失')
     check(document.documentElement.scrollWidth <= innerWidth + 1, '横向溢出')
-    if (!cards && index + 1 < list.length) click('[data-action="next"]')
   }
 }
 
@@ -409,11 +429,11 @@ async function checkReviewList(page, read, bank) {
   await mode(page,'wrong')
   const labels=sections.map((s,i)=>'第'+'一二三四'[i]+'大题'+s.name)
   const text=async sel=>(await page.locator(sel).allTextContents()).map(t=>t.replace(/\s/g,''))
-  const row=id=>page.locator('.reviewRow[data-read="'+id+'"]')
+  const row=id=>page.locator('.exerciseRow[data-read="'+id+'"]')
   const press=(id,action)=>row(id).locator('[data-action='+action+']').click()
   const pick=(id,key)=>row(id).locator('[data-key="'+key+'"]').click()
   assert.deepEqual(await text('.paperHeading'), labels.map((s,i)=>s+'共'+ids.filter(id=>id.startsWith(i+'-')).length+'题'))
-  assert.equal(await page.locator('.reviewRow').count(),ids.length)
+  assert.equal(await page.locator('.exerciseRow').count(),ids.length)
   assert.equal(await page.locator('#question .explanation, #question .qFooter').count(),0)
   await page.locator('#tabs [data-action=board]').click()
   assert.deepEqual(await text('#modal .readGroup'),labels)
@@ -423,21 +443,21 @@ async function checkReviewList(page, read, bank) {
   assert(await page.evaluate(i=>document.getElementById('part-'+i).getBoundingClientRect().top >= document.getElementById('tabs').getBoundingClientRect().bottom-1,last))
   await row(fill).locator('input').fill(sections[last].items[0].ans)
   await row(other).locator('input').fill('测试')
-  await press(fill,'reviewCheck')
+  await press(fill,'check')
   assert(await row(fill).locator('.verdict .ok').isVisible())
   await row(other).locator('input').press('Enter')
   assert(await row(other).locator('.verdict .bad').isVisible())
-  await press(other,'reviewRetry')
+  await press(other,'retry')
   await row(other).locator('input').fill('保留此处输入')
-  await press('0-1','reviewReveal')
+  await press('0-1','reveal')
   assert(await row('0-1').locator('.explanation').isVisible())
   assert((await read()).wrong['0-1'])
   await pick('0-0',sections[0].items[0].ans)
-  await press('0-1','reviewRetry')
+  await press('0-1','retry')
   assert.equal(await row('0-1').locator('.explanation').count(),0)
   for(const key of sections[1].items[0].ans)await pick('1-0',key)
   assert((await read()).wrong['1-0'])
-  await press('1-0','reviewCheck')
+  await press('1-0','check')
   if(bank==='vue')await pick('2-0','错')
   await page.locator('#tabs [data-action=order]').click()
   assert.equal(await row(other).locator('input').inputValue(),'保留此处输入')
@@ -447,7 +467,7 @@ async function checkReviewList(page, read, bank) {
   await mode(page,'practice')
   await mode(page,'wrong')
   assert.deepEqual(await text('.paperHeading span'),['第一大题','第'+'一二三四'[last]+'大题'])
-  assert.equal(await page.locator('.reviewRow').count(),2)
+  assert.equal(await page.locator('.exerciseRow').count(),2)
   console.log('通过 · '+bank+' 错题连续重练、目录定位、题内独立操作、乱序和大题跳号')
 }
 
@@ -475,7 +495,7 @@ async function checkWrongReview(page, read) {
   assert.deepEqual((await read()).wrong,{})
   await click('close')
   assert.equal(await page.locator('#tabs [data-action=studyList]').count(),0)
-  await action(page,'reviewRetry')
+  await action(page,'retry')
   await choose(page, q.ans==='A'?'B':'A')
   assert(await page.locator('#tabs [data-action=studyList]').isVisible())
   assert((await read()).wrong[q.id])
@@ -493,6 +513,8 @@ function checkTopics({list, topics}) {
     const art = get('[data-topic="'+label+'"] .studyArt')
     if (!art?.clientWidth || !getComputedStyle(art).backgroundImage.includes('data:image/webp')) throw Error(label+' 缺少插画')
     get('[data-topic="'+label+'"]').click()
+    const exerciseRows=[...document.querySelectorAll('#question .exerciseRow')]
+    if(exerciseRows.map(el=>el.dataset.read).join()!==subset.map(q=>q.id).join()) throw Error(label+' 专练列表顺序错误')
     const cells = [...document.querySelectorAll('#board .cell')]
     if (cells.map(el=>el.dataset.id).join()!==subset.map(q=>q.id).join()) throw Error(label+' 题目归类或次序不符')
     const count = subset.filter(q=>q.type!=='short').length
@@ -528,11 +550,15 @@ async function checkAll(browser, bank, count, objective) {
   const list = questions(bank)
   assert.equal(list.length, count)
   await withBank(browser, bank, async (page, read) => {
+    const parts=require('./'+bank+'.json').sections
+    const headings=parts.map((s,i)=>'第'+'一二三四五'[i]+'大题'+s.name)
+    assert.deepEqual((await page.locator('.paperHeading').allTextContents()).map(t=>t.replace(/\s/g,'')),headings.map((s,i)=>s+'共'+parts[i].items.length+'题'))
+    assert.deepEqual((await page.locator('#board .readGroup').allTextContents()).map(t=>t.replace(/\s/g,'')),headings)
     await page.evaluate(traverse, {bank, list, cards:false})
     await page.keyboard.press('ArrowRight')
     assert(!await page.locator('#modal[open]').isVisible(), '末题按右方向键不应交卷')
-    assert.equal(await page.locator('#question textarea').inputValue(), '自评 ' + list.at(-1).id + ' <b>原文</b>')
-    await action(page, 'next')
+    assert.equal(await page.locator('#question textarea').last().inputValue(), '自评 ' + list.at(-1).id + ' <b>原文</b>')
+    await page.locator('#tabs [data-action=score]').click()
     const score = (await page.locator('#modal[open]').innerText()).replace(/\s/g, '')
     assert(score.includes('100%') && score.includes(objective + '/' + objective), score)
     await page.locator('#modal[open] [data-action="close"]').first().click()
@@ -541,7 +567,7 @@ async function checkAll(browser, bank, count, objective) {
     assert.equal(Object.keys(before.checked).length, objective)
     assert.deepEqual(before.wrong, {})
     await reloadAndResume(page,bank)
-    assert.equal(await page.locator('#question textarea').inputValue(), '自评 ' + list.at(-1).id + ' <b>原文</b>')
+    assert.equal(await page.locator('#question textarea').last().inputValue(), '自评 ' + list.at(-1).id + ' <b>原文</b>')
     await mode(page, 'cards')
     const sections=require('./'+bank+'.json').sections
     const labels=sections.map((s,i)=>'第'+'一二三四五'[i]+'大题'+s.name)
@@ -609,7 +635,7 @@ async function checkExam(browser,bank) {
     assert.equal(await page.locator('.option:not(:disabled)').count(),0)
     assert.equal(await page.locator('[data-action=retry]').count(),0)
     await mode(page,'practice')
-    await action(page,'prev')
+    await page.keyboard.press('ArrowLeft')
     assert(await page.locator('#question .verdict .ok').isVisible())
     await mode(page,'exam')
     await page.evaluate(list=>{
@@ -666,7 +692,7 @@ async function checkExam(browser,bank) {
       press('#modal [data-action=examLength][data-length="10"]')
       press('#modal [data-action=startExam]')
       const last=pool.at(-1)
-      jump(last.id)
+      press('#board .cell[data-id="'+last.id+'"]')
       const el=get('#question textarea')
       el.value=last.points[0]
       el.dispatchEvent(new Event('input',{bubbles:true}))
