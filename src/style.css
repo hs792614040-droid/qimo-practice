@@ -601,7 +601,7 @@ body:has(#intro.playing) {overflow:hidden}
   .utilities .tool {width:40px}
   .utilities [data-action=search] {flex:none; width:40px}
 }
-.examTotal,.itemPoints {font-size:14px; color:var(--soft); white-space:nowrap}
+.examTotal {font-size:14px; color:var(--soft); white-space:nowrap}
 .examOptions {max-width:560px; margin:0 auto; padding:24px 0 30px}
 .paperDialog .examOptions {padding:0}
 .paperIntro,.examSizes,.mixLabels,.mixLabels span,.mixBar {display:flex; align-items:center}

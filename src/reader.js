@@ -1,4 +1,5 @@
 // The reading list is rendered once per scope. Scrolling only changes the bookmark.
+const continuous = () => cardMode() || inExam()
 let readingRows = [], readingFrame = 0, bookmarkTimer = 0
 function readingOrder() {
   if (!db.shuffled.cards) return pool.slice()
@@ -65,7 +66,6 @@ function renderReading(){
   $('#question').innerHTML=deck.map(readingArticle).join('')+
     `<div class="readEnd">${btn('readingTop',icon('toTop',17)+'回顶部','link') }
     ${btn('cardReport','查看记忆进度'+icon('next',16),'primary')}</div>`
-  readingRows=[...document.querySelectorAll('#question [data-read]')]
   $('#board').innerHTML=`<div class="readTitle">${icon('cards',22)}背题进度</div><div id="readProgress"></div>
     <div class="readOutline">${readingDirectory()}</div>
     <div class="readLinks">${btn('board',icon('contents',17)+'按题号跳转','link') }
@@ -73,7 +73,16 @@ function renderReading(){
     ${btn('cardReport','查看记忆进度','secondary wide')}`
   $('#hints').innerHTML=''
   readingProgress()
+  bindReadingRows()
+}
+function bindReadingRows(){
+  clearReading()
+  readingRows=[...document.querySelectorAll('#question [data-read]')]
   setReadingItem(item)
+}
+function readingTarget(index){
+  const row=readingRows[index]
+  return row.previousElementSibling?.matches('.paperHeading') ? row.previousElementSibling : row
 }
 function setReadingItem(q){
   if(!q||!readingRows.length)return
@@ -81,16 +90,35 @@ function setReadingItem(q){
   item=q
   $('#question .readingNow')?.classList.remove('readingNow')
   readingRows[index].classList.add('readingNow')
+  if(inExam()){
+    $('#paperLocation').innerHTML=`<span>${examNumber(q.s)}　</span>${q.name}`
+    const active=$('#board .here')
+    const cell=$('#board .cell[data-id="'+q.id+'"]')
+    if(cell!==active){
+      active?.classList.remove('here')
+      active?.removeAttribute('aria-current')
+      cell.classList.add('here')
+      cell.setAttribute('aria-current','true')
+      centerBoardItem()
+    }
+    if(db.exam.current===q.id)return
+    db.exam.current=q.id
+    queueBookmark()
+    return
+  }
   $('#tabs').style.setProperty('--position',(index+1)/deck.length)
   $('#readLocation').textContent=q.name+' · '+(index+1)
   document.querySelectorAll('.readOutline button').forEach(b=>b.classList.toggle('current',+b.dataset.part===q.s))
   if(!onlyAgain && db.positions[positionKey()]!==q.id){
     db.positions[positionKey()]=q.id
-    clearTimeout(bookmarkTimer)
-    // Capture this bank so a fast subject change cannot write the other course's state.
-    const key=bank.id,data=db
-    bookmarkTimer=setTimeout(()=>{bookmarkTimer=0;save(key,data)},200)
+    queueBookmark()
   }
+}
+function queueBookmark(){
+  clearTimeout(bookmarkTimer)
+  // A quick course change must not write to the other course's record.
+  const key=bank.id,data=db
+  bookmarkTimer=setTimeout(()=>{bookmarkTimer=0;save(key,data)},200)
 }
 function flushReading(){
   if(bookmarkTimer){clearTimeout(bookmarkTimer);bookmarkTimer=0;saveDB()}
@@ -104,20 +132,21 @@ function locateReading(id){
   const q=byID.get(id),index=deck.indexOf(q)
   if(index<0 || !readingRows[index])return
   setReadingItem(q)
+  if(inExam()) readingRows[index].focus({preventScroll:true})
   flushReading()
   if(!index)window.scrollTo(0,0)
-  else readingRows[index].scrollIntoView({block:'start',behavior:'instant'})
+  else readingTarget(index).scrollIntoView({block:'start',behavior:'instant'})
   $('#announce').textContent=q.name+'，第 '+(index+1)+' 题'
 }
 function trackReading(){
   readingFrame=0
-  if(!readingRows.length||!cardMode()||modal.open)return
+  if(!readingRows.length||!continuous()||modal.open)return
   const line=$('#tabs').getBoundingClientRect().bottom+28
   let lo=0,hi=readingRows.length-1
   if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)lo=hi
   while(lo<hi){
     const mid=Math.ceil((lo+hi)/2)
-    if(readingRows[mid].getBoundingClientRect().top<=line)lo=mid
+    if(readingTarget(mid).getBoundingClientRect().top<=line)lo=mid
     else hi=mid-1
   }
   if(deck[lo]!==item)setReadingItem(deck[lo])

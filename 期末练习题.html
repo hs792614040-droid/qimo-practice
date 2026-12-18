@@ -614,7 +614,7 @@ body:has(#intro.playing) {overflow:hidden}
   .utilities .tool {width:40px}
   .utilities [data-action=search] {flex:none; width:40px}
 }
-.examTotal,.itemPoints {font-size:14px; color:var(--soft); white-space:nowrap}
+.examTotal {font-size:14px; color:var(--soft); white-space:nowrap}
 .examOptions {max-width:560px; margin:0 auto; padding:24px 0 30px}
 .paperDialog .examOptions {padding:0}
 .paperIntro,.examSizes,.mixLabels,.mixLabels span,.mixBar {display:flex; align-items:center}
@@ -1018,6 +1018,56 @@ button.option .letter{border-radius:50%}
   #modes button{font-size:12px;flex-direction:row;padding-inline:4px}
   #modes button svg{display:none}
   main.wrap{padding-bottom:28px}
+}
+/* 套卷与背题共用定位和吸顶栏，答题区保留可操作的选项和独立输入框。 */
+.paperBar{font-size:14px;white-space:nowrap}
+.paperBar .readIndex,.paperBar .readOrder{color:var(--text)}
+#paperLocation{font-weight:600;color:var(--text)}
+@media(max-width:520px){#paperLocation{font-size:13px}#paperLocation span{display:none}}
+@media(max-width:380px){#paperLocation{display:none}}
+@media(min-width:941px) and (min-height:531px){.paperBar .readIndex{display:none}}
+.paperBar .paperSubmit{background:var(--solid);color:white;border-radius:20px;padding:0 18px;min-height:36px;font-weight:600}
+#paperProgress{color:var(--green);font-variant-numeric:tabular-nums}
+.paperHeading,.paperRow{scroll-margin-top:var(--readOffset)}
+.paperHeading{display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  color:var(--ink);font-size:21px;line-height:1.45;padding:21px 0 17px;border-bottom:1px solid var(--line)}
+.paperHeading span{background:var(--mint);color:var(--dark);border-radius:9px;font-size:14px;padding:5px 10px;font-weight:650}
+.paperHeading small{margin-left:auto;font-weight:450;font-size:14px;color:var(--soft)}
+.paperPart+.paperPart{border-top:2px solid var(--outline)}
+.paperRow{padding:23px 0 25px}
+.paperRow:focus-visible{outline:none}
+.paperRow:focus-visible .stem{box-shadow:-3px 0 var(--green);padding-left:9px}
+.paperRow+.paperRow,.examMode .readEnd{border-top:1px solid var(--line)}
+.paperRow .stem{margin-bottom:16px;gap:12px}
+.paperRow h3{font-size:var(--title);line-height:1.55;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.paperRow .readNum{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.paperRow .choices{gap:9px}
+.paperRow .option{min-height:48px;padding:9px 14px;line-height:1.5}
+.paperRow .multi .letter{border-radius:9px}
+.paperRow :is(button,input,textarea){scroll-margin-block:calc(var(--readOffset) + 12px) 105px}
+.examMode .readGroup{color:var(--soft);font-weight:600;font-size:13px}
+.examMode #board .cells{max-height:clamp(146px,100dvh - 425px,510px);position:relative;gap:7px}
+.examMode #board .boardFooter{margin-top:18px;padding-top:16px}
+.examMode #board .readGroup{margin:10px 0 2px}
+.examMode #board .readGroup:first-child{margin-top:0}
+.examMode #board .cell{height:34px}
+.examReport .metric b{width:auto}
+@media(max-width:760px){
+  .paperBar{gap:9px;font-size:13px}
+  .paperBar .paperSubmit{min-height:35px;padding-inline:13px}
+  .paperHeading{gap:7px;font-size:18px;padding:16px 0 13px}
+  .paperHeading span{font-size:12px;padding:4px 7px}
+  .paperHeading small{font-size:12px}
+  .paperRow{padding-block:18px 20px}
+  .paperRow .stem{gap:9px;margin-bottom:13px}
+  .paperRow .option{padding:9px 11px;gap:10px}
+  .paperRow .choices{gap:8px}
+}
+@media(max-width:380px){
+  .paperHeading small{width:100%;margin:0}
+  .paperBar .readIndex svg{display:none}
+  .paperBar .paperSubmit{padding-inline:10px}
+  .paperBar{gap:6px;font-size:12px}
 }
 @media(prefers-reduced-transparency:reduce){
   body>header:before,.reading #tabs,#modes,dialog .modalHead,.panel,.examSlot{background:var(--card)}
@@ -2148,11 +2198,18 @@ function validExam(paper, questions) {
 function examGroups(size) {
   return examPlans[bank.id][size].map((n,i)=>({n,name:bank.sections[i].name,section:i}))
 }
+const examNumber = section => '第'+'一二三四五'[section]+'大题'
+const examSection = q => examNumber(q.s)+'　'+q.name
 function examHeader() {
   if (!db.exam) return `<b>${icon('exam',20)}随机组卷</b><span class="examTotal">交卷后自动批改</span>`
   const done = db.exam.submitted
-  return `<b>${icon('exam',19)}${done?'本卷 '+examStats().score+' 分':'随机套卷 · 100 分'}</b>`+
-    btn('examNew',icon('shuffle',16)+(done?'再出一套':'换一套'),'link accent')
+  return `<div class="readBar paperBar">
+    ${btn('board',icon('grid',17)+'答题卡','readIndex')}
+    <span id="paperLocation"></span>
+    <strong id="paperProgress">${done?examStats().score+' 分':''}</strong>
+    ${btn('examNew',done?'再出一套':'换一套','readOrder')}
+    ${btn('examFinish',done?'查看成绩':'交卷','paperSubmit')}
+  </div>`
 }
 function examOptions(size) {
   const plan = examGroups(size)
@@ -2196,12 +2253,38 @@ function startExam(size) {
   modal.close()
   changeMode('exam')
 }
-function examFooter(first,last) {
-  const done = db.exam.submitted
-  const action = done?'查看成绩':'提交试卷'
-  return btn('prev',icon('prev',17)+'上一题','secondary',first?'disabled':'')+
-    (last?btn('board',icon('grid',16)+'答题卡','link'):btn('examFinish',action,'link accent'))+
-    (last?btn('examFinish',action,'primary'):btn('next','下一题'+icon('next',17),'primary'))
+function examArticle(q,i) {
+  const v=answer(q), done=db.exam.submitted
+  return `<article class="paperRow body" tabindex="-1" data-read="${q.id}" aria-labelledby="stem-${q.id}">
+    <div class="stem"><span class="readNum">${String(i+1).padStart(2,'0')}</span>
+      <h3 id="stem-${q.id}">${questionHTML(q)}</h3></div>
+    ${fields(q,v,done)}
+    ${done?explanation(q,v,grade(q,v)):''}
+  </article>`
+}
+function renderExam() {
+  const done=db.exam.submitted
+  // Use the actual saved paper so legacy papers retain their original questions and points.
+  const sections=[]
+  for (const [i,q] of deck.entries()) {
+    if (!i || deck[i-1].s!==q.s) sections.push({first:q,rows:[]})
+    sections.at(-1).rows.push(examArticle(q,i))
+  }
+  const html=sections.map(({first,rows})=>`<section class="paperPart" aria-labelledby="part-${first.s}">
+    <h2 class="paperHeading" id="part-${first.s}"><span>${examNumber(first.s)}</span>${first.name}
+      <small>${rows.length} 题 · 每题 ${examPoints()} 分 · 共 ${rows.length*examPoints()} 分</small></h2>
+    ${rows.join('')}
+  </section>`).join('')
+  $('#question').innerHTML=html+`<div class="readEnd">
+    ${btn('readingTop',icon('toTop',17)+'回顶部','link')}
+    ${btn('examFinish',done?'查看成绩':'提交试卷','primary')}</div>`
+  $('#hints').innerHTML=''
+  renderBoard()
+  bindReadingRows()
+}
+function updateExamProgress(count) {
+  if(!db.exam.submitted) $('#paperProgress').textContent='已答 '+count+'/'+pool.length
+  $('#tabs').style.setProperty('--position',count/pool.length)
 }
 function examMark(q, v) {
   const full = examPoints()
@@ -2252,6 +2335,7 @@ function examSubmit() {
   for (const q of examStats().errors) if (objective(q)) db.wrong[q.id] = true
   saveDB()
   render()
+  locateReading(item.id)
   examReport()
 }
 function examReport() {
@@ -2261,7 +2345,7 @@ function examReport() {
     const total=pool.filter(q=>q.s===section).length
     if (!total) return ''
     const max=total*examPoints()
-    return `<div class="metric"><span>${name}</span><div class="track"><div style="width:${totals[section]/max*100}%"></div></div><b>${totals[section]} / ${max} 分</b></div>`
+    return `<div class="metric"><span>${examNumber(section)}　${name}</span><div class="track"><div style="width:${totals[section]/max*100}%"></div></div><b>${totals[section]} / ${max} 分</b></div>`
   }).join('')
   const list=(label,questions,cls)=>questions.length?`<div class="examIssues"><span>${label}</span><div>${
     questions.map(q=>btn('jump',pool.indexOf(q)+1,'cell '+cls,`data-id="${q.id}" aria-label="查看第 ${pool.indexOf(q)+1} 题解析"`)).join('')}</div></div>`:''
@@ -2322,6 +2406,7 @@ SOFTWARE.
 
 */
 // The reading list is rendered once per scope. Scrolling only changes the bookmark.
+const continuous = () => cardMode() || inExam()
 let readingRows = [], readingFrame = 0, bookmarkTimer = 0
 function readingOrder() {
   if (!db.shuffled.cards) return pool.slice()
@@ -2388,7 +2473,6 @@ function renderReading(){
   $('#question').innerHTML=deck.map(readingArticle).join('')+
     `<div class="readEnd">${btn('readingTop',icon('toTop',17)+'回顶部','link') }
     ${btn('cardReport','查看记忆进度'+icon('next',16),'primary')}</div>`
-  readingRows=[...document.querySelectorAll('#question [data-read]')]
   $('#board').innerHTML=`<div class="readTitle">${icon('cards',22)}背题进度</div><div id="readProgress"></div>
     <div class="readOutline">${readingDirectory()}</div>
     <div class="readLinks">${btn('board',icon('contents',17)+'按题号跳转','link') }
@@ -2396,7 +2480,16 @@ function renderReading(){
     ${btn('cardReport','查看记忆进度','secondary wide')}`
   $('#hints').innerHTML=''
   readingProgress()
+  bindReadingRows()
+}
+function bindReadingRows(){
+  clearReading()
+  readingRows=[...document.querySelectorAll('#question [data-read]')]
   setReadingItem(item)
+}
+function readingTarget(index){
+  const row=readingRows[index]
+  return row.previousElementSibling?.matches('.paperHeading') ? row.previousElementSibling : row
 }
 function setReadingItem(q){
   if(!q||!readingRows.length)return
@@ -2404,16 +2497,35 @@ function setReadingItem(q){
   item=q
   $('#question .readingNow')?.classList.remove('readingNow')
   readingRows[index].classList.add('readingNow')
+  if(inExam()){
+    $('#paperLocation').innerHTML=`<span>${examNumber(q.s)}　</span>${q.name}`
+    const active=$('#board .here')
+    const cell=$('#board .cell[data-id="'+q.id+'"]')
+    if(cell!==active){
+      active?.classList.remove('here')
+      active?.removeAttribute('aria-current')
+      cell.classList.add('here')
+      cell.setAttribute('aria-current','true')
+      centerBoardItem()
+    }
+    if(db.exam.current===q.id)return
+    db.exam.current=q.id
+    queueBookmark()
+    return
+  }
   $('#tabs').style.setProperty('--position',(index+1)/deck.length)
   $('#readLocation').textContent=q.name+' · '+(index+1)
   document.querySelectorAll('.readOutline button').forEach(b=>b.classList.toggle('current',+b.dataset.part===q.s))
   if(!onlyAgain && db.positions[positionKey()]!==q.id){
     db.positions[positionKey()]=q.id
-    clearTimeout(bookmarkTimer)
-    // Capture this bank so a fast subject change cannot write the other course's state.
-    const key=bank.id,data=db
-    bookmarkTimer=setTimeout(()=>{bookmarkTimer=0;save(key,data)},200)
+    queueBookmark()
   }
+}
+function queueBookmark(){
+  clearTimeout(bookmarkTimer)
+  // A quick course change must not write to the other course's record.
+  const key=bank.id,data=db
+  bookmarkTimer=setTimeout(()=>{bookmarkTimer=0;save(key,data)},200)
 }
 function flushReading(){
   if(bookmarkTimer){clearTimeout(bookmarkTimer);bookmarkTimer=0;saveDB()}
@@ -2427,20 +2539,21 @@ function locateReading(id){
   const q=byID.get(id),index=deck.indexOf(q)
   if(index<0 || !readingRows[index])return
   setReadingItem(q)
+  if(inExam()) readingRows[index].focus({preventScroll:true})
   flushReading()
   if(!index)window.scrollTo(0,0)
-  else readingRows[index].scrollIntoView({block:'start',behavior:'instant'})
+  else readingTarget(index).scrollIntoView({block:'start',behavior:'instant'})
   $('#announce').textContent=q.name+'，第 '+(index+1)+' 题'
 }
 function trackReading(){
   readingFrame=0
-  if(!readingRows.length||!cardMode()||modal.open)return
+  if(!readingRows.length||!continuous()||modal.open)return
   const line=$('#tabs').getBoundingClientRect().bottom+28
   let lo=0,hi=readingRows.length-1
   if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)lo=hi
   while(lo<hi){
     const mid=Math.ceil((lo+hi)/2)
-    if(readingRows[mid].getBoundingClientRect().top<=line)lo=mid
+    if(readingTarget(mid).getBoundingClientRect().top<=line)lo=mid
     else hi=mid-1
   }
   if(deck[lo]!==item)setReadingItem(deck[lo])
@@ -2659,16 +2772,18 @@ function changeMode(nextMode, id, again=false, selectedTopic='', source='') {
 }
 function jump(id, top=true, edge=0) {
   item = pool.find(q => q.id === id) || pool[0]
-  if (cardMode() && item) {
-    deck = readingOrder()
-    if (!onlyAgain) db.positions[positionKey()] = item.id
+  if (continuous() && item) {
+    revealed = false
+    deck = inExam() ? pool : readingOrder()
+    if (inExam()) db.exam.current = item.id
+    else if (!onlyAgain) db.positions[positionKey()] = item.id
     saveDB()
     render()
     locateReading(item.id)
     return
   }
   deck = sectioned() ? pool.filter(q => q.s === item.s) : pool.slice()
-  if (item && !inExam() && db.shuffled[mode]) {
+  if (item && db.shuffled[mode]) {
     const key = positionKey() + (sectioned() ? item.s : onlyAgain?'-again':'-all')
     const saved = db.orders[key] || []
     let ids = saved.filter(k => deck.some(q => q.id === k))
@@ -2685,8 +2800,7 @@ function jump(id, top=true, edge=0) {
     deck = ids.map(k => byID.get(k))
     if (edge) item = edge > 0 ? deck[0] : deck[deck.length-1]
   }
-  if (item && inExam()) db.exam.current = item.id
-  else if (item && !onlyAgain) db.positions[positionKey()] = item.id
+  if (item && !onlyAgain) db.positions[positionKey()] = item.id
   revealed = false
   saveDB()
   render()
@@ -2699,14 +2813,16 @@ function jump(id, top=true, edge=0) {
 function move(step, explicit=false) {
   if (!item) return
   const idx = deck.indexOf(item) + step
-  if (cardMode()) return deck[idx] && locateReading(deck[idx].id)
+  if (continuous()) {
+    if (deck[idx]) locateReading(deck[idx].id)
+    return
+  }
   if (deck[idx]) return jump(deck[idx].id)
   if (sectioned() && bank.sections[item.s+step]) {
     const list = all.filter(q=>q.s===item.s+step)
     return jump(list[step > 0 ? 0 : list.length-1].id, true, step)
   }
   if (step < 0) return
-  if (inExam()) return explicit?examFinish():toast('已到本卷最后一题')
   if (mode === 'practice') {
     if (!explicit) return toast('已到最后一题，可点击「提交评分」查看成绩')
     return score()
@@ -2727,9 +2843,9 @@ function renderCounts() {
 function render() {
   const home = mode==='schedule'
   document.body.dataset.mode = mode
-  $('#workspace').classList.toggle('reading',cardMode() && !!item)
+  $('#workspace').classList.toggle('reading',continuous() && !!item)
   $('#board').setAttribute('aria-label',cardMode()?'背题目录':'题号导航')
-  if (!cardMode() || !item) clearReading()
+  if (!continuous() || !item) clearReading()
   document.title = home?'考试时间 · 期末练习题':modes[mode]+' · '+bank.title
   $('#schedulePage').hidden = !home
   $('#studyPage').hidden = home
@@ -2763,9 +2879,10 @@ function render() {
   $('#schedulePage').replaceChildren()
   updateCountdown()
   const tabs = $('#tabs')
+  tabs.setAttribute('aria-label',inExam()?'套卷操作':cardMode()?'背题操作':'选择题型')
   $('#workspace').classList.toggle('examMode',inExam())
   if (inExam()) {
-    tabs.className = 'collection'
+    tabs.className = item ? 'readerTools' : 'collection'
     tabs.innerHTML = examHeader()
   } else if (sectioned()) {
     tabs.className = 'types'
@@ -2794,6 +2911,7 @@ function render() {
     $('#board').innerHTML = $('#hints').innerHTML = ''
     return
   }
+  if (inExam()) return renderExam()
   if (cardMode()) return renderReading()
   renderQuestion()
   renderBoard()
@@ -2816,9 +2934,8 @@ function questionHTML(q) {
 function toolRow() {
   const random = db.shuffled[mode]
   const index = deck.indexOf(item)+1
-  const stamp = inExam() ? '' : `<span class="tag">${esc(topic?item.name+' · 第 '+(item.n+1)+' 题':item.topic)}</span>`
-  const ordering = inExam() ? `<span class="itemPoints">${examPoints()} 分 / 题</span>` :
-    btn('order',icon(random?'shuffle':'list',17)+'<span>'+(random?'随机练习':'顺序练习')+'</span>',
+  const stamp = `<span class="tag">${esc(topic?item.name+' · 第 '+(item.n+1)+' 题':item.topic)}</span>`
+  const ordering = btn('order',icon(random?'shuffle':'list',17)+'<span>'+(random?'随机练习':'顺序练习')+'</span>',
         'link '+(random?'accent':''), `aria-label="${random?'切换顺序练习':'切换随机练习'}" title="${random?'切换顺序练习':'切换随机练习'}"`)
   return `<div class="qHeader">
     <div class="ord"><b>${String(index).padStart(2,'0')}</b><span>/</span>${deck.length}</div>${stamp}
@@ -2844,7 +2961,7 @@ function fields(q, v, locked) {
     const done = inExam() && locked
     const hint = inExam() ? (done?'你的作答':`共 ${q.points.length} 个要点 · 交卷后自动估分`) : '简答题请对照参考要点自评'
     return `<textarea aria-label="简答题答案" placeholder="${done?'本题未作答':'试着用自己的话写下要点…'}" rows="5" ${done?'readonly':''}>${esc(v)}</textarea>
-      <div class="counter"><span>${hint}</span><span id="written">${v?.length || 0} 字</span></div>`
+      <div class="counter"><span>${hint}</span><span class="written">${v?.length || 0} 字</span></div>`
   }
   if (q.type === 'fill') return matchFields(q,v).map((result,i)=>{
     const style = !locked || !v?.[i] ? '' : result?'right':'incorrect'
@@ -2896,10 +3013,6 @@ function renderFooter() {
   const q = item
   const first = deck.indexOf(q)===0 && (!sectioned() || q.s===0)
   const last = isLastQuestion()
-  if (inExam()) {
-    $('.qFooter').innerHTML = examFooter(first,last)
-    return
-  }
   const locked = checked(q) || revealed
   const nextLabel = !last ? '下一题' : mode==='practice'?'提交评分':'结束复习'
   let center = '', next = btn('next',nextLabel + (last?'':icon('next',17)), 'primary')
@@ -2929,12 +3042,14 @@ function boardHTML(mobile=false) {
   const header = mobile ? '' : `<div class="boardTitle"><h3>${icon('grid',19)}${boardTitle()}</h3>${reset}</div>`
   const tally = cardMode() ? pool : pool.filter(valid)
   const count = tally.filter(q=>cardMode()?state(q)==='known':complete(q,answer(q))).length
+  if (inExam() && !mobile) updateExamProgress(count)
   const pct = Math.round(count/(tally.length||1)*100)
   const grid = deck.map((q,i) => {
     const status = state(q)
     const flags = {known:'已记住', again:'待复习', done:'已答', good:'答对', partial:'部分得分', miss:inExam()?'未得分':'答错',missing:'缺题'}
     const label = (cardMode()?q.name+' · 第 '+(i+1)+' 题':inExam()?'套卷第'+(i+1)+'题，'+q.name:q.name+'第'+(q.n+1)+'题')+'，'+(flags[status] || (cardMode()?'未标记':'未答'))
-    const heading = cardMode() && sectioned() && deck[i-1]?.s!==q.s ? `<b class="readGroup">${q.name}</b>` : ''
+    const group = (inExam() || (cardMode() && sectioned())) && deck[i-1]?.s!==q.s
+    const heading = group ? `<b class="readGroup">${inExam()?examSection(q):q.name}</b>` : ''
     return heading+btn('jump', i+1,'cell '+status+(item===q?' here':''),
       `data-id="${q.id}" title="${label}" aria-label="${label}" ${item===q?'aria-current="true"':''}`)
   }).join('')
@@ -2964,9 +3079,12 @@ function nextUnfinished() {
 }
 function renderBoard() {
   $('#board').innerHTML = boardHTML()
+  centerBoardItem()
+}
+function centerBoardItem() {
   const grid = $('#board .cells'), current = grid.querySelector('.here')
   if (current && grid.scrollHeight > grid.clientHeight) {
-    grid.scrollTop = current.offsetTop - grid.offsetTop - (grid.clientHeight-current.offsetHeight)/2
+    grid.scrollTop += current.getBoundingClientRect().top - grid.getBoundingClientRect().top - (grid.clientHeight-current.offsetHeight)/2
   }
 }
 function showDialog(title,content,css='') {
@@ -3204,7 +3322,12 @@ function ensureFeedback() {
   const delta = Math.min(block.getBoundingClientRect().top-20,end-bottom)
   if (delta > 0) window.scrollBy({top:delta,behavior:motion()?'smooth':'instant'})
 }
-function choose(key) {
+function questionAt(el) {
+  return inExam() ? byID.get(el.closest('[data-read]')?.dataset.read) : item
+}
+function choose(key,q=item) {
+  if (!q) return
+  if (inExam() && q!==item) setReadingItem(q)
   if (checked(item) || revealed || cardMode() || isMissing(item)) return
   const data = values().answers
   const v = answer(item)
@@ -3215,6 +3338,14 @@ function choose(key) {
     if (practiceNow()) return check()
   }
   saveDB()
+  if (inExam()) {
+    const row=readingRows[deck.indexOf(q)]
+    // Keep the rest of the paper and all text fields mounted.
+    row.querySelector('.choices').outerHTML=choices(q,answer(q),false)
+    renderBoard()
+    row.querySelector('[data-key="'+key+'"]').focus({preventScroll:true})
+    return
+  }
   renderQuestion()
   renderBoard()
   $('.option[data-key="'+key+'"]')?.focus({preventScroll:true})
@@ -3294,7 +3425,7 @@ const actions = {
   mode(data){
     if (data.mode===mode) {
       if (cardMode() && (onlyAgain||topic||cardSource)) changeMode('cards')
-      else if (cardMode()) actions.readingTop()
+      else if (continuous()) actions.readingTop()
       return
     }
     changeMode(data.mode)
@@ -3308,7 +3439,7 @@ const actions = {
   exportProgress, pickProgress, restoreProgress,
   topics(){ topics() },
   diagram(data){ diagram(data) },
-  questionFigure(data){ const q=byID.get(data.id); if (q && (cardMode()?deck.includes(q):q===item)) questionFigure(q) },
+  questionFigure(data){ const q=byID.get(data.id); if (q && (continuous()?deck.includes(q):q===item)) questionFigure(q) },
   topicMode(data){ topics(data.kind) },
   openTopic(data){
     modal.close()
@@ -3378,9 +3509,9 @@ const actions = {
     const current = modal.querySelector('.here')
     if (current && current.offsetTop > modal.clientHeight-60) modal.scrollTop = current.offsetTop - modal.clientHeight/2
   },
-  jump(data){ modal.close(); if(cardMode()) locateReading(data.id); else jump(data.id) },
+  jump(data){ modal.close(); if(continuous()) locateReading(data.id); else jump(data.id) },
   order:toggleOrder,
-  choose(data){ choose(data.key) },
+  choose(data,el){ choose(data.key,questionAt(el)) },
   next(){ move(1,true) }, prev(){ move(-1) },
   reveal(){ revealed=!revealed; renderQuestion(); ensureFeedback() },
   known(data){ rate('known',data.id) }, again(data){ rate('again',data.id) },
@@ -3390,7 +3521,7 @@ const actions = {
   refresh(){ modal.close(); changeMode('wrong',null,false,topic) },
   found(data){
     modal.close()
-    if (pool.some(q=>q.id===data.id)) cardMode()?locateReading(data.id):jump(data.id)
+    if (pool.some(q=>q.id===data.id)) continuous()?locateReading(data.id):jump(data.id)
     else changeMode(cardMode()?'cards':'practice',data.id,false,byID.get(data.id)?.topic===topic?topic:'')
   }
 }
@@ -3408,15 +3539,16 @@ document.addEventListener('input', e => {
   if (el.id==='query') return searchResults(el.value)
   if (!el.matches('#question input, #question textarea')) return
   if (inExam() && db.exam.submitted) return
+  if (inExam() && questionAt(el)!==item) setReadingItem(questionAt(el))
   const data = values().answers
   const wasComplete = complete(item, data[item.id])
   if (el.tagName==='TEXTAREA') {
     data[item.id] = el.value
-    $('#written').textContent = el.value.length + ' 字'
+    el.closest('.body').querySelector('.written').textContent = el.value.length + ' 字'
   } else {
     if (!data[item.id]) data[item.id]=[]
     data[item.id][+el.dataset.pos] = el.value
-    renderFooter()
+    if (!inExam()) renderFooter()
   }
   saveDB()
   if (wasComplete !== complete(item,data[item.id])) renderBoard()
@@ -3432,7 +3564,7 @@ document.addEventListener('keydown', e => {
   if (el.matches('input,textarea')) {
     if (el.matches('.field input') && e.key==='Enter') {
       e.preventDefault()
-      const next = document.querySelector('.field input[data-pos="'+(+el.dataset.pos+1)+'"]')
+      const next = el.closest('.body').querySelector('.field input[data-pos="'+(+el.dataset.pos+1)+'"]')
       if (next) next.focus()
       else {
         el.blur()
@@ -3450,9 +3582,11 @@ document.addEventListener('keydown', e => {
     e.preventDefault()
     check()
   }
-  else if (!cardMode() && (item.opts || item.type==='judge')) {
+  else if (!cardMode()) {
+    const q = el.matches('.option:focus-visible') ? questionAt(el) : item
+    if (!q?.opts && q?.type!=='judge') return
     const index = /^[1-9]$/.test(e.key)?Number(e.key)-1:e.key.toUpperCase().charCodeAt(0)-65
-    if (e.key.length===1 && index>=0 && index<(item.opts?.length??2)) choose(item.type==='judge'?['对','错'][index]:letter(index))
+    if (e.key.length===1 && index>=0 && index<(q.opts?.length??2)) choose(q.type==='judge'?['对','错'][index]:letter(index),q)
   }
 })
 let start
@@ -3462,7 +3596,7 @@ $('#question').addEventListener('touchstart',e=>{
     !e.target.closest('input,textarea') ? point:null
 },{passive:true})
 $('#question').addEventListener('touchend',e=>{
-  if (cardMode() || !start || !item || getSelection()?.toString()) return
+  if (continuous() || !start || !item || getSelection()?.toString()) return
   const point=e.changedTouches[0], dx=point.clientX-start.clientX, dy=point.clientY-start.clientY
   start=null
   if (Math.abs(dx)>75 && Math.abs(dx)>Math.abs(dy)*2.5) move(dx<0?1:-1)

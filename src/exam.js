@@ -23,11 +23,18 @@ function validExam(paper, questions) {
 function examGroups(size) {
   return examPlans[bank.id][size].map((n,i)=>({n,name:bank.sections[i].name,section:i}))
 }
+const examNumber = section => '第'+'一二三四五'[section]+'大题'
+const examSection = q => examNumber(q.s)+'　'+q.name
 function examHeader() {
   if (!db.exam) return `<b>${icon('exam',20)}随机组卷</b><span class="examTotal">交卷后自动批改</span>`
   const done = db.exam.submitted
-  return `<b>${icon('exam',19)}${done?'本卷 '+examStats().score+' 分':'随机套卷 · 100 分'}</b>`+
-    btn('examNew',icon('shuffle',16)+(done?'再出一套':'换一套'),'link accent')
+  return `<div class="readBar paperBar">
+    ${btn('board',icon('grid',17)+'答题卡','readIndex')}
+    <span id="paperLocation"></span>
+    <strong id="paperProgress">${done?examStats().score+' 分':''}</strong>
+    ${btn('examNew',done?'再出一套':'换一套','readOrder')}
+    ${btn('examFinish',done?'查看成绩':'交卷','paperSubmit')}
+  </div>`
 }
 function examOptions(size) {
   const plan = examGroups(size)
@@ -71,12 +78,38 @@ function startExam(size) {
   modal.close()
   changeMode('exam')
 }
-function examFooter(first,last) {
-  const done = db.exam.submitted
-  const action = done?'查看成绩':'提交试卷'
-  return btn('prev',icon('prev',17)+'上一题','secondary',first?'disabled':'')+
-    (last?btn('board',icon('grid',16)+'答题卡','link'):btn('examFinish',action,'link accent'))+
-    (last?btn('examFinish',action,'primary'):btn('next','下一题'+icon('next',17),'primary'))
+function examArticle(q,i) {
+  const v=answer(q), done=db.exam.submitted
+  return `<article class="paperRow body" tabindex="-1" data-read="${q.id}" aria-labelledby="stem-${q.id}">
+    <div class="stem"><span class="readNum">${String(i+1).padStart(2,'0')}</span>
+      <h3 id="stem-${q.id}">${questionHTML(q)}</h3></div>
+    ${fields(q,v,done)}
+    ${done?explanation(q,v,grade(q,v)):''}
+  </article>`
+}
+function renderExam() {
+  const done=db.exam.submitted
+  // Use the actual saved paper so legacy papers retain their original questions and points.
+  const sections=[]
+  for (const [i,q] of deck.entries()) {
+    if (!i || deck[i-1].s!==q.s) sections.push({first:q,rows:[]})
+    sections.at(-1).rows.push(examArticle(q,i))
+  }
+  const html=sections.map(({first,rows})=>`<section class="paperPart" aria-labelledby="part-${first.s}">
+    <h2 class="paperHeading" id="part-${first.s}"><span>${examNumber(first.s)}</span>${first.name}
+      <small>${rows.length} 题 · 每题 ${examPoints()} 分 · 共 ${rows.length*examPoints()} 分</small></h2>
+    ${rows.join('')}
+  </section>`).join('')
+  $('#question').innerHTML=html+`<div class="readEnd">
+    ${btn('readingTop',icon('toTop',17)+'回顶部','link')}
+    ${btn('examFinish',done?'查看成绩':'提交试卷','primary')}</div>`
+  $('#hints').innerHTML=''
+  renderBoard()
+  bindReadingRows()
+}
+function updateExamProgress(count) {
+  if(!db.exam.submitted) $('#paperProgress').textContent='已答 '+count+'/'+pool.length
+  $('#tabs').style.setProperty('--position',count/pool.length)
 }
 function examMark(q, v) {
   const full = examPoints()
@@ -127,6 +160,7 @@ function examSubmit() {
   for (const q of examStats().errors) if (objective(q)) db.wrong[q.id] = true
   saveDB()
   render()
+  locateReading(item.id)
   examReport()
 }
 function examReport() {
@@ -136,7 +170,7 @@ function examReport() {
     const total=pool.filter(q=>q.s===section).length
     if (!total) return ''
     const max=total*examPoints()
-    return `<div class="metric"><span>${name}</span><div class="track"><div style="width:${totals[section]/max*100}%"></div></div><b>${totals[section]} / ${max} 分</b></div>`
+    return `<div class="metric"><span>${examNumber(section)}　${name}</span><div class="track"><div style="width:${totals[section]/max*100}%"></div></div><b>${totals[section]} / ${max} 分</b></div>`
   }).join('')
   const list=(label,questions,cls)=>questions.length?`<div class="examIssues"><span>${label}</span><div>${
     questions.map(q=>btn('jump',pool.indexOf(q)+1,'cell '+cls,`data-id="${q.id}" aria-label="查看第 ${pool.indexOf(q)+1} 题解析"`)).join('')}</div></div>`:''

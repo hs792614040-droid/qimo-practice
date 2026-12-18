@@ -200,16 +200,18 @@ function changeMode(nextMode, id, again=false, selectedTopic='', source='') {
 }
 function jump(id, top=true, edge=0) {
   item = pool.find(q => q.id === id) || pool[0]
-  if (cardMode() && item) {
-    deck = readingOrder()
-    if (!onlyAgain) db.positions[positionKey()] = item.id
+  if (continuous() && item) {
+    revealed = false
+    deck = inExam() ? pool : readingOrder()
+    if (inExam()) db.exam.current = item.id
+    else if (!onlyAgain) db.positions[positionKey()] = item.id
     saveDB()
     render()
     locateReading(item.id)
     return
   }
   deck = sectioned() ? pool.filter(q => q.s === item.s) : pool.slice()
-  if (item && !inExam() && db.shuffled[mode]) {
+  if (item && db.shuffled[mode]) {
     const key = positionKey() + (sectioned() ? item.s : onlyAgain?'-again':'-all')
     const saved = db.orders[key] || []
     let ids = saved.filter(k => deck.some(q => q.id === k))
@@ -226,8 +228,7 @@ function jump(id, top=true, edge=0) {
     deck = ids.map(k => byID.get(k))
     if (edge) item = edge > 0 ? deck[0] : deck[deck.length-1]
   }
-  if (item && inExam()) db.exam.current = item.id
-  else if (item && !onlyAgain) db.positions[positionKey()] = item.id
+  if (item && !onlyAgain) db.positions[positionKey()] = item.id
   revealed = false
   saveDB()
   render()
@@ -240,14 +241,16 @@ function jump(id, top=true, edge=0) {
 function move(step, explicit=false) {
   if (!item) return
   const idx = deck.indexOf(item) + step
-  if (cardMode()) return deck[idx] && locateReading(deck[idx].id)
+  if (continuous()) {
+    if (deck[idx]) locateReading(deck[idx].id)
+    return
+  }
   if (deck[idx]) return jump(deck[idx].id)
   if (sectioned() && bank.sections[item.s+step]) {
     const list = all.filter(q=>q.s===item.s+step)
     return jump(list[step > 0 ? 0 : list.length-1].id, true, step)
   }
   if (step < 0) return
-  if (inExam()) return explicit?examFinish():toast('已到本卷最后一题')
   if (mode === 'practice') {
     if (!explicit) return toast('已到最后一题，可点击「提交评分」查看成绩')
     return score()
@@ -268,9 +271,9 @@ function renderCounts() {
 function render() {
   const home = mode==='schedule'
   document.body.dataset.mode = mode
-  $('#workspace').classList.toggle('reading',cardMode() && !!item)
+  $('#workspace').classList.toggle('reading',continuous() && !!item)
   $('#board').setAttribute('aria-label',cardMode()?'背题目录':'题号导航')
-  if (!cardMode() || !item) clearReading()
+  if (!continuous() || !item) clearReading()
   document.title = home?'考试时间 · 期末练习题':modes[mode]+' · '+bank.title
   $('#schedulePage').hidden = !home
   $('#studyPage').hidden = home
@@ -304,9 +307,10 @@ function render() {
   $('#schedulePage').replaceChildren()
   updateCountdown()
   const tabs = $('#tabs')
+  tabs.setAttribute('aria-label',inExam()?'套卷操作':cardMode()?'背题操作':'选择题型')
   $('#workspace').classList.toggle('examMode',inExam())
   if (inExam()) {
-    tabs.className = 'collection'
+    tabs.className = item ? 'readerTools' : 'collection'
     tabs.innerHTML = examHeader()
   } else if (sectioned()) {
     tabs.className = 'types'
@@ -335,6 +339,7 @@ function render() {
     $('#board').innerHTML = $('#hints').innerHTML = ''
     return
   }
+  if (inExam()) return renderExam()
   if (cardMode()) return renderReading()
   renderQuestion()
   renderBoard()
@@ -357,9 +362,8 @@ function questionHTML(q) {
 function toolRow() {
   const random = db.shuffled[mode]
   const index = deck.indexOf(item)+1
-  const stamp = inExam() ? '' : `<span class="tag">${esc(topic?item.name+' · 第 '+(item.n+1)+' 题':item.topic)}</span>`
-  const ordering = inExam() ? `<span class="itemPoints">${examPoints()} 分 / 题</span>` :
-    btn('order',icon(random?'shuffle':'list',17)+'<span>'+(random?'随机练习':'顺序练习')+'</span>',
+  const stamp = `<span class="tag">${esc(topic?item.name+' · 第 '+(item.n+1)+' 题':item.topic)}</span>`
+  const ordering = btn('order',icon(random?'shuffle':'list',17)+'<span>'+(random?'随机练习':'顺序练习')+'</span>',
         'link '+(random?'accent':''), `aria-label="${random?'切换顺序练习':'切换随机练习'}" title="${random?'切换顺序练习':'切换随机练习'}"`)
   return `<div class="qHeader">
     <div class="ord"><b>${String(index).padStart(2,'0')}</b><span>/</span>${deck.length}</div>${stamp}
@@ -385,7 +389,7 @@ function fields(q, v, locked) {
     const done = inExam() && locked
     const hint = inExam() ? (done?'你的作答':`共 ${q.points.length} 个要点 · 交卷后自动估分`) : '简答题请对照参考要点自评'
     return `<textarea aria-label="简答题答案" placeholder="${done?'本题未作答':'试着用自己的话写下要点…'}" rows="5" ${done?'readonly':''}>${esc(v)}</textarea>
-      <div class="counter"><span>${hint}</span><span id="written">${v?.length || 0} 字</span></div>`
+      <div class="counter"><span>${hint}</span><span class="written">${v?.length || 0} 字</span></div>`
   }
   if (q.type === 'fill') return matchFields(q,v).map((result,i)=>{
     const style = !locked || !v?.[i] ? '' : result?'right':'incorrect'
@@ -437,10 +441,6 @@ function renderFooter() {
   const q = item
   const first = deck.indexOf(q)===0 && (!sectioned() || q.s===0)
   const last = isLastQuestion()
-  if (inExam()) {
-    $('.qFooter').innerHTML = examFooter(first,last)
-    return
-  }
   const locked = checked(q) || revealed
   const nextLabel = !last ? '下一题' : mode==='practice'?'提交评分':'结束复习'
   let center = '', next = btn('next',nextLabel + (last?'':icon('next',17)), 'primary')
@@ -470,12 +470,14 @@ function boardHTML(mobile=false) {
   const header = mobile ? '' : `<div class="boardTitle"><h3>${icon('grid',19)}${boardTitle()}</h3>${reset}</div>`
   const tally = cardMode() ? pool : pool.filter(valid)
   const count = tally.filter(q=>cardMode()?state(q)==='known':complete(q,answer(q))).length
+  if (inExam() && !mobile) updateExamProgress(count)
   const pct = Math.round(count/(tally.length||1)*100)
   const grid = deck.map((q,i) => {
     const status = state(q)
     const flags = {known:'已记住', again:'待复习', done:'已答', good:'答对', partial:'部分得分', miss:inExam()?'未得分':'答错',missing:'缺题'}
     const label = (cardMode()?q.name+' · 第 '+(i+1)+' 题':inExam()?'套卷第'+(i+1)+'题，'+q.name:q.name+'第'+(q.n+1)+'题')+'，'+(flags[status] || (cardMode()?'未标记':'未答'))
-    const heading = cardMode() && sectioned() && deck[i-1]?.s!==q.s ? `<b class="readGroup">${q.name}</b>` : ''
+    const group = (inExam() || (cardMode() && sectioned())) && deck[i-1]?.s!==q.s
+    const heading = group ? `<b class="readGroup">${inExam()?examSection(q):q.name}</b>` : ''
     return heading+btn('jump', i+1,'cell '+status+(item===q?' here':''),
       `data-id="${q.id}" title="${label}" aria-label="${label}" ${item===q?'aria-current="true"':''}`)
   }).join('')
@@ -505,9 +507,12 @@ function nextUnfinished() {
 }
 function renderBoard() {
   $('#board').innerHTML = boardHTML()
+  centerBoardItem()
+}
+function centerBoardItem() {
   const grid = $('#board .cells'), current = grid.querySelector('.here')
   if (current && grid.scrollHeight > grid.clientHeight) {
-    grid.scrollTop = current.offsetTop - grid.offsetTop - (grid.clientHeight-current.offsetHeight)/2
+    grid.scrollTop += current.getBoundingClientRect().top - grid.getBoundingClientRect().top - (grid.clientHeight-current.offsetHeight)/2
   }
 }
 function showDialog(title,content,css='') {
@@ -745,7 +750,12 @@ function ensureFeedback() {
   const delta = Math.min(block.getBoundingClientRect().top-20,end-bottom)
   if (delta > 0) window.scrollBy({top:delta,behavior:motion()?'smooth':'instant'})
 }
-function choose(key) {
+function questionAt(el) {
+  return inExam() ? byID.get(el.closest('[data-read]')?.dataset.read) : item
+}
+function choose(key,q=item) {
+  if (!q) return
+  if (inExam() && q!==item) setReadingItem(q)
   if (checked(item) || revealed || cardMode() || isMissing(item)) return
   const data = values().answers
   const v = answer(item)
@@ -756,6 +766,14 @@ function choose(key) {
     if (practiceNow()) return check()
   }
   saveDB()
+  if (inExam()) {
+    const row=readingRows[deck.indexOf(q)]
+    // Keep the rest of the paper and all text fields mounted.
+    row.querySelector('.choices').outerHTML=choices(q,answer(q),false)
+    renderBoard()
+    row.querySelector('[data-key="'+key+'"]').focus({preventScroll:true})
+    return
+  }
   renderQuestion()
   renderBoard()
   $('.option[data-key="'+key+'"]')?.focus({preventScroll:true})
@@ -835,7 +853,7 @@ const actions = {
   mode(data){
     if (data.mode===mode) {
       if (cardMode() && (onlyAgain||topic||cardSource)) changeMode('cards')
-      else if (cardMode()) actions.readingTop()
+      else if (continuous()) actions.readingTop()
       return
     }
     changeMode(data.mode)
@@ -849,7 +867,7 @@ const actions = {
   exportProgress, pickProgress, restoreProgress,
   topics(){ topics() },
   diagram(data){ diagram(data) },
-  questionFigure(data){ const q=byID.get(data.id); if (q && (cardMode()?deck.includes(q):q===item)) questionFigure(q) },
+  questionFigure(data){ const q=byID.get(data.id); if (q && (continuous()?deck.includes(q):q===item)) questionFigure(q) },
   topicMode(data){ topics(data.kind) },
   openTopic(data){
     modal.close()
@@ -919,9 +937,9 @@ const actions = {
     const current = modal.querySelector('.here')
     if (current && current.offsetTop > modal.clientHeight-60) modal.scrollTop = current.offsetTop - modal.clientHeight/2
   },
-  jump(data){ modal.close(); if(cardMode()) locateReading(data.id); else jump(data.id) },
+  jump(data){ modal.close(); if(continuous()) locateReading(data.id); else jump(data.id) },
   order:toggleOrder,
-  choose(data){ choose(data.key) },
+  choose(data,el){ choose(data.key,questionAt(el)) },
   next(){ move(1,true) }, prev(){ move(-1) },
   reveal(){ revealed=!revealed; renderQuestion(); ensureFeedback() },
   known(data){ rate('known',data.id) }, again(data){ rate('again',data.id) },
@@ -931,7 +949,7 @@ const actions = {
   refresh(){ modal.close(); changeMode('wrong',null,false,topic) },
   found(data){
     modal.close()
-    if (pool.some(q=>q.id===data.id)) cardMode()?locateReading(data.id):jump(data.id)
+    if (pool.some(q=>q.id===data.id)) continuous()?locateReading(data.id):jump(data.id)
     else changeMode(cardMode()?'cards':'practice',data.id,false,byID.get(data.id)?.topic===topic?topic:'')
   }
 }
@@ -949,15 +967,16 @@ document.addEventListener('input', e => {
   if (el.id==='query') return searchResults(el.value)
   if (!el.matches('#question input, #question textarea')) return
   if (inExam() && db.exam.submitted) return
+  if (inExam() && questionAt(el)!==item) setReadingItem(questionAt(el))
   const data = values().answers
   const wasComplete = complete(item, data[item.id])
   if (el.tagName==='TEXTAREA') {
     data[item.id] = el.value
-    $('#written').textContent = el.value.length + ' 字'
+    el.closest('.body').querySelector('.written').textContent = el.value.length + ' 字'
   } else {
     if (!data[item.id]) data[item.id]=[]
     data[item.id][+el.dataset.pos] = el.value
-    renderFooter()
+    if (!inExam()) renderFooter()
   }
   saveDB()
   if (wasComplete !== complete(item,data[item.id])) renderBoard()
@@ -973,7 +992,7 @@ document.addEventListener('keydown', e => {
   if (el.matches('input,textarea')) {
     if (el.matches('.field input') && e.key==='Enter') {
       e.preventDefault()
-      const next = document.querySelector('.field input[data-pos="'+(+el.dataset.pos+1)+'"]')
+      const next = el.closest('.body').querySelector('.field input[data-pos="'+(+el.dataset.pos+1)+'"]')
       if (next) next.focus()
       else {
         el.blur()
@@ -991,9 +1010,11 @@ document.addEventListener('keydown', e => {
     e.preventDefault()
     check()
   }
-  else if (!cardMode() && (item.opts || item.type==='judge')) {
+  else if (!cardMode()) {
+    const q = el.matches('.option:focus-visible') ? questionAt(el) : item
+    if (!q?.opts && q?.type!=='judge') return
     const index = /^[1-9]$/.test(e.key)?Number(e.key)-1:e.key.toUpperCase().charCodeAt(0)-65
-    if (e.key.length===1 && index>=0 && index<(item.opts?.length??2)) choose(item.type==='judge'?['对','错'][index]:letter(index))
+    if (e.key.length===1 && index>=0 && index<(q.opts?.length??2)) choose(q.type==='judge'?['对','错'][index]:letter(index),q)
   }
 })
 let start
@@ -1003,7 +1024,7 @@ $('#question').addEventListener('touchstart',e=>{
     !e.target.closest('input,textarea') ? point:null
 },{passive:true})
 $('#question').addEventListener('touchend',e=>{
-  if (cardMode() || !start || !item || getSelection()?.toString()) return
+  if (continuous() || !start || !item || getSelection()?.toString()) return
   const point=e.changedTouches[0], dx=point.clientX-start.clientX, dy=point.clientY-start.clientY
   start=null
   if (Math.abs(dx)>75 && Math.abs(dx)>Math.abs(dy)*2.5) move(dx<0?1:-1)
