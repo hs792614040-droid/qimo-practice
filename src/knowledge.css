@@ -1,0 +1,82 @@
+/* Course handbook */
+#knowledgePage{--kg-gap:16px;--kg-offset:calc(var(--barHeight) + 8px);scroll-margin-top:var(--kg-offset);font-size:var(--size)}
+.kgIntro,.kgBar,.kgBar label,.kgHead,.kgActions,.kgFoot,.kgItem,.kgGroup summary,.kgEmpty{display:flex;align-items:center}
+.kgIntro{gap:6px 16px;flex-wrap:wrap;padding:24px 4px 15px;justify-content:space-between}
+.kgIntro h2{font-size:27px;letter-spacing:-.035em}
+#kgCount,.kgHead small,.kgExample small,.kgItem small,.kgItem span{color:var(--soft);font-size:14px}
+.kgLayout{display:grid;grid-template-columns:minmax(0,1fr) 276px;gap:22px;align-items:start}
+.kgMain{min-width:0}
+.kgIndex,.kgBar{position:sticky;top:var(--kg-offset);background:var(--sheen),var(--veil)}
+.kgIndex{padding:20px 14px;max-height:calc(100dvh - var(--kg-offset) - 18px);overflow:auto}
+.kgIndex h3{padding:0 10px 14px;font-size:18px}
+.kgItem{width:100%;gap:12px;padding:12px 10px;color:var(--text);border-radius:14px;font-size:15px;justify-content:flex-start}
+.kgItem span{font-variant-numeric:tabular-nums}
+.kgItem small{margin-left:auto;font-size:13px}
+.kgItem[aria-current],.kgItem:hover{background:var(--mint);color:var(--dark);font-weight:650}
+.kgBar{height:58px;gap:16px;padding:0 19px;z-index:3;box-shadow:var(--lift)}
+.kgBar label{flex:1;gap:9px;min-width:0;color:var(--soft)}
+.kgBar input{width:100%;min-width:0;border:0;outline:none;background:none;font-size:16px;color:var(--ink);height:42px}
+.kgBar input::placeholder{color:var(--soft)}
+.kgBar:focus-within{border-color:var(--green)}
+.kgBar button,.kgActions button,.kgHead button{font-size:14px;white-space:nowrap;min-height:40px;gap:4px;color:var(--dark)}
+.kgMenu{display:none}
+.kgChapter{padding:22px 28px;margin-top:var(--kg-gap);scroll-margin-top:calc(var(--kg-offset) + 70px);overflow-wrap:anywhere}
+.kgHead{gap:14px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.kgHead .studyArt{width:52px;height:52px;flex:none;border-radius:12px}
+.kgHead h3{font-size:22px;line-height:1.35;margin-top:3px;color:var(--dark)}
+.kgHead small{font-size:13px;letter-spacing:.04em}
+.kgHead button{margin-left:auto}
+.kgGroup{padding:20px 0 10px;border-bottom:1px solid var(--line)}
+.kgGroup code{font:600 .94em/1.5 ui-monospace,Consolas,monospace;color:var(--dark)}
+.kgGroup h4{margin:0;font-size:calc(var(--size) + 2px);line-height:1.45;color:var(--ink)}
+.kgGroup p,.kgExample ol{margin-top:7px;line-height:1.78;color:var(--text);text-wrap:pretty}
+.kgGroup summary{list-style:none;cursor:pointer;font-size:14px;color:var(--green);font-weight:600;gap:7px;min-height:43px}
+.kgGroup summary::-webkit-details-marker{display:none}
+.kgGroup details[open] summary svg:last-child{transform:rotate(180deg)}
+.kgExample{background:var(--dense);border-radius:18px;padding:14px 18px 6px;margin-bottom:10px;font-size:var(--size)}
+.kgExample h5{margin:0;font-size:1em;line-height:1.5;margin-top:6px;color:var(--ink)}
+.kgExample ol{padding-left:1.4em}
+.kgExample li::marker{color:var(--green);font-weight:650}
+.kgExample em{font-style:normal;margin-left:6px;font-weight:600;color:var(--dark)}
+.kgActions{gap:18px;flex-wrap:wrap;margin-top:6px}
+.kgActions button:first-child{margin-right:auto}
+.kgFoot{justify-content:flex-end;gap:12px;margin-top:18px}
+.kgTop{display:flex;margin:16px auto 0;min-height:44px}
+.kgEmpty{padding:26px;gap:16px;justify-content:center;margin-top:16px}
+@media(min-width:941px) and (max-width:1100px){
+  #modes button{padding-inline:4px;gap:4px;font-size:13px}
+  #modes button svg{width:16px}
+}
+@media(max-width:940px){
+  .kgLayout{display:block}
+  .kgIndex{display:none}
+  .kgMenu{display:inline-flex}
+  .kgBar{gap:12px;padding-inline:14px}
+  .kgBar label{border-inline:1px solid var(--line);padding-inline:10px}
+}
+@media(max-width:600px){
+  #knowledgePage{--kg-gap:12px;--kg-offset:var(--barHeight)}
+  .kgIntro{padding:17px 1px 12px}
+  .kgIntro h2{font-size:22px}
+  #kgCount,.kgExample small{font-size:12px}
+  .kgBar{height:52px;gap:10px;padding-inline:13px}
+  .kgBar label{gap:6px;padding-inline:8px}
+  .kgBar input::placeholder,.kgBar button,.kgActions button,.kgHead button{font-size:13px}
+  .kgChapter{padding:17px 17px 16px;scroll-margin-top:calc(var(--kg-offset) + 61px)}
+  .kgHead{gap:10px;padding-bottom:12px}
+  .kgHead .studyArt{width:42px;height:42px}
+  .kgHead h3{font-size:19px}
+  .kgHead small{font-size:12px}
+  .kgGroup{padding:16px 0 6px}
+  .kgExample{padding:12px 12px 5px}
+  .kgActions{gap:9px}
+  .kgFoot button{flex:1}
+  #modes button{font-size:clamp(11px,3vw,12px)}
+  #modes .count:not(:empty){left:auto;right:0;padding-inline:3px;top:-2px;font-size:9px;line-height:13px}
+}
+@media(max-width:365px){
+  .kgBar label svg,.kgActions svg{display:none}
+  .kgBar{padding-inline:10px;gap:6px}
+  .kgIntro{gap:5px}
+  .kgChapter{padding-inline:13px}
+}

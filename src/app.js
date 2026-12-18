@@ -79,7 +79,7 @@ if (prefs.feedbackVersion!==2) {
   Object.assign(prefs,{feedbackVersion:2, instant:true, autoNext:true})
   save('prefs',prefs)
 }
-const modes = {schedule:'考试时间', practice:'刷题练习', cards:'背题', wrong:'错题本', exam:'出套卷'}
+const modes = {schedule:'考试时间', practice:'刷题练习', cards:'背题', knowledge:'知识点', wrong:'错题本', exam:'出套卷'}
 const empty = () => ({answers:{}, checked:{}, wrong:{}, memory:{}, positions:{}, shuffled:{}, orders:{}})
 let bank, all, db, byID, mode, item, pool, deck, review
 let onlyAgain = false, topic = '', cardSource = ''
@@ -170,19 +170,20 @@ function scopedQuestions() {
 }
 function changeMode(nextMode, id, again=false, selectedTopic='', source='') {
   flushReading()
-  const fromHome = mode==='schedule'
+  if (mode==='knowledge') knowledgeScroll=scrollY
+  const leavingOverview = !continuous()
   mode = nextMode
   shownAnswers.clear()
-  if (fromHome || mode==='schedule' || $('#workspace').classList.contains('reading')) window.scrollTo(0,0)
+  if (leavingOverview || !continuous() || $('#workspace').classList.contains('reading')) window.scrollTo(0,0)
   onlyAgain = again
   topic = all.some(q=>q.topic===selectedTopic) ? selectedTopic : ''
   cardSource = cardMode() && source==='wrong' ? 'wrong' : ''
-  // 首页不覆盖题库内最近使用的模式和题号。
-  if (mode==='schedule') {
+  // 浏览考试时间和知识点不覆盖答题进度。
+  if (!continuous()) {
     pool = deck = []
     item = null
     render()
-    $('#announce').textContent = modes.schedule
+    $('#announce').textContent = modes[mode]
     return
   }
   if (inExam()) {
@@ -241,6 +242,7 @@ function observePage(){
     }
   })
   const targets = mode==='schedule' ? '#schedulePage .examSlot' :
+    mode==='knowledge' ? '#studyPage .hero, .kgChapter' :
     '#studyPage .hero, #board:not(:empty), #question article, #question .examOptions, #question .placeholder'
   document.querySelectorAll(targets).forEach(el=>{
     el.classList.remove('glassEnter')
@@ -260,7 +262,7 @@ function render() {
   observePage()
 }
 function renderPage() {
-  const home = mode==='schedule'
+  const home = mode==='schedule', guide = mode==='knowledge'
   document.body.dataset.mode = mode
   $('#workspace').classList.toggle('reading',continuous() && !!item)
   $('#board').setAttribute('aria-label',cardMode()?'背题目录':'题号导航')
@@ -268,11 +270,13 @@ function renderPage() {
   document.title = home?'考试时间 · 期末练习题':modes[mode]+' · '+bank.title
   $('#schedulePage').hidden = !home
   $('#studyPage').hidden = home
+  $('#knowledgePage').hidden = !guide
+  $('#workspace').hidden = $('#hints').hidden = guide
   const nav=$('#modes')
   const oldTab=nav.querySelector('.active')
   const from=oldTab?.getBoundingClientRect()
   if (!oldTab) nav.innerHTML = Object.keys(modes).map(key => btn('mode',
-    icon(key==='schedule'?'calendar':key,19)+'<span>'+modes[key]+'</span>'+(key==='wrong'?'<small class="count"></small>':''),'',
+    icon(key==='schedule'?'calendar':key==='knowledge'?'bulb':key,19)+'<span>'+modes[key]+'</span>'+(key==='wrong'?'<small class="count"></small>':''),'',
     `data-mode="${key}"`)).join('')
   for (const button of nav.children) {
     const active=button.dataset.mode===mode
@@ -297,6 +301,11 @@ function renderPage() {
   }
   $('#schedulePage').replaceChildren()
   updateCountdown()
+  if (guide) {
+    $('#question').replaceChildren()
+    $('#board').replaceChildren()
+    return renderKnowledge()
+  }
   const tabs = $('#tabs')
   tabs.setAttribute('aria-label',inExam()?'套卷操作':cardMode()?'背题操作':reviewing()?'错题重练操作':'刷题练习操作')
   $('#workspace').classList.toggle('examMode',inExam())
@@ -665,11 +674,15 @@ function settings() {
     toggle('large','大号文字','放大题目、选项和解析。') +
     toggle('dark','深色模式','使用深色背景，适合夜间复习。') +
     `<div class="dialogButtons backups">${btn('exportProgress',icon('download',17)+'导出进度','secondary')}${btn('pickProgress',icon('upload',17)+'导入进度','secondary')}</div>` +
-    `<div class="settingRow">${btn('replay',icon('play',16)+'重播开屏','link')}${mode==='schedule'?'':inExam()?
+    `<div class="settingRow">${btn('replay',icon('play',16)+'重播开屏','link')}${!continuous()?'':inExam()?
       (db.exam?btn('examNew',icon('shuffle',16)+'换一套卷','link'):''):btn('reset',icon('reset',16)+'重做本卷','link danger')}</div>` +
     `<p class="muted">${canSave?'进度保存在当前浏览器。换设备或清理浏览器前，可导出两科进度备份。':'浏览器限制了存储，请在关闭前导出进度备份。'}</p>`)
 }
 function search() {
+  if (mode==='knowledge') {
+    $('#knowledgeQuery').focus({preventScroll:true})
+    return
+  }
   showDialog(art('search')+'搜索本题库',`<label class="searchBox">${icon('search',20)}<input id="query" type="search" placeholder="搜索题干、选项、考点或答案" aria-label="关键词" autocomplete="off" autofocus></label>
     <div id="results"></div>`,'searchDialog')
   $('#query').focus()
@@ -820,6 +833,7 @@ function playIntro() {
 }
 
 const actions = {
+  ...knowledgeActions,
   courseShortcut(data){ loadBank(data.courseId,data.kind) },
   enterCourse(data){ loadBank(data.bank) },
   skipIntro:finishIntro,
@@ -835,13 +849,14 @@ const actions = {
   mode(data){
     if (data.mode===mode) {
       if (cardMode() && (onlyAgain||topic||cardSource)) changeMode('cards')
+      else if (mode==='knowledge') window.scrollTo(0,0)
       else if (continuous()) actions.readingTop()
       return
     }
     changeMode(data.mode)
   },
   subjects(){ subjects() },
-  bank(data){ modal.close(); if (bank.id!==data.bank) loadBank(data.bank,inExam()?'exam':cardMode()?'cards':'') },
+  bank(data){ modal.close(); if (bank.id!==data.bank) loadBank(data.bank,mode==='knowledge'?'knowledge':inExam()?'exam':cardMode()?'cards':'') },
   examLength(data,el){ el.closest('.examOptions').outerHTML=examOptions(+data.length) },
   startExam(data){ startExam(+data.length) },
   examNew, examFinish, examSubmit,
@@ -850,7 +865,7 @@ const actions = {
   exportProgress, pickProgress, restoreProgress,
   topics(){ topics() },
   diagram(data){ diagram(data) },
-  questionFigure(data){ const q=byID.get(data.id); if (q && deck.includes(q)) questionFigure(q) },
+  questionFigure(data){ const q=byID.get(data.id); if (q && (mode==='knowledge'||deck.includes(q))) questionFigure(q) },
   topicMode(data){ topics(data.kind) },
   openTopic(data){
     modal.close()

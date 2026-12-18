@@ -58,7 +58,7 @@ const enterCourse = (page,bank) => page.locator('#schedulePage [data-bank="'+ban
 async function assertHome(page) {
   assert(await page.locator('#modes [data-mode=schedule]:first-child[aria-pressed=true]').isVisible())
   assert.deepEqual(await page.locator('#modes [data-mode]').evaluateAll(nodes=>nodes.map(el=>el.dataset.mode)),
-    ['schedule','practice','cards','wrong','exam'])
+    ['schedule','practice','cards','knowledge','wrong','exam'])
   assert.equal(await page.locator('#schedulePage .examSlot:visible').count(),2)
   assert.equal(await page.locator('#modal[open],#studyPage:visible').count(),0)
 }
@@ -130,7 +130,10 @@ async function checkReview(page, read) {
   await page.locator('input#query').fill(target.q)
   await page.locator('[data-action="found"][data-id="' + target.id + '"]').click()
   await assertCard(page, target)
-  await switchBank(page, 'ai')
+  // A pointer click on the offscreen banner first scrolls to question 1,
+  // changing the bookmark before this test can check course switching.
+  await page.locator('[data-action=subjects]').evaluate(button=>button.click())
+  await page.locator('#modal [data-bank=ai]').click()
   await switchBank(page, 'vue')
   await assertCard(page, target)
   await reloadAndResume(page,'vue')
@@ -325,6 +328,56 @@ async function checkTapControls(page,read) {
   console.log('通过 · 原生开关点按、单次判分、错题重练、多选填空确认及关闭触感')
 }
 
+async function checkKnowledge(page,read) {
+  const before=await read()
+  await mode(page,'knowledge')
+  const guide=page.locator('#knowledgePage')
+  for(const id of ['vue','ai']){
+    if(id==='ai')await switchBank(page,id)
+    const list=questions(id)
+    assert(await guide.isVisible())
+    assert.equal(await guide.locator('.kgChapter').count(),10)
+    assert.equal(await guide.locator('.kgGroup').count(),32)
+    const refs=await guide.locator('.kgExample').evaluateAll(nodes=>nodes.map(el=>[el.dataset.ref,el.textContent]))
+    assert.deepEqual(refs.map(([id])=>id).sort(),list.map(q=>q.id).sort())
+    for(const q of list){
+      const text=refs.find(([key])=>key===q.id)[1]
+      assert(text.includes(q.tip) && (q.points||[]).every(point=>text.includes(point)),q.id+' 知识点内容缺失')
+    }
+    if(id==='vue')assert.deepEqual(await read(),before,'浏览知识点不应改动答题记录')
+    await guide.locator('.kgMenu').click()
+    await page.locator('#modal .kgItem').last().click()
+    const last=guide.locator('.kgChapter').last()
+    assert((await last.boundingBox()).y<250,'专题定位失败')
+    await last.locator('[data-action=diagram]').click()
+    assert(await page.locator('#modal .learningFig').isVisible())
+    await page.locator('#modal [data-action=close]').click()
+    const filter=guide.locator('#knowledgeQuery')
+    await filter.fill('no-match-404')
+    assert(await guide.locator('.kgEmpty').isVisible())
+    await filter.fill(id==='vue'?'toRefs':'封套')
+    assert(await guide.locator('.kgExample:visible').count()>0)
+    await filter.fill('')
+    await guide.locator('[data-action=knowledgeExpand]').click()
+    assert.equal(await guide.locator('details[open]').count(),32)
+    const ref=guide.locator('.kgExample').first()
+    const key=await ref.getAttribute('data-ref')
+    await ref.locator('[data-action=questionFigure]').click()
+    assert.equal(await page.locator('#modal .questionFig').getAttribute('data-question'),key)
+    await page.locator('#modal [data-action=close]').click()
+    for(const kind of ['cards','practice']){
+      await ref.locator('[data-kind='+kind+']').click()
+      assert.equal(await page.locator('.readingNow').getAttribute('data-read'),key)
+      await mode(page,'knowledge')
+      assert(await ref.isVisible())
+    }
+    await guide.locator('.kgFoot [data-kind=practice]').first().click()
+    assert.equal(await page.locator('.exerciseRow').count(),require('./topics.json')[id].flat().filter(t=>t===require('./topics.json')[id][0][0]).length)
+    await mode(page,'knowledge')
+  }
+  console.log('通过 · 两科知识点逐题覆盖、简答要点、搜索、图解、跳转和专题练习')
+}
+
 async function checkPhoneNavigation(page) {
   for (const [width,height] of [[402,874],[844,390],[600,900],[320,667]]) {
     await page.setViewportSize({width,height})
@@ -342,7 +395,7 @@ async function checkPhoneNavigation(page) {
     const end=await page.locator('.readEnd .primary').boundingBox()
     assert(end.y+end.height<box.y,'末尾提交按钮被导航遮挡')
     assert.equal((await nav.boundingBox()).y,box.y,'滚动后导航离开底部')
-    assert(await nav.locator('button').evaluateAll(list=>list.length===5 && list.every(el=>{
+    assert(await nav.locator('button').evaluateAll(list=>list.length===6 && list.every(el=>{
       const r=el.getBoundingClientRect()
       return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
     })),'导航按钮被遮挡')
@@ -922,6 +975,7 @@ async function main() {
     await checkOpening(browser)
     await checkDesktop(browser)
     await withBank(browser,'vue',checkPhoneNavigation)
+    await withBank(browser,'vue',checkKnowledge)
     await withBank(browser, 'ai', checkSchedule)
     await withBank(browser, 'vue', checkReader)
     await withBank(browser, 'vue', checkReview)

@@ -1,6 +1,6 @@
 // The reading list is rendered once per scope. Scrolling only changes the bookmark.
 const reviewing = () => mode === 'wrong'
-const continuous = () => mode !== 'schedule'
+const continuous = () => mode !== 'schedule' && mode !== 'knowledge'
 const shownAnswers = new Set()
 let readingRows = [], readingFrame = 0, bookmarkTimer = 0
 function readingOrder() {

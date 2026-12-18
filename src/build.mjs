@@ -20,6 +20,31 @@ function shortRubric(item) {
     return {groups,paired}
   })
 }
+// Use verified figure titles as keys so reordering questions preserves their links.
+const knowledge = JSON.parse(read('knowledge.json'))
+function buildKnowledge(sections) {
+  const remaining = new Map()
+  sections.forEach((section,s)=>section.items.forEach((q,n)=>{
+    const title = q.figure[0]
+    if (remaining.has(title)) throw Error('知识点关联标题重复 '+title)
+    remaining.set(title,{id:s+'-'+n,topic:q.topic})
+  }))
+  const topics = new Set([...remaining.values()].map(q=>q.topic))
+  const chapters = Object.entries(knowledge).filter(([topic])=>topics.has(topic)).map(([topic,groups])=>({
+    topic, groups:groups.map(([title,note,headings])=>{
+      if (!title.trim() || !note.trim() || !headings.length) throw Error('知识点缺少内容 '+topic)
+      const ids = headings.map(heading=>{
+        const q = remaining.get(heading)
+        if (!q || q.topic!==topic) throw Error('知识点关联重复、缺失或跨专题 '+heading)
+        remaining.delete(heading)
+        return q.id
+      })
+      return {title,note,ids}
+    })
+  }))
+  if (remaining.size) throw Error('下列题目未归入知识点 '+[...remaining.keys()].join('、'))
+  return chapters
+}
 function bank(id, title, scope) {
   const {sections} = JSON.parse(read(id + '.json'))
   const notes = JSON.parse(read(id + '-notes.json'))
@@ -50,7 +75,7 @@ function bank(id, title, scope) {
   })
   if (figures.size) throw Error(id+' 存在没有关联题目的图解')
   const cover = 'data:image/svg+xml;base64,' + readFileSync(join(src, id + '-cover.svg')).toString('base64')
-  return {id, title, scope, cover, sections}
+  return {id, title, scope, cover, sections, chapters:buildKnowledge(sections)}
 }
 
 const banks = {
@@ -59,13 +84,13 @@ const banks = {
 }
 const webp = name => 'data:image/webp;base64,' + readFileSync(join(src,name+'.webp')).toString('base64')
 const source = read('template.html')
-  .replace('/* CSS */', () => read('style.css') + '\n' + read('glass.css'))
+  .replace('/* CSS */', () => read('style.css') + '\n' + read('glass.css') + '\n' + read('knowledge.css'))
   .replace('/* INTRO */', () => read('intro.js'))
   .replace('/* BACKUP */', () => read('backup.js'))
   .replace('/* VISUALS */', () => read('visuals.js'))
   .replace('/* QUESTION_ART */', () => read('question-art.js'))
   .replace('/* EXAM */', () => read('exam.js'))
-  .replace('/* APP */', () => '/* Lucide · https://github.com/lucide-icons/lucide\n' + read('lucide-LICENSE.txt') + '\n*/\n' + read('reader.js') + '\n' + read('app.js'))
+  .replace('/* APP */', () => '/* Lucide · https://github.com/lucide-icons/lucide\n' + read('lucide-LICENSE.txt') + '\n*/\n' + read('reader.js') + '\n' + read('knowledge.js') + '\n' + read('app.js'))
   .replace('/* BANKS */', () => JSON.stringify(banks).replaceAll('<','\\u003c'))
   .replace('STUDY_VIEWS', () => webp('study-views'))
   .replace('STUDY_ATLAS', () => webp('study-atlas'))
