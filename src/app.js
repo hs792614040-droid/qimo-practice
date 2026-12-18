@@ -262,7 +262,7 @@ function toggleOrder() {
   db.shuffled[mode] = !db.shuffled[mode]
   for (const name of Object.keys(db.orders)) if (name.startsWith(mode)) delete db.orders[name]
   jump(item.id, false)
-  toast(db.shuffled[mode] ? (cardMode() && sectioned() ? '已在各题型内打乱题序' : '已打乱题序，当前题排在第一位') : '已恢复原卷题序')
+  toast(db.shuffled[mode] ? (cardMode() ? '已在各题型内打乱题序' : '已打乱题序，当前题排在第一位') : '已恢复原卷题序')
 }
 function renderCounts() {
   const n = Object.keys(db.wrong).length
@@ -417,7 +417,7 @@ function explanation(q, v, result) {
     <small>按关键词估分，同义表达可能漏判，请对照以上参考要点核对。</small>` :
     q.points ? '<ol>'+q.points.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ol>' : ''
   return `<section class="explanation"${cardMode()?'':' aria-live="polite"'}><div class="verdict">${head}</div>${points}
-    <div class="note"><div class="noteHead"><b>${art(q.topic)}${caveat?'注意原卷与实操的差异':'记忆要点'}</b>
+    <div class="note"><div class="noteHead"><b>${art(q.topic)}${caveat?'注意原卷与实操的差异':cardMode()?'答案解析':'记忆要点'}</b>
     ${btn('questionFigure','本题图解'+icon('next',14),'diagramLink',`data-id="${q.id}"`)}</div>${esc(q.tip)}</div>
     ${mode==='wrong'&&result===true?'<small>已掌握，返回错题本时自动移出。</small>':''}</section>`
 }
@@ -476,8 +476,8 @@ function boardHTML(mobile=false) {
     const status = state(q)
     const flags = {known:'已记住', again:'待复习', done:'已答', good:'答对', partial:'部分得分', miss:inExam()?'未得分':'答错',missing:'缺题'}
     const label = (cardMode()?q.name+' · 第 '+(i+1)+' 题':inExam()?'套卷第'+(i+1)+'题，'+q.name:q.name+'第'+(q.n+1)+'题')+'，'+(flags[status] || (cardMode()?'未标记':'未答'))
-    const group = (inExam() || (cardMode() && sectioned())) && deck[i-1]?.s!==q.s
-    const heading = group ? `<b class="readGroup">${inExam()?examSection(q):q.name}</b>` : ''
+    const group = continuous() && deck[i-1]?.s!==q.s
+    const heading = group ? `<b class="readGroup">${sectionLabel(q)}</b>` : ''
     return heading+btn('jump', i+1,'cell '+status+(item===q?' here':''),
       `data-id="${q.id}" title="${label}" aria-label="${label}" ${item===q?'aria-current="true"':''}`)
   }).join('')
@@ -653,7 +653,7 @@ function cardReport() {
   const name = cardSource?modes[cardSource]:topic
   showDialog(art('cards')+(name?esc(name)+' · 记忆进度':'记忆进度'),`<div class="result"><div class="ring" style="--percent:${known/scope.length*100}%"><b>${Math.round(known/scope.length*100)}%</b></div>
     <div><h3>记住了 ${known} / ${scope.length} 题</h3><p>待复习 ${again} 题　未标记 ${scope.length-known-again} 题</p></div></div>
-    <p class="muted">背题时答案和记忆要点始终显示。标记「记住了」或「再复习」不影响练习成绩。</p>
+    <p class="muted">背题时答案和解析始终显示。标记「记住了」或「再复习」不影响练习成绩。</p>
     <div class="dialogButtons">${again?btn('onlyAgain','只看待复习','secondary'):''}
     ${btn('allCards',next?'继续背题':'从头回顾','primary',`data-id="${next?.id||scope[0].id}"`)}</div>`)
 }
@@ -701,7 +701,7 @@ function settings() {
     `role="switch" aria-checked="${prefs[key]}" data-pref="${key}"`)
   showDialog('练习设置',toggle('instant','即时反馈','关闭后停止自动跳题，提交时统一评分。') +
     toggle('autoNext','答对自动下一题','开启时同步打开即时反馈。刷题答对立即跳转，答错停留看解析。') +
-    toggle('large','大号文字','放大题目、选项和记忆要点。') +
+    toggle('large','大号文字','放大题目、选项和解析。') +
     toggle('dark','深色模式','使用深色背景，适合夜间复习。') +
     `<div class="dialogButtons backups">${btn('exportProgress',icon('download',17)+'导出进度','secondary')}${btn('pickProgress',icon('upload',17)+'导入进度','secondary')}</div>` +
     `<div class="settingRow">${btn('replay',icon('play',16)+'重播开屏','link')}${mode==='schedule'?'':inExam()?

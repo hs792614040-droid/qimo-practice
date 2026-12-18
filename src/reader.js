@@ -18,7 +18,21 @@ function readingOrder() {
     }
     db.orders[key]=ids
     return ids.map(id=>available.get(id))
-  })
+  }).sort((a,b)=>a.s-b.s) // Keep shuffled topic and review lists together by question type.
+}
+const sectionNumber = section => '第'+'一二三四五'[section]+'大题'
+const sectionLabel = q => sectionNumber(q.s)+'　'+q.name
+function renderParts(article,summary){
+  const sections=[]
+  for (const [i,q] of deck.entries()) {
+    if (!i || deck[i-1].s!==q.s) sections.push({first:q,rows:[]})
+    sections.at(-1).rows.push(article(q,i))
+  }
+  return sections.map(({first,rows})=>`<section class="paperPart" aria-labelledby="part-${first.s}">
+    <h2 class="paperHeading" id="part-${first.s}"><span>${sectionNumber(first.s)}</span>${first.name}
+      <small>${summary(rows.length)}</small></h2>
+    ${rows.join('')}
+  </section>`).join('')
 }
 function readingArticle(q,i){
   const markButton=(key,name)=>btn(key,icon(key,16)+name,'readMark',
@@ -27,7 +41,7 @@ function readingArticle(q,i){
   return `<article class="readRow" data-read="${q.id}" aria-labelledby="stem-${q.id}">
     <div class="readMeta"><span class="readNum">${String(i+1).padStart(2,'0')}</span>
     <span>${q.name} · ${esc(q.topic)}</span></div>
-    <div class="stem"><h2 id="stem-${q.id}">${questionHTML(q)}</h2></div>
+    <div class="stem"><h3 id="stem-${q.id}">${questionHTML(q)}</h3></div>
     ${options}${explanation(q,null,null)}
     <div class="readMarks">${markButton('again','再复习')}${markButton('known','记住了')}</div>
   </article>`
@@ -46,7 +60,7 @@ function readingDirectory(){
   return bank.sections.map((section,i)=>{
     const list=deck.filter(q=>q.s===i)
     if(!list.length)return ''
-    const label=section.name+'<small>'+list.length+'</small>'
+    const label=sectionLabel(list[0])+'<small>'+list.length+' 题</small>'
     return btn('jump',label,'',`data-id="${list[0].id}" data-part="${i}"`)
   }).join('')
 }
@@ -63,7 +77,7 @@ function renderReading(){
       ${btn('order',icon(order?'shuffle':'list',17)+(order?'随机':'顺序'),'readOrder',`aria-label="切换为${order?'顺序':'随机'}背题"`)}
       ${btn('cardReport',icon('known',17)+'<span id="readTotal"></span>','readStats','aria-label="查看记忆进度"')}
     </div>`
-  $('#question').innerHTML=deck.map(readingArticle).join('')+
+  $('#question').innerHTML=renderParts(readingArticle,count=>'共 '+count+' 题')+
     `<div class="readEnd">${btn('readingTop',icon('toTop',17)+'回顶部','link') }
     ${btn('cardReport','查看记忆进度'+icon('next',16),'primary')}</div>`
   $('#board').innerHTML=`<div class="readTitle">${icon('cards',22)}背题进度</div><div id="readProgress"></div>
@@ -91,7 +105,7 @@ function setReadingItem(q){
   $('#question .readingNow')?.classList.remove('readingNow')
   readingRows[index].classList.add('readingNow')
   if(inExam()){
-    $('#paperLocation').innerHTML=`<span>${examNumber(q.s)}　</span>${q.name}`
+    $('#paperLocation').innerHTML=`<span>${sectionNumber(q.s)}　</span>${q.name}`
     const active=$('#board .here')
     const cell=$('#board .cell[data-id="'+q.id+'"]')
     if(cell!==active){
@@ -107,7 +121,7 @@ function setReadingItem(q){
     return
   }
   $('#tabs').style.setProperty('--position',(index+1)/deck.length)
-  $('#readLocation').textContent=q.name+' · '+(index+1)
+  $('#readLocation').innerHTML=`<span>${sectionNumber(q.s)}　</span>${q.name} · ${index+1}`
   document.querySelectorAll('.readOutline button').forEach(b=>b.classList.toggle('current',+b.dataset.part===q.s))
   if(!onlyAgain && db.positions[positionKey()]!==q.id){
     db.positions[positionKey()]=q.id
@@ -136,7 +150,7 @@ function locateReading(id){
   flushReading()
   if(!index)window.scrollTo(0,0)
   else readingTarget(index).scrollIntoView({block:'start',behavior:'instant'})
-  $('#announce').textContent=q.name+'，第 '+(index+1)+' 题'
+  $('#announce').textContent=sectionLabel(q)+'，第 '+(index+1)+' 题'
 }
 function trackReading(){
   readingFrame=0

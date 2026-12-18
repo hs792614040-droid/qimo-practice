@@ -72,7 +72,7 @@ async function switchBank(page, bank) {
 async function assertCard(page, q) {
   assert(await page.locator('#modes [data-mode="cards"][aria-pressed="true"]').isVisible())
   const row = page.locator('[data-read="'+q.id+'"].readingNow')
-  const stem = await row.locator('.stem h2').innerText()
+  const stem = await row.locator('.stem h3').innerText()
   assert(await row.evaluate(el=>el.getBoundingClientRect().top < innerHeight && el.getBoundingClientRect().bottom > 0))
   const compact=text=>text.replace(/\s/g,'').replace(/_+/g,'_')
   assert.equal(compact(stem),compact(q.q),'未恢复背题位置')
@@ -344,7 +344,7 @@ function traverse({bank, list, cards}) {
       root=rows[index]
       check(root.dataset.read===q.id,'题号不符')
     }
-    check(compact(get('.stem h2').textContent) === compact(q.q), '题干或顺序不匹配')
+    check(compact(get(cards?'.stem h3':'.stem h2').textContent) === compact(q.q), '题干或顺序不匹配')
     const options = q.opts || (q.type === 'judge' && !cards ? ['正确','错误'] : [])
     if (cards) {
       check(visible(get('.explanation')), '进入背题未直接显示答案')
@@ -481,6 +481,14 @@ async function checkAll(browser, bank, count, objective) {
     await reloadAndResume(page,bank)
     assert.equal(await page.locator('#question textarea').inputValue(), '自评 ' + list.at(-1).id + ' <b>原文</b>')
     await mode(page, 'cards')
+    const sections=require('./'+bank+'.json').sections
+    const labels=sections.map((s,i)=>'第'+'一二三四五'[i]+'大题'+s.name)
+    const compactLabels=async selector=>(await page.locator(selector).allTextContents()).map(t=>t.replace(/\s/g,''))
+    assert.deepEqual(await compactLabels('.paperHeading'),labels.map((l,i)=>l+'共'+sections[i].items.length+'题'))
+    assert.deepEqual(await compactLabels('.readOutline button'),labels.map((l,i)=>l+sections[i].items.length+'题'))
+    await page.locator('#tabs [data-action="board"]').click()
+    assert.deepEqual(await compactLabels('#modal .readGroup'),labels)
+    await page.locator('#modal [data-action="close"]').first().click()
     await page.evaluate(traverse, {bank, list, cards:true})
     const after = await read()
     for (const key of ['answers','checked','wrong']) assert.deepEqual(after[key], before[key], '背题改变了 ' + key)

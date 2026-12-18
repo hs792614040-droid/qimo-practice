@@ -23,8 +23,6 @@ function validExam(paper, questions) {
 function examGroups(size) {
   return examPlans[bank.id][size].map((n,i)=>({n,name:bank.sections[i].name,section:i}))
 }
-const examNumber = section => '第'+'一二三四五'[section]+'大题'
-const examSection = q => examNumber(q.s)+'　'+q.name
 function examHeader() {
   if (!db.exam) return `<b>${icon('exam',20)}随机组卷</b><span class="examTotal">交卷后自动批改</span>`
   const done = db.exam.submitted
@@ -90,16 +88,7 @@ function examArticle(q,i) {
 function renderExam() {
   const done=db.exam.submitted
   // Use the actual saved paper so legacy papers retain their original questions and points.
-  const sections=[]
-  for (const [i,q] of deck.entries()) {
-    if (!i || deck[i-1].s!==q.s) sections.push({first:q,rows:[]})
-    sections.at(-1).rows.push(examArticle(q,i))
-  }
-  const html=sections.map(({first,rows})=>`<section class="paperPart" aria-labelledby="part-${first.s}">
-    <h2 class="paperHeading" id="part-${first.s}"><span>${examNumber(first.s)}</span>${first.name}
-      <small>${rows.length} 题 · 每题 ${examPoints()} 分 · 共 ${rows.length*examPoints()} 分</small></h2>
-    ${rows.join('')}
-  </section>`).join('')
+  const html=renderParts(examArticle,count=>`${count} 题 · 每题 ${examPoints()} 分 · 共 ${count*examPoints()} 分`)
   $('#question').innerHTML=html+`<div class="readEnd">
     ${btn('readingTop',icon('toTop',17)+'回顶部','link')}
     ${btn('examFinish',done?'查看成绩':'提交试卷','primary')}</div>`
@@ -170,7 +159,7 @@ function examReport() {
     const total=pool.filter(q=>q.s===section).length
     if (!total) return ''
     const max=total*examPoints()
-    return `<div class="metric"><span>${examNumber(section)}　${name}</span><div class="track"><div style="width:${totals[section]/max*100}%"></div></div><b>${totals[section]} / ${max} 分</b></div>`
+    return `<div class="metric"><span>${sectionNumber(section)}　${name}</span><div class="track"><div style="width:${totals[section]/max*100}%"></div></div><b>${totals[section]} / ${max} 分</b></div>`
   }).join('')
   const list=(label,questions,cls)=>questions.length?`<div class="examIssues"><span>${label}</span><div>${
     questions.map(q=>btn('jump',pool.indexOf(q)+1,'cell '+cls,`data-id="${q.id}" aria-label="查看第 ${pool.indexOf(q)+1} 题解析"`)).join('')}</div></div>`:''
