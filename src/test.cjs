@@ -395,6 +395,62 @@ function traverse({bank, list, cards}) {
   }
 }
 
+async function checkReviewList(page, read, bank) {
+  const sections = require('./'+bank+'.json').sections.filter(s=>s.key!=='short')
+  const last = sections.length-1
+  const ids = ['0-0','0-1','1-0',...(bank==='vue'?['2-0']:[]),last+'-0',last+'-1']
+  const original = {'0-0':'A'}
+  await page.evaluate(({bank,ids,original})=>{
+    localStorage.setItem('shiti.'+bank,JSON.stringify({
+      answers:original,checked:{'0-0':true},wrong:Object.fromEntries(ids.map(id=>[id,true]))
+    }))
+  },{bank,ids,original})
+  await reloadAndResume(page,bank)
+  await mode(page,'wrong')
+  const labels=sections.map((s,i)=>'第'+'一二三四'[i]+'大题'+s.name)
+  const text=async sel=>(await page.locator(sel).allTextContents()).map(t=>t.replace(/\s/g,''))
+  const row=id=>page.locator('.reviewRow[data-read="'+id+'"]')
+  const press=(id,action)=>row(id).locator('[data-action='+action+']').click()
+  const pick=(id,key)=>row(id).locator('[data-key="'+key+'"]').click()
+  assert.deepEqual(await text('.paperHeading'), labels.map((s,i)=>s+'共'+ids.filter(id=>id.startsWith(i+'-')).length+'题'))
+  assert.equal(await page.locator('.reviewRow').count(),ids.length)
+  assert.equal(await page.locator('#question .explanation, #question .qFooter').count(),0)
+  await page.locator('#tabs [data-action=board]').click()
+  assert.deepEqual(await text('#modal .readGroup'),labels)
+  const fill=last+'-0', other=last+'-1'
+  await page.locator('#modal [data-id="'+fill+'"]').click()
+  await page.waitForFunction(id=>document.querySelector('.readingNow')?.dataset.read===id,fill)
+  assert(await page.evaluate(i=>document.getElementById('part-'+i).getBoundingClientRect().top >= document.getElementById('tabs').getBoundingClientRect().bottom-1,last))
+  await row(fill).locator('input').fill(sections[last].items[0].ans)
+  await row(other).locator('input').fill('测试')
+  await press(fill,'reviewCheck')
+  assert(await row(fill).locator('.verdict .ok').isVisible())
+  await row(other).locator('input').press('Enter')
+  assert(await row(other).locator('.verdict .bad').isVisible())
+  await press(other,'reviewRetry')
+  await row(other).locator('input').fill('保留此处输入')
+  await press('0-1','reviewReveal')
+  assert(await row('0-1').locator('.explanation').isVisible())
+  assert((await read()).wrong['0-1'])
+  await pick('0-0',sections[0].items[0].ans)
+  await press('0-1','reviewRetry')
+  assert.equal(await row('0-1').locator('.explanation').count(),0)
+  for(const key of sections[1].items[0].ans)await pick('1-0',key)
+  assert((await read()).wrong['1-0'])
+  await press('1-0','reviewCheck')
+  if(bank==='vue')await pick('2-0','错')
+  await page.locator('#tabs [data-action=order]').click()
+  assert.equal(await row(other).locator('input').inputValue(),'保留此处输入')
+  assert.deepEqual(await text('.paperHeading span'),labels.map(label=>label.slice(0,4)))
+  assert.deepEqual((await read()).answers,original)
+  assert.deepEqual((await read()).wrong,{'0-1':true,[other]:true})
+  await mode(page,'practice')
+  await mode(page,'wrong')
+  assert.deepEqual(await text('.paperHeading span'),['第一大题','第'+'一二三四'[last]+'大题'])
+  assert.equal(await page.locator('.reviewRow').count(),2)
+  console.log('通过 · '+bank+' 错题连续重练、目录定位、题内独立操作、乱序和大题跳号')
+}
+
 async function checkWrongReview(page, read) {
   const q = questions('vue')[0]
   const click = name=>page.locator('[data-action="'+name+'"]:visible').first().click()
@@ -414,9 +470,15 @@ async function checkWrongReview(page, read) {
   assert((await read()).wrong[q.id], '背题不应移出错题本')
   await mode(page,'wrong')
   await choose(page,q.ans)
-  await action(page,'next')
+  await action(page,'reviewReport')
   assert.match(await page.locator('#modal[open]').innerText(),/全部掌握/)
   assert.deepEqual((await read()).wrong,{})
+  await click('close')
+  assert.equal(await page.locator('#tabs [data-action=studyList]').count(),0)
+  await action(page,'reviewRetry')
+  await choose(page, q.ans==='A'?'B':'A')
+  assert(await page.locator('#tabs [data-action=studyList]').isVisible())
+  assert((await read()).wrong[q.id])
   console.log('通过 · 背错题、待复习、重练报告')
 }
 
@@ -706,6 +768,7 @@ async function main() {
     await withBank(browser, 'vue', checkAutoNext)
     await withBank(browser, 'vue', checkKeyboard)
     await withBank(browser, 'vue', checkWrongReview)
+    for(const bank of ['vue','ai']) await withBank(browser,bank,(page,read)=>checkReviewList(page,read,bank))
     await withBank(browser, 'vue', checkLegacyProgress)
     await withBank(browser, 'vue', checkVolatileStorage, {blockStorage:true})
     await checkAll(browser, 'vue', 121, 104)

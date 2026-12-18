@@ -213,6 +213,13 @@ button.option .letter{border-radius:50%}
 .paperRow .stem{margin-bottom:16px;gap:12px}
 .paperRow h3{font-size:var(--title);line-height:1.55;font-weight:600;min-width:0;overflow-wrap:anywhere}
 .paperRow .readNum{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.reviewRow .readMeta{margin-bottom:5px}
+.reviewRow .explanation{margin-top:14px}
+.reviewControls{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin-top:12px;min-height:42px}
+.reviewControls .link{font-size:14px;gap:6px;min-height:42px}
+.reviewControls .primary{font-size:14px;min-width:0;min-height:42px;padding:8px 18px}
+.reviewControls .primary:disabled{color:var(--soft);background:var(--light);cursor:default}
+.paperPart:last-of-type .reviewRow:last-child{border-bottom:1px solid var(--line)}
 .paperRow .choices{gap:9px}
 .paperRow .option{min-height:48px;padding:9px 14px;line-height:1.5}
 .paperRow .multi .letter{border-radius:9px}

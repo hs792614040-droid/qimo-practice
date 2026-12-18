@@ -1044,6 +1044,13 @@ button.option .letter{border-radius:50%}
 .paperRow .stem{margin-bottom:16px;gap:12px}
 .paperRow h3{font-size:var(--title);line-height:1.55;font-weight:600;min-width:0;overflow-wrap:anywhere}
 .paperRow .readNum{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.reviewRow .readMeta{margin-bottom:5px}
+.reviewRow .explanation{margin-top:14px}
+.reviewControls{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin-top:12px;min-height:42px}
+.reviewControls .link{font-size:14px;gap:6px;min-height:42px}
+.reviewControls .primary{font-size:14px;min-width:0;min-height:42px;padding:8px 18px}
+.reviewControls .primary:disabled{color:var(--soft);background:var(--light);cursor:default}
+.paperPart:last-of-type .reviewRow:last-child{border-bottom:1px solid var(--line)}
 .paperRow .choices{gap:9px}
 .paperRow .option{min-height:48px;padding:9px 14px;line-height:1.5}
 .paperRow .multi .letter{border-radius:9px}
@@ -2398,10 +2405,11 @@ SOFTWARE.
 
 */
 // The reading list is rendered once per scope. Scrolling only changes the bookmark.
-const continuous = () => cardMode() || inExam()
+const reviewing = () => mode === 'wrong'
+const continuous = () => cardMode() || reviewing() || inExam()
 let readingRows = [], readingFrame = 0, bookmarkTimer = 0
 function readingOrder() {
-  if (!db.shuffled.cards) return pool.slice()
+  if (!db.shuffled[mode]) return pool.slice()
   const groups = sectioned() ? bank.sections.map((s,i)=>pool.filter(q=>q.s===i)) : [pool]
   return groups.flatMap((group,i)=>{
     const key = positionKey() + (sectioned()?i:onlyAgain?'-again':'-all')
@@ -2445,14 +2453,74 @@ function readingArticle(q,i){
     <div class="readMarks">${markButton('again','再复习')}${markButton('known','记住了')}</div>
   </article>`
 }
+function reviewControls(q){
+  if(checked(q) || review.shown.has(q.id))
+    return btn('reviewRetry',icon('reset',16)+(checked(q)?'重新作答':'返回作答'),'link')
+  const confirm=q.type==='multi'||q.type==='fill'
+  return btn('reviewReveal',icon('eye',16)+'查看答案','link')+
+    (confirm?btn('reviewCheck','确认答案','primary',complete(q,answer(q))?'':'disabled'):'')
+}
+function reviewBody(q,i){
+  const v=answer(q), locked=checked(q)||review.shown.has(q.id)
+  return `<div class="readMeta"><span class="readNum">${String(i+1).padStart(2,'0')}</span>
+      <span>${esc(q.topic)} · 原卷${q.name}第 ${q.n+1} 题</span></div>
+    <div class="stem"><h3 id="stem-${q.id}">${questionHTML(q)}</h3></div>
+    ${fields(q,v,locked)}
+    ${locked?explanation(q,v,checked(q)?grade(q,v):null):''}
+    <div class="reviewControls">${reviewControls(q)}</div>`
+}
+function reviewArticle(q,i){
+  return `<article class="paperRow reviewRow body" tabindex="-1" data-read="${q.id}" aria-labelledby="stem-${q.id}">
+    ${reviewBody(q,i)}
+  </article>`
+}
+function reviewScope(){
+  const remaining=deck.filter(q=>db.wrong[q.id]).length
+  const action=remaining ? btn('studyList',icon('cards',16)+'背错题','link accent') : btn('home','返回练习','link')
+  return `<b>${icon(topic?'target':'wrong')}${esc(topic||'本轮错题')} · ${deck.length} 题</b>${action}`
+}
+function updateReview(q){
+  const i=deck.indexOf(q), row=readingRows[i]
+  setReadingItem(q)
+  row.innerHTML=reviewBody(q,i)
+  readingProgress()
+  renderCounts()
+  $('#tabs .readScope').innerHTML=reviewScope()
+  const note=row.querySelector('.explanation')
+  if(note){
+    row.focus({preventScroll:true})
+    const top=note.getBoundingClientRect().top
+    const space=innerHeight-$('#modes').offsetHeight-24
+    if(top>space-80) window.scrollBy({top:top-space+140,behavior:motion()?'smooth':'instant'})
+  }else{
+    row.querySelector('input,button.option')?.focus({preventScroll:true})
+    if(row.getBoundingClientRect().top<$('#tabs').getBoundingClientRect().bottom)
+      readingTarget(i).scrollIntoView({block:'start'})
+  }
+}
+function reviewAction(data,el){
+  const q=questionAt(el)
+  if(!reviewing() || !q || !deck.includes(q))return
+  if(data.action==='reviewCheck')return check(q)
+  if(data.action==='reviewReveal')review.shown.add(q.id)
+  else {
+    review.shown.delete(q.id)
+    if(checked(q)){
+      delete review.answers[q.id]
+      delete review.checked[q.id]
+    }
+  }
+  updateReview(q)
+}
 function readingProgress(){
-  const n=deck.filter(q=>state(q)==='known').length
-  const again=deck.filter(q=>state(q)==='again').length
+  const retry=reviewing()
+  const n=deck.filter(q=>retry ? !db.wrong[q.id] : state(q)==='known').length
+  const again=deck.filter(q=>state(q)===(retry?'miss':'again')).length
   const pct=Math.round(n/deck.length*100)
   const label=n+' / '+deck.length
-  $('#readProgress').innerHTML=`<div class="progressRow"><span>已记住 <b>${label}</b></span><strong>${pct}%</strong></div>
+  $('#readProgress').innerHTML=`<div class="progressRow"><span>${retry?'已掌握':'已记住'} <b>${label}</b></span><strong>${pct}%</strong></div>
     <div class="track"><div style="width:${pct}%"></div></div>
-    <div class="readCounts"><span>待复习 ${again}</span><span>未标记 ${deck.length-n-again}</span></div>`
+    <div class="readCounts"><span>${retry?'答错':'待复习'} ${again}</span><span>${retry?'待作答':'未标记'} ${deck.length-n-again}</span></div>`
   $('#readTotal').textContent=label
 }
 function readingDirectory(){
@@ -2466,24 +2534,27 @@ function readingDirectory(){
 function renderReading(){
   clearReading()
   const tabs=$('#tabs')
-  const order=db.shuffled.cards
-  const prefix=sectioned()?'':tabs.innerHTML
+  const order=db.shuffled[mode]
+  const retry=reviewing()
+  const report=retry?'reviewReport':'cardReport'
+  const reportLabel=retry?'查看重练进度':'查看记忆进度'
+  const prefix=retry?reviewScope():sectioned()?'':tabs.innerHTML
   tabs.className='readerTools'
   tabs.innerHTML=(prefix?'<div class="readScope">'+prefix+'</div>':'')+
     `<div class="readBar">
       ${btn('board',icon('contents',18)+'目录','readIndex')}
       <span id="readLocation"></span>
-      ${btn('order',icon(order?'shuffle':'list',17)+(order?'随机':'顺序'),'readOrder',`aria-label="切换为${order?'顺序':'随机'}背题"`)}
-      ${btn('cardReport',icon('known',17)+'<span id="readTotal"></span>','readStats','aria-label="查看记忆进度"')}
+      ${btn('order',icon(order?'shuffle':'list',17)+(order?'随机':'顺序'),'readOrder',`aria-label="切换为${order?'顺序':'随机'}${retry?'重练':'背题'}"`)}
+      ${btn(report,icon('known',17)+'<span id="readTotal"></span>','readStats',`aria-label="${reportLabel}"`)}
     </div>`
-  $('#question').innerHTML=renderParts(readingArticle,count=>'共 '+count+' 题')+
+  $('#question').innerHTML=renderParts(retry?reviewArticle:readingArticle,count=>'共 '+count+' 题')+
     `<div class="readEnd">${btn('readingTop',icon('toTop',17)+'回顶部','link') }
-    ${btn('cardReport','查看记忆进度'+icon('next',16),'primary')}</div>`
-  $('#board').innerHTML=`<div class="readTitle">${icon('cards',22)}背题进度</div><div id="readProgress"></div>
+    ${btn(report,reportLabel+icon('next',16),'primary')}</div>`
+  $('#board').innerHTML=`<div class="readTitle">${icon(mode,22)}${retry?'重练':'背题'}进度</div><div id="readProgress"></div>
     <div class="readOutline">${readingDirectory()}</div>
     <div class="readLinks">${btn('board',icon('contents',17)+'按题号跳转','link') }
     ${btn('readingTop',icon('toTop',17)+'回顶部','link')}</div>
-    ${btn('cardReport','查看记忆进度','secondary wide')}`
+    ${btn(report,reportLabel,'secondary wide')}`
   $('#hints').innerHTML=''
   readingProgress()
   bindReadingRows()
@@ -2545,7 +2616,7 @@ function locateReading(id){
   const q=byID.get(id),index=deck.indexOf(q)
   if(index<0 || !readingRows[index])return
   setReadingItem(q)
-  if(inExam()) readingRows[index].focus({preventScroll:true})
+  if(!cardMode()) readingRows[index].focus({preventScroll:true})
   flushReading()
   if(!index)window.scrollTo(0,0)
   else readingTarget(index).scrollIntoView({block:'start',behavior:'instant'})
@@ -2772,7 +2843,7 @@ function changeMode(nextMode, id, again=false, selectedTopic='', source='') {
     db.topic = topic
     db.cardSource = cardSource
   }
-  review = empty()
+  review = {answers:{},checked:{},shown:new Set()}
   pool = scopedQuestions().filter(q=>!onlyAgain || db.memory[q.id]==='again')
   jump(id || db.positions[positionKey()])
 }
@@ -2833,14 +2904,13 @@ function move(step, explicit=false) {
     if (!explicit) return toast('已到最后一题，可点击「提交评分」查看成绩')
     return score()
   }
-  if (mode === 'wrong') return reviewReport()
   changeMode('practice')
 }
 function toggleOrder() {
   db.shuffled[mode] = !db.shuffled[mode]
   for (const name of Object.keys(db.orders)) if (name.startsWith(mode)) delete db.orders[name]
   jump(item.id, false)
-  toast(db.shuffled[mode] ? (cardMode() ? '已在各题型内打乱题序' : '已打乱题序，当前题排在第一位') : '已恢复原卷题序')
+  toast(db.shuffled[mode] ? (continuous() ? '已在各题型内打乱题序' : '已打乱题序，当前题排在第一位') : '已恢复原卷题序')
 }
 function renderCounts() {
   const n = Object.keys(db.wrong).length
@@ -2885,8 +2955,10 @@ function render() {
   $('#schedulePage').replaceChildren()
   updateCountdown()
   const tabs = $('#tabs')
-  tabs.setAttribute('aria-label',inExam()?'套卷操作':cardMode()?'背题操作':'选择题型')
+  tabs.setAttribute('aria-label',inExam()?'套卷操作':cardMode()?'背题操作':reviewing()?'错题重练操作':'选择题型')
   $('#workspace').classList.toggle('examMode',inExam())
+  $('#workspace').classList.toggle('empty', !item)
+  if (reviewing() && item) return renderReading()
   if (inExam()) {
     tabs.className = item ? 'readerTools' : 'collection'
     tabs.innerHTML = examHeader()
@@ -2898,14 +2970,11 @@ function render() {
   } else {
     tabs.className = 'collection'
     const caption = onlyAgain?'待复习':cardSource?'背错题':topic||modes[mode]
-    const canStudy = mode==='wrong' && pool.some(q=>db.wrong[q.id])
     const back = onlyAgain && cardSource?'返回背错题':onlyAgain && topic?'回到考点':mode==='wrong'?'返回练习':'返回全卷'
     tabs.innerHTML = `<b>${icon(topic?'target':mode)}${esc(caption)} · ${pool.length} 题</b>` +
-      (canStudy ? btn('studyList',icon('cards',16)+'背错题','link accent'):
-        topic||onlyAgain||cardSource ? btn('whole',icon('prev',15)+back,'link') :
+      (topic||onlyAgain||cardSource ? btn('whole',icon('prev',15)+back,'link') :
         btn('home','返回练习','link'))
   }
-  $('#workspace').classList.toggle('empty', !item)
   if (inExam() && !item) {
     $('#question').innerHTML = examOptions(25)
     $('#board').innerHTML = $('#hints').innerHTML = ''
@@ -2995,9 +3064,9 @@ function explanation(q, v, result) {
     <small>按关键词估分，同义表达可能漏判，请对照以上参考要点核对。</small>` :
     q.points ? '<ol>'+q.points.map(p=>'<li>'+esc(p)+'</li>').join('')+'</ol>' : ''
   return `<section class="explanation"${cardMode()?'':' aria-live="polite"'}><div class="verdict">${head}</div>${points}
-    <div class="note"><div class="noteHead"><b>${art(q.topic)}${caveat?'注意原卷与实操的差异':cardMode()?'答案解析':'记忆要点'}</b>
+    <div class="note"><div class="noteHead"><b>${art(q.topic)}${caveat?'注意原卷与实操的差异':cardMode()||reviewing()?'答案解析':'记忆要点'}</b>
     ${btn('questionFigure','本题图解'+icon('next',14),'diagramLink',`data-id="${q.id}"`)}</div>${esc(q.tip)}</div>
-    ${mode==='wrong'&&result===true?'<small>已掌握，返回错题本时自动移出。</small>':''}</section>`
+    ${mode==='wrong'&&result===true?'<small>已掌握，已从错题本移出，本轮仍可回看。</small>':''}</section>`
 }
 function renderQuestion() {
   const q = item, v = answer(q)
@@ -3042,7 +3111,7 @@ function state(q) {
   if (checked(q)) return grade(q,answer(q)) ? 'good' : 'miss'
   return complete(q,answer(q)) ? 'done' : ''
 }
-const boardTitle = () => cardMode()?'背题目录':'答题卡'+(sectioned()?' · '+item.name:'')
+const boardTitle = () => reviewing()?'错题目录':cardMode()?'背题目录':'答题卡'+(sectioned()?' · '+item.name:'')
 function boardHTML(mobile=false) {
   const reset = mode==='practice' ? btn(topic?'resetTopic':'reset',icon('reset',15)+(topic?'重做考点':'重做'),'link') : ''
   const header = mobile ? '' : `<div class="boardTitle"><h3>${icon('grid',19)}${boardTitle()}</h3>${reset}</div>`
@@ -3053,7 +3122,7 @@ function boardHTML(mobile=false) {
   const grid = deck.map((q,i) => {
     const status = state(q)
     const flags = {known:'已记住', again:'待复习', done:'已答', good:'答对', partial:'部分得分', miss:inExam()?'未得分':'答错',missing:'缺题'}
-    const label = (cardMode()?q.name+' · 第 '+(i+1)+' 题':inExam()?'套卷第'+(i+1)+'题，'+q.name:q.name+'第'+(q.n+1)+'题')+'，'+(flags[status] || (cardMode()?'未标记':'未答'))
+    const label = (reviewing()||cardMode()?q.name+' · 第 '+(i+1)+' 题':inExam()?'套卷第'+(i+1)+'题，'+q.name:q.name+'第'+(q.n+1)+'题')+'，'+(flags[status] || (cardMode()?'未标记':'未答'))
     const group = continuous() && deck[i-1]?.s!==q.s
     const heading = group ? `<b class="readGroup">${sectionLabel(q)}</b>` : ''
     return heading+btn('jump', i+1,'cell '+status+(item===q?' here':''),
@@ -3214,7 +3283,7 @@ function score() {
 }
 function reviewReport() {
   const mastered = pool.filter(q=>!db.wrong[q.id]).length
-  const pending = pool.find(q=>!checked(q))
+  const pending = deck.find(q=>db.wrong[q.id]&&!checked(q))
   const left = pool.length-mastered
   showDialog(art(left?'wrong':'score')+'错题重练',`<div class="result">
     <div class="ring" style="--percent:${100*mastered/pool.length}%"><b>${mastered}/${pool.length}</b></div>
@@ -3304,18 +3373,17 @@ function searchResults(value) {
   $('#results').innerHTML = `<p class="muted">${matches.length?'找到 '+matches.length+' 道题':'没有匹配的题目，试试更短的关键词。'}</p>` +
     matches.map(q=>btn('found',`${art(q.topic)}<span><small>${q.name} · 第 ${q.n+1} 题　${esc(q.topic)}</small>${esc(q.q)}</span>`, 'found', `data-id="${q.id}"`)).join('')
 }
-function check() {
-  if (!complete(item,answer(item))) return toast('请先完成本题')
-  const right = mark(item,answer(item))
+function check(q=item) {
+  if (!q || checked(q) || (reviewing() && review.shown.has(q.id))) return
+  if (!complete(q,answer(q))) return toast('请先完成本题')
+  const right = mark(q,answer(q))
   // jump 会一起保存本题结果和下一题位置，无需先渲染本题解析。
   if (right && mode==='practice' && prefs.autoNext && !isLastQuestion()) return move(1)
   saveDB()
-  if (mode==='wrong') render()
-  else {
-    renderCounts()
-    renderQuestion()
-    renderBoard()
-  }
+  if (reviewing()) return updateReview(q)
+  renderCounts()
+  renderQuestion()
+  renderBoard()
   ensureFeedback()
 }
 function ensureFeedback() {
@@ -3329,12 +3397,12 @@ function ensureFeedback() {
   if (delta > 0) window.scrollBy({top:delta,behavior:motion()?'smooth':'instant'})
 }
 function questionAt(el) {
-  return inExam() ? byID.get(el.closest('[data-read]')?.dataset.read) : item
+  return continuous() ? byID.get(el.closest('[data-read]')?.dataset.read) : item
 }
 function choose(key,q=item) {
   if (!q) return
-  if (inExam() && q!==item) setReadingItem(q)
-  if (checked(item) || revealed || cardMode() || isMissing(item)) return
+  if (continuous() && q!==item) setReadingItem(q)
+  if (checked(item) || revealed || (reviewing() && review.shown.has(q.id)) || cardMode() || isMissing(item)) return
   const data = values().answers
   const v = answer(item)
   if (item.type==='multi') {
@@ -3344,11 +3412,12 @@ function choose(key,q=item) {
     if (practiceNow()) return check()
   }
   saveDB()
-  if (inExam()) {
+  if (continuous()) {
     const row=readingRows[deck.indexOf(q)]
     // Keep the rest of the paper and all text fields mounted.
     row.querySelector('.choices').outerHTML=choices(q,answer(q),false)
-    renderBoard()
+    if (reviewing()) row.querySelector('.reviewControls').innerHTML=reviewControls(q)
+    else renderBoard()
     row.querySelector('[data-key="'+key+'"]').focus({preventScroll:true})
     return
   }
@@ -3441,7 +3510,8 @@ const actions = {
   examLength(data,el){ el.closest('.examOptions').outerHTML=examOptions(+data.length) },
   startExam(data){ startExam(+data.length) },
   examNew, examFinish, examSubmit,
-  settings, search, score, cardReport, reviewReport, retry, check,
+  settings, search, score, cardReport, reviewReport, retry, check(){ check() },
+  reviewReveal:reviewAction, reviewRetry:reviewAction, reviewCheck:reviewAction,
   exportProgress, pickProgress, restoreProgress,
   topics(){ topics() },
   diagram(data){ diagram(data) },
@@ -3471,7 +3541,7 @@ const actions = {
     save('prefs',prefs)
     updateTheme()
     modal.querySelectorAll('[data-pref]').forEach(toggle=>toggle.setAttribute('aria-checked',prefs[toggle.dataset.pref]))
-    if (!cardMode() && wasInstant!==prefs.instant) { revealed=false; render() }
+    if (mode==='practice' && wasInstant!==prefs.instant) { revealed=false; render() }
   },
   resetTopic(){
     showDialog('重做这个考点？',`<p>清空「${esc(topic)}」${pool.length} 题在本考点和原卷中的作答与成绩。其他考点、错题本和背题标记都会保留。</p>
@@ -3545,7 +3615,7 @@ document.addEventListener('input', e => {
   if (el.id==='query') return searchResults(el.value)
   if (!el.matches('#question input, #question textarea')) return
   if (inExam() && db.exam.submitted) return
-  if (inExam() && questionAt(el)!==item) setReadingItem(questionAt(el))
+  if (continuous() && questionAt(el)!==item) setReadingItem(questionAt(el))
   const data = values().answers
   const wasComplete = complete(item, data[item.id])
   if (el.tagName==='TEXTAREA') {
@@ -3554,10 +3624,13 @@ document.addEventListener('input', e => {
   } else {
     if (!data[item.id]) data[item.id]=[]
     data[item.id][+el.dataset.pos] = el.value
-    if (!inExam()) renderFooter()
+    if (!continuous()) renderFooter()
   }
   saveDB()
-  if (wasComplete !== complete(item,data[item.id])) renderBoard()
+  if (wasComplete !== complete(item,data[item.id])) {
+    if (reviewing()) el.closest('.reviewRow').querySelector('.reviewControls').innerHTML=reviewControls(item)
+    else renderBoard()
+  }
 })
 document.addEventListener('keydown', e => {
   if (!intro.hidden) {
@@ -3573,8 +3646,9 @@ document.addEventListener('keydown', e => {
       const next = el.closest('.body').querySelector('.field input[data-pos="'+(+el.dataset.pos+1)+'"]')
       if (next) next.focus()
       else {
+        const q=questionAt(el)
         el.blur()
-        if (practiceNow()&&!checked(item)&&!revealed) check()
+        if (practiceNow()&&!revealed) check(q)
       }
     }
     return
@@ -3584,9 +3658,12 @@ document.addEventListener('keydown', e => {
     e.preventDefault()
     move(e.key==='ArrowRight'?1:-1)
   } else if (cardMode() && (e.key==='1'||e.key==='2')) rate(e.key==='1'?'again':'known')
-  else if (e.key==='Enter' && (!el.closest('button') || el.closest('.multi .option')) && !cardMode() && item.type==='multi' && practiceNow() && !checked(item) && !revealed) {
-    e.preventDefault()
-    check()
+  else if (e.key==='Enter' && !cardMode() && practiceNow() && !revealed && (!el.closest('button') || el.closest('.multi .option'))) {
+    const q=questionAt(el)||item
+    if (q.type==='multi') {
+      e.preventDefault()
+      check(q)
+    }
   }
   else if (!cardMode()) {
     const q = el.matches('.option:focus-visible') ? questionAt(el) : item

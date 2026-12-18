@@ -1,8 +1,9 @@
 // The reading list is rendered once per scope. Scrolling only changes the bookmark.
-const continuous = () => cardMode() || inExam()
+const reviewing = () => mode === 'wrong'
+const continuous = () => cardMode() || reviewing() || inExam()
 let readingRows = [], readingFrame = 0, bookmarkTimer = 0
 function readingOrder() {
-  if (!db.shuffled.cards) return pool.slice()
+  if (!db.shuffled[mode]) return pool.slice()
   const groups = sectioned() ? bank.sections.map((s,i)=>pool.filter(q=>q.s===i)) : [pool]
   return groups.flatMap((group,i)=>{
     const key = positionKey() + (sectioned()?i:onlyAgain?'-again':'-all')
@@ -46,14 +47,74 @@ function readingArticle(q,i){
     <div class="readMarks">${markButton('again','再复习')}${markButton('known','记住了')}</div>
   </article>`
 }
+function reviewControls(q){
+  if(checked(q) || review.shown.has(q.id))
+    return btn('reviewRetry',icon('reset',16)+(checked(q)?'重新作答':'返回作答'),'link')
+  const confirm=q.type==='multi'||q.type==='fill'
+  return btn('reviewReveal',icon('eye',16)+'查看答案','link')+
+    (confirm?btn('reviewCheck','确认答案','primary',complete(q,answer(q))?'':'disabled'):'')
+}
+function reviewBody(q,i){
+  const v=answer(q), locked=checked(q)||review.shown.has(q.id)
+  return `<div class="readMeta"><span class="readNum">${String(i+1).padStart(2,'0')}</span>
+      <span>${esc(q.topic)} · 原卷${q.name}第 ${q.n+1} 题</span></div>
+    <div class="stem"><h3 id="stem-${q.id}">${questionHTML(q)}</h3></div>
+    ${fields(q,v,locked)}
+    ${locked?explanation(q,v,checked(q)?grade(q,v):null):''}
+    <div class="reviewControls">${reviewControls(q)}</div>`
+}
+function reviewArticle(q,i){
+  return `<article class="paperRow reviewRow body" tabindex="-1" data-read="${q.id}" aria-labelledby="stem-${q.id}">
+    ${reviewBody(q,i)}
+  </article>`
+}
+function reviewScope(){
+  const remaining=deck.filter(q=>db.wrong[q.id]).length
+  const action=remaining ? btn('studyList',icon('cards',16)+'背错题','link accent') : btn('home','返回练习','link')
+  return `<b>${icon(topic?'target':'wrong')}${esc(topic||'本轮错题')} · ${deck.length} 题</b>${action}`
+}
+function updateReview(q){
+  const i=deck.indexOf(q), row=readingRows[i]
+  setReadingItem(q)
+  row.innerHTML=reviewBody(q,i)
+  readingProgress()
+  renderCounts()
+  $('#tabs .readScope').innerHTML=reviewScope()
+  const note=row.querySelector('.explanation')
+  if(note){
+    row.focus({preventScroll:true})
+    const top=note.getBoundingClientRect().top
+    const space=innerHeight-$('#modes').offsetHeight-24
+    if(top>space-80) window.scrollBy({top:top-space+140,behavior:motion()?'smooth':'instant'})
+  }else{
+    row.querySelector('input,button.option')?.focus({preventScroll:true})
+    if(row.getBoundingClientRect().top<$('#tabs').getBoundingClientRect().bottom)
+      readingTarget(i).scrollIntoView({block:'start'})
+  }
+}
+function reviewAction(data,el){
+  const q=questionAt(el)
+  if(!reviewing() || !q || !deck.includes(q))return
+  if(data.action==='reviewCheck')return check(q)
+  if(data.action==='reviewReveal')review.shown.add(q.id)
+  else {
+    review.shown.delete(q.id)
+    if(checked(q)){
+      delete review.answers[q.id]
+      delete review.checked[q.id]
+    }
+  }
+  updateReview(q)
+}
 function readingProgress(){
-  const n=deck.filter(q=>state(q)==='known').length
-  const again=deck.filter(q=>state(q)==='again').length
+  const retry=reviewing()
+  const n=deck.filter(q=>retry ? !db.wrong[q.id] : state(q)==='known').length
+  const again=deck.filter(q=>state(q)===(retry?'miss':'again')).length
   const pct=Math.round(n/deck.length*100)
   const label=n+' / '+deck.length
-  $('#readProgress').innerHTML=`<div class="progressRow"><span>已记住 <b>${label}</b></span><strong>${pct}%</strong></div>
+  $('#readProgress').innerHTML=`<div class="progressRow"><span>${retry?'已掌握':'已记住'} <b>${label}</b></span><strong>${pct}%</strong></div>
     <div class="track"><div style="width:${pct}%"></div></div>
-    <div class="readCounts"><span>待复习 ${again}</span><span>未标记 ${deck.length-n-again}</span></div>`
+    <div class="readCounts"><span>${retry?'答错':'待复习'} ${again}</span><span>${retry?'待作答':'未标记'} ${deck.length-n-again}</span></div>`
   $('#readTotal').textContent=label
 }
 function readingDirectory(){
@@ -67,24 +128,27 @@ function readingDirectory(){
 function renderReading(){
   clearReading()
   const tabs=$('#tabs')
-  const order=db.shuffled.cards
-  const prefix=sectioned()?'':tabs.innerHTML
+  const order=db.shuffled[mode]
+  const retry=reviewing()
+  const report=retry?'reviewReport':'cardReport'
+  const reportLabel=retry?'查看重练进度':'查看记忆进度'
+  const prefix=retry?reviewScope():sectioned()?'':tabs.innerHTML
   tabs.className='readerTools'
   tabs.innerHTML=(prefix?'<div class="readScope">'+prefix+'</div>':'')+
     `<div class="readBar">
       ${btn('board',icon('contents',18)+'目录','readIndex')}
       <span id="readLocation"></span>
-      ${btn('order',icon(order?'shuffle':'list',17)+(order?'随机':'顺序'),'readOrder',`aria-label="切换为${order?'顺序':'随机'}背题"`)}
-      ${btn('cardReport',icon('known',17)+'<span id="readTotal"></span>','readStats','aria-label="查看记忆进度"')}
+      ${btn('order',icon(order?'shuffle':'list',17)+(order?'随机':'顺序'),'readOrder',`aria-label="切换为${order?'顺序':'随机'}${retry?'重练':'背题'}"`)}
+      ${btn(report,icon('known',17)+'<span id="readTotal"></span>','readStats',`aria-label="${reportLabel}"`)}
     </div>`
-  $('#question').innerHTML=renderParts(readingArticle,count=>'共 '+count+' 题')+
+  $('#question').innerHTML=renderParts(retry?reviewArticle:readingArticle,count=>'共 '+count+' 题')+
     `<div class="readEnd">${btn('readingTop',icon('toTop',17)+'回顶部','link') }
-    ${btn('cardReport','查看记忆进度'+icon('next',16),'primary')}</div>`
-  $('#board').innerHTML=`<div class="readTitle">${icon('cards',22)}背题进度</div><div id="readProgress"></div>
+    ${btn(report,reportLabel+icon('next',16),'primary')}</div>`
+  $('#board').innerHTML=`<div class="readTitle">${icon(mode,22)}${retry?'重练':'背题'}进度</div><div id="readProgress"></div>
     <div class="readOutline">${readingDirectory()}</div>
     <div class="readLinks">${btn('board',icon('contents',17)+'按题号跳转','link') }
     ${btn('readingTop',icon('toTop',17)+'回顶部','link')}</div>
-    ${btn('cardReport','查看记忆进度','secondary wide')}`
+    ${btn(report,reportLabel,'secondary wide')}`
   $('#hints').innerHTML=''
   readingProgress()
   bindReadingRows()
@@ -146,7 +210,7 @@ function locateReading(id){
   const q=byID.get(id),index=deck.indexOf(q)
   if(index<0 || !readingRows[index])return
   setReadingItem(q)
-  if(inExam()) readingRows[index].focus({preventScroll:true})
+  if(!cardMode()) readingRows[index].focus({preventScroll:true})
   flushReading()
   if(!index)window.scrollTo(0,0)
   else readingTarget(index).scrollIntoView({block:'start',behavior:'instant'})
