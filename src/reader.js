@@ -1,4 +1,4 @@
-// The reading list is rendered once per scope. Scrolling only changes the bookmark.
+// Practice mounts one question. Other decks track the current row while scrolling.
 const reviewing = () => mode === 'wrong'
 const continuous = () => mode !== 'schedule' && mode !== 'knowledge'
 const shownAnswers = new Set()
@@ -74,16 +74,38 @@ function exerciseArticle(q,i){
     ${exerciseBody(q,i)}
   </article>`
 }
+function renderPracticeItem(q,index){
+  const advance=index+1<deck.length
+    ? btn('next','下一题'+icon('next',17),'primary')
+    : btn('score',icon('report',17)+'提交评分','primary')
+  $('#question').innerHTML=exerciseArticle(q,index)+
+    `<div class="practicePager">
+      ${btn('prev',icon('prev',17)+'上一题','secondary',index===0?'disabled':'')}
+      <span aria-label="第 ${index+1} 题，共 ${deck.length} 题"><b>${index+1}</b> / ${deck.length}</span>
+      ${advance}
+    </div>`
+}
+function mountedRow(q){
+  return mode==='practice' ? $('#question .exerciseRow') : readingRows[deck.indexOf(q)]
+}
 function reviewScope(){
   const remaining=deck.filter(q=>db.wrong[q.id]).length
   const action=remaining ? btn('studyList',icon('cards',16)+'背错题','link accent') : btn('home','返回练习','link')
   return `<b>${icon(topic?'target':'wrong')}${esc(topic||'本轮错题')} · ${deck.length} 题</b>${action}`
 }
+function visibleBottom(){
+  const nav=$('#modes')
+  return getComputedStyle(nav).position==='fixed' ? nav.getBoundingClientRect().top : innerHeight
+}
 function updateExercise(q,advance=false){
-  const i=deck.indexOf(q), row=readingRows[i]
+  const i=deck.indexOf(q), row=mountedRow(q)
+  renderCounts()
+  if(mode==='practice' && advance && deck[i+1]){
+    renderBoard()
+    return locateReading(deck[i+1].id)
+  }
   setReadingItem(q)
   row.innerHTML=exerciseBody(q,i)
-  renderCounts()
   if(reviewing()){
     readingProgress()
     $('#tabs .readScope').innerHTML=reviewScope()
@@ -96,13 +118,14 @@ function updateExercise(q,advance=false){
   if(note){
     row.focus({preventScroll:true})
     const top=note.getBoundingClientRect().top
-    const nav=$('#modes')
-    const space=(getComputedStyle(nav).position==='fixed' ? nav.getBoundingClientRect().top : innerHeight)-24
+    const space=visibleBottom()-24
     if(top>space-80) window.scrollBy({top:top-space+140,behavior:motion()?'smooth':'instant'})
   }else{
     row.querySelector('input,button.option,button[data-action=reveal]')?.focus({preventScroll:true})
-    if(row.getBoundingClientRect().top<$('#tabs').getBoundingClientRect().bottom)
-      readingTarget(i).scrollIntoView({block:'start'})
+    if(row.getBoundingClientRect().top<$('#tabs').getBoundingClientRect().bottom){
+      const target=reviewing()?readingTarget(i):row
+      target.scrollIntoView({block:'start'})
+    }
   }
 }
 function exerciseAction(data,el){
@@ -156,15 +179,16 @@ function renderReading(){
       ${btn('order',icon(order?'shuffle':'list',17)+(order?'随机':'顺序'),'readOrder',`aria-label="切换为${order?'顺序':'随机'}${practice?'练习':retry?'重练':'背题'}"`)}
       ${practice?btn('score',reportLabel,'readStats'):btn(report,icon('known',17)+'<span id="readTotal"></span>','readStats',`aria-label="${reportLabel}"`)}
     </div>`
+  $('#hints').innerHTML=''
+  if(practice){
+    renderPracticeItem(item,deck.indexOf(item))
+    renderBoard()
+    setReadingItem(item)
+    return
+  }
   $('#question').innerHTML=renderParts(cardMode()?readingArticle:exerciseArticle,count=>'共 '+count+' 题')+
     `<div class="readEnd">${btn('readingTop',icon('toTop',17)+'回顶部','link') }
     ${btn(report,reportLabel+icon('next',16),'primary')}</div>`
-  $('#hints').innerHTML=''
-  if(practice){
-    renderBoard()
-    bindReadingRows()
-    return
-  }
   $('#board').innerHTML=`<div class="readTitle">${icon(mode,22)}${retry?'重练':'背题'}进度</div><div id="readProgress"></div>
     <div class="readOutline">${readingDirectory()}</div>
     <div class="readLinks">${btn('board',icon('contents',17)+'按题号跳转','link') }
@@ -183,11 +207,14 @@ function readingTarget(index){
   return row.previousElementSibling?.matches('.paperHeading') ? row.previousElementSibling : row
 }
 function setReadingItem(q){
-  if(!q||!readingRows.length)return
   const index=deck.indexOf(q)
+  if(index<0)return
+  if(mode==='practice' && item!==q)renderPracticeItem(q,index)
+  const row=mountedRow(q)
+  if(!row)return
   item=q
   $('#question .readingNow')?.classList.remove('readingNow')
-  readingRows[index].classList.add('readingNow')
+  row.classList.add('readingNow')
   if(inExam() || mode==='practice'){
     const active=$('#board .here')
     const cell=$('#board .cell[data-id="'+q.id+'"]')
@@ -232,11 +259,18 @@ function clearReading(){
 let alignedScroll=null
 function locateReading(id){
   const q=byID.get(id),index=deck.indexOf(q)
-  if(index<0 || !readingRows[index])return
+  if(index<0 || (mode!=='practice' && !readingRows[index]))return
   setReadingItem(q)
-  if(!cardMode()) readingRows[index].focus({preventScroll:true})
+  const row=mountedRow(q)
+  if(!cardMode())row.focus({preventScroll:true})
   flushReading()
-  if(!index)window.scrollTo(0,0)
+  if(mode==='practice'){
+    // Reveal the pager when possible, but keep the stem above long answers.
+    const top=$('#workspace').getBoundingClientRect().top
+    const room=top-document.querySelector('body>header').getBoundingClientRect().bottom-10
+    const overflow=$('.practicePager').getBoundingClientRect().bottom-visibleBottom()+6
+    if(room<0 || overflow>0)window.scrollBy({top:Math.min(room,Math.max(0,overflow)),behavior:'instant'})
+  }else if(!index)window.scrollTo(0,0)
   else readingTarget(index).scrollIntoView({block:'start',behavior:'instant'})
   alignedScroll=scrollY
   $('#announce').textContent=sectionLabel(q)+'，第 '+(index+1)+' 题'

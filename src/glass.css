@@ -243,6 +243,19 @@ button.option .letter{border-radius:50%}
 .paperRow h3{font-size:var(--title);line-height:1.55;font-weight:600;min-width:0;overflow-wrap:anywhere}
 .paperRow .readNum{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
 .exerciseRow .readMeta{margin-bottom:5px}
+.practicePager{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:18px 0 22px;border-top:1px solid var(--line)}
+.practicePager span{color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.practicePager b{color:var(--green);font-size:16px}
+.practicePager button{min-height:44px;gap:6px}
+.practicePager button:disabled{opacity:.52;cursor:default}
+@media(max-width:440px){
+  .practicePager{padding:14px 0 16px}
+  .practicePager button{min-width:0;padding-inline:12px;gap:3px}
+}
+@media(max-width:350px){
+  .practicePager button{padding-inline:10px}
+  .practicePager button svg{display:none}
+}
 .exerciseRow .explanation{margin-top:14px}
 .exerciseControls{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin-top:12px;min-height:42px}
 .exerciseControls:empty{display:none}

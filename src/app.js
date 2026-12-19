@@ -775,7 +775,7 @@ function choose(key,q=item) {
     if (practiceNow()) return check(q)
   }
   saveDB()
-  const row=readingRows[deck.indexOf(q)]
+  const row=mountedRow(q)
   row.querySelector('.choices').outerHTML=choices(q,answer(q),false)
   if (!inExam()) row.querySelector('.exerciseControls').innerHTML=exerciseControls(q)
   if (!reviewing()) renderBoard()
@@ -945,6 +945,8 @@ const actions = {
     const current = modal.querySelector('.here')
     if (current && current.offsetTop > modal.clientHeight-60) modal.scrollTop = current.offsetTop - modal.clientHeight/2
   },
+  prev(){ move(-1) },
+  next(){ move(1) },
   jump(data){ modal.close(); locateReading(data.id) },
   order:toggleOrder,
   choose(data,el){ choose(data.key,questionAt(el)) },

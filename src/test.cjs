@@ -193,6 +193,8 @@ async function checkAutoNext(page, read) {
   }
   await choose(page,answer('0-0'))
   await expectPosition('0-1')
+  const pager=await page.locator('.practicePager').boundingBox()
+  assert(pager.y+pager.height<=(await page.locator('#modes').boundingBox()).y+1,'长题切换后翻页按钮被导航遮挡')
   await choose(page,answer('0-1')==='A'?'B':'A')
   await expectPosition('0-1')
   assert(await page.locator('#question .verdict .bad').isVisible())
@@ -372,13 +374,15 @@ async function checkKnowledge(page,read) {
       assert(await ref.isVisible())
     }
     await guide.locator('.kgFoot [data-kind=practice]').first().click()
-    assert.equal(await page.locator('.exerciseRow').count(),require('./topics.json')[id].flat().filter(t=>t===require('./topics.json')[id][0][0]).length)
+    assert.equal(await page.locator('.exerciseRow').count(),1)
+    assert.equal(await page.locator('#board .cell').count(),require('./topics.json')[id].flat().filter(t=>t===require('./topics.json')[id][0][0]).length)
     await mode(page,'knowledge')
   }
   console.log('通过 · 两科知识点逐题覆盖、简答要点、搜索、图解、跳转和专题练习')
 }
 
 async function checkPhoneNavigation(page) {
+  await goToQuestion(page,questions('vue').at(-1).id)
   for (const [width,height] of [[402,874],[844,390],[600,900],[320,667]]) {
     await page.setViewportSize({width,height})
     assert(await page.locator('.utilities').evaluate(bar=>{
@@ -392,7 +396,7 @@ async function checkPhoneNavigation(page) {
     assert(box.y+box.height<=height && box.y>=height-90,'手机导航应悬浮于底部')
     assert(await nav.evaluate(el=>getComputedStyle(el).backdropFilter.includes('blur')),'导航应保留玻璃模糊')
     await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight))
-    const end=await page.locator('.readEnd .primary').boundingBox()
+    const end=await page.locator('.practicePager [data-action=score]').boundingBox()
     assert(end.y+end.height<box.y,'末尾提交按钮被导航遮挡')
     assert.equal((await nav.boundingBox()).y,box.y,'滚动后导航离开底部')
     assert(await nav.locator('button').evaluateAll(list=>list.length===6 && list.every(el=>{
@@ -513,7 +517,7 @@ async function checkLegacyProgress(page,read) {
 function traverse({bank, list, cards}) {
   let root = document.querySelector('#question')
   const rows = root.querySelectorAll('[data-read]')
-  if (rows.length!==list.length || root.querySelector('.qFooter')) throw Error('应按大题连续展示全卷')
+  if (!cards && (rows.length!==1 || !root.querySelector('[data-action=prev]:disabled'))) throw Error('练习首题应单独展示且不可后退')
   if (cards && (rows.length!==list.length || root.querySelector('details,[data-action="next"],[data-action="prev"],[data-action="choose"]'))) throw Error('背题应全卷展开，直接连续阅读')
   const get = sel => root.querySelector(sel)
   const all = sel => Array.from(root.querySelectorAll(sel))
@@ -532,7 +536,8 @@ function traverse({bank, list, cards}) {
       check(visible(el) && !el.disabled, '控件不可用 ' + selector)
       el.click()
     }
-    root=rows[index]
+    if (!cards) check(document.querySelectorAll('#question [data-read]').length===1,'刷题只能显示当前一题')
+    root=cards ? rows[index] : document.querySelector('#question .exerciseRow.readingNow')
     check(root.dataset.read===q.id,'题号不符')
     check(compact(get('.stem h3').textContent) === compact(q.q), '题干或顺序不匹配')
     const options = q.opts || (q.type === 'judge' && !cards ? ['正确','错误'] : [])
@@ -565,7 +570,10 @@ function traverse({bank, list, cards}) {
       }
       if (!q.points) {
         check(document.querySelector('#board .here')?.dataset.id===list[index+1].id, '答对后没有立即进入下一题')
-        check(rows[index+1].classList.contains('readingNow'), '下一题定位错误')
+        check(document.querySelector('.readingNow')?.dataset.read===list[index+1].id,'下一题定位错误')
+        document.querySelector('.practicePager [data-action=prev]').click()
+        root=document.querySelector('#question .readingNow')
+        check(root.dataset.read===q.id,'上一题未返回已答题目')
         check(visible(get('.verdict .ok')), '正确答案未通过')
       }
     }
@@ -589,6 +597,12 @@ function traverse({bank, list, cards}) {
       }
     }
     check(text.includes(compact(q.tip)), '记忆要点缺失')
+    if (!cards) {
+      const pager=document.querySelector('.practicePager')
+      check(compact(pager.querySelector('span').textContent)===(index+1)+'/'+list.length,'单题进度错误')
+      if(index<list.length-1) pager.querySelector('[data-action=next]').click()
+      else check(!!pager.querySelector('[data-action=score]') && !pager.querySelector('[data-action=next]'),'末题应显示提交评分')
+    }
     check(document.documentElement.scrollWidth <= innerWidth + 1, '横向溢出')
   }
 }
@@ -696,7 +710,7 @@ function checkTopics({list, topics}) {
     if (!art?.clientWidth || !getComputedStyle(art).backgroundImage.includes('data:image/webp')) throw Error(label+' 缺少插画')
     get('[data-topic="'+label+'"]').click()
     const exerciseRows=[...document.querySelectorAll('#question .exerciseRow')]
-    if(exerciseRows.map(el=>el.dataset.read).join()!==subset.map(q=>q.id).join()) throw Error(label+' 专练列表顺序错误')
+    if(exerciseRows.length!==1 || !subset.some(q=>q.id===exerciseRows[0].dataset.read)) throw Error(label+' 专练应只显示当前题')
     const cells = [...document.querySelectorAll('#board .cell')]
     if (cells.map(el=>el.dataset.id).join()!==subset.map(q=>q.id).join()) throw Error(label+' 题目归类或次序不符')
     const count = subset.filter(q=>q.type!=='short').length
@@ -734,7 +748,8 @@ async function checkAll(browser, bank, count, objective) {
   await withBank(browser, bank, async (page, read) => {
     const parts=require('./'+bank+'.json').sections
     const headings=parts.map((s,i)=>'第'+'一二三四五'[i]+'大题'+s.name)
-    assert.deepEqual((await page.locator('.paperHeading').allTextContents()).map(t=>t.replace(/\s/g,'')),headings.map((s,i)=>s+'共'+parts[i].items.length+'题'))
+    assert.equal(await page.locator('#question .exerciseRow').count(),1)
+    assert((await page.locator('#readLocation').textContent()).replace(/\s/g,'').startsWith(headings[0]))
     assert.deepEqual((await page.locator('#board .readGroup').allTextContents()).map(t=>t.replace(/\s/g,'')),headings)
     await page.evaluate(traverse, {bank, list, cards:false})
     await page.keyboard.press('ArrowRight')
