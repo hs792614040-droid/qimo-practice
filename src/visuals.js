@@ -99,10 +99,16 @@ function diagram(data) {
   const index = Number(data.index)
   const name = list[index]
   const [title,caption,svg] = learningFigures()[name]
+  const {groups}=bank.chapters.find(c=>c.topic===name)
+  const topics=groups.map((g,i)=>btn('labTopic',esc(g.title),'',`data-group="${i}" aria-pressed="${i===0}"`)).join('')
   const step=(to,label)=>btn('diagram',label,'secondary',`data-index="${to}" ${list[to]?'':'disabled'}`)
   showDialog(art(name)+esc(name),`<figure class="learningFig">
     <h3>${esc(title)}</h3>
     <svg viewBox="0 0 360 160" role="img" aria-label="${esc(title)}">${svg}</svg>
     <figcaption>${esc(caption)}</figcaption></figure>
+    <section class="labTopic" data-chapter-name="${esc(name)}">
+      <div class="labChoices" role="group" aria-label="选择知识点">${topics}</div>
+      <div>${examplePanel(groups[0])}</div>
+    </section>
     <div class="figureNav">${step(index-1,'上一张')}<span>${index+1} / ${list.length}</span>${step(index+1,'下一张')}</div>`,'figDialog')
 }

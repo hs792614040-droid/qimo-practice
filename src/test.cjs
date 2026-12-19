@@ -703,6 +703,26 @@ function checkTopics({list, topics}) {
   const click = key=>get('[data-action="'+key+'"]').click()
   const groups = [...new Set(topics)]
   if (groups.length!==10 || topics.length!==list.length) throw Error('考点数量有误')
+  for (const [index,topic] of groups.entries()) {
+    diagram({index})
+    const chapter=bank.chapters.find(ch=>ch.topic===topic)
+    const choices=[...document.querySelectorAll('.labChoices button')]
+    if (chapter.groups.length!==choices.length) throw Error('专题图解缺失 '+topic)
+    for (const [i,choice] of choices.entries()) {
+      choice.click()
+      const demo=chapter.groups[i].demo
+      const buttons=[...document.querySelectorAll('.labSteps button')]
+      if (buttons.length!==demo.steps.length) throw Error('演示选项数量不符 '+demo.title)
+      for (const [k,button] of buttons.entries()) {
+        button.click()
+        const svg=get('.labArt')
+        if (button.getAttribute('aria-pressed')!=='true' || get('.labReason span').textContent!==demo.steps[k].at(-1) ||
+            !svg?.childElementCount || /undefined|NaN/.test(svg.innerHTML) || modal.scrollWidth>modal.clientWidth+1)
+          throw Error('演示切换错误 '+demo.title+' '+k)
+      }
+    }
+    click('close')
+  }
   for (const label of groups) {
     const subset = list.filter((_,i)=>topics[i]===label)
     click('topics')
@@ -731,6 +751,11 @@ function checkTopics({list, topics}) {
       if (!fig?.querySelector('svg')?.clientWidth || fig.dataset.question!==q.id ||
         fig.querySelector('figcaption').textContent!==q.tip) throw Error(q.q+' 题图未对应')
       if (!q.points && !fig.querySelector('.figureAnswer strong').textContent.endsWith(q.ans)) throw Error(q.q+' 图解答案不符')
+      if (q.points && fig.querySelectorAll('.figureAnswer li').length!==q.points.length) throw Error('简答要点缺失 '+q.id)
+      const example=exampleFor(byID.get(q.id))
+      if (!fig.querySelector('.lab h4')?.textContent.includes(example.demo.title) ||
+          !fig.querySelector('.labSteps [aria-pressed=true]') ||
+          fig.querySelector('.lab').scrollWidth>fig.clientWidth+1) throw Error('关联演示不符 '+q.id)
       if (q.q.includes('关于单文件组件') && !fig.querySelector('svg').textContent.includes('两个同级根节点')) throw Error('根节点示例缺失')
       click('close')
     }

@@ -865,6 +865,19 @@ const actions = {
   exportProgress, pickProgress, restoreProgress,
   topics(){ topics() },
   diagram(data){ diagram(data) },
+  labStep:changeExample,
+  labJump(){
+    const panel=modal.querySelector('.lab')
+    panel.querySelector('[aria-pressed=true]').focus({preventScroll:true})
+    revealExample(panel)
+  },
+  labTopic({group},button){
+    const chapter=bank.chapters.find(c=>c.topic===button.closest('[data-chapter-name]').dataset.chapterName)
+    const nav=button.parentElement
+    nav.querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el===button)))
+    nav.nextElementSibling.innerHTML=examplePanel(chapter.groups[Number(group)])
+    revealExample(nav.parentElement)
+  },
   questionFigure(data){ const q=byID.get(data.id); if (q && (mode==='knowledge'||deck.includes(q))) questionFigure(q) },
   topicMode(data){ topics(data.kind) },
   openTopic(data){

@@ -22,7 +22,8 @@ function shortRubric(item) {
 }
 // Use verified figure titles as keys so reordering questions preserves their links.
 const knowledge = JSON.parse(read('knowledge.json'))
-function buildKnowledge(sections) {
+const examples = JSON.parse(read('examples.json'))
+function buildKnowledge(sections, course) {
   const remaining = new Map()
   sections.forEach((section,s)=>section.items.forEach((q,n)=>{
     const title = q.figure[0]
@@ -39,7 +40,13 @@ function buildKnowledge(sections) {
         remaining.delete(heading)
         return q.id
       })
-      return {title,note,ids}
+      const demo = examples[title]
+      if (!demo?.title || !demo.kind || !Array.isArray(demo.steps) || demo.steps.length<2 ||
+          demo.steps.some(step=>step.length!==(course==='vue'?5:3) || step.some(value=>!value.trim())) ||
+          Object.entries(demo.start || {}).some(([key,label])=>!headings.includes(key) || !demo.steps.some(step=>step[0]===label))) {
+        throw Error('交互图解缺失或关联错误 '+title)
+      }
+      return {title,note,ids,demo}
     })
   }))
   if (remaining.size) throw Error('下列题目未归入知识点 '+[...remaining.keys()].join('、'))
@@ -75,7 +82,7 @@ function bank(id, title, scope) {
   })
   if (figures.size) throw Error(id+' 存在没有关联题目的图解')
   const cover = 'data:image/svg+xml;base64,' + readFileSync(join(src, id + '-cover.svg')).toString('base64')
-  return {id, title, scope, cover, sections, chapters:buildKnowledge(sections)}
+  return {id, title, scope, cover, sections, chapters:buildKnowledge(sections,id)}
 }
 
 const banks = {
@@ -84,11 +91,11 @@ const banks = {
 }
 const webp = name => 'data:image/webp;base64,' + readFileSync(join(src,name+'.webp')).toString('base64')
 const source = read('template.html')
-  .replace('/* CSS */', () => read('style.css') + '\n' + read('glass.css') + '\n' + read('knowledge.css'))
+  .replace('/* CSS */', () => read('style.css') + '\n' + read('glass.css') + '\n' + read('knowledge.css') + '\n' + read('diagram.css'))
   .replace('/* INTRO */', () => read('intro.js'))
   .replace('/* BACKUP */', () => read('backup.js'))
   .replace('/* VISUALS */', () => read('visuals.js'))
-  .replace('/* QUESTION_ART */', () => read('question-art.js'))
+  .replace('/* QUESTION_ART */', () => read('examples.js') + '\n' + read('question-art.js'))
   .replace('/* EXAM */', () => read('exam.js'))
   .replace('/* APP */', () => '/* Lucide · https://github.com/lucide-icons/lucide\n' + read('lucide-LICENSE.txt') + '\n*/\n' + read('reader.js') + '\n' + read('knowledge.js') + '\n' + read('app.js'))
   .replace('/* BANKS */', () => JSON.stringify(banks).replaceAll('<','\\u003c'))

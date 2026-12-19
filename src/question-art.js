@@ -1,37 +1,37 @@
-// 一道题只使用自身的图解配置。分类速记页独立翻阅。
 function questionFigure(q) {
   const [title,spec] = q.figure
-  const [height,svg] = drawQuestion(spec)
+  const example = exampleFor(q)
   const negative = q.opts && /错误的是|不正确的是|不属于/.test(q.q)
   const instruction = negative ? (q.q.includes('不属于')?'选不属于的一项 · ':'选错误说法 · ') : ''
   const answerLabel = instruction+(q.referenceOnly?'参考答案 ':'原卷答案 ')+esc(q.ans)
   const selected = q.opts ? q.opts.map((s,i)=>q.ans.includes(letter(i))
     ? `<p><b>${letter(i)}.</b> ${esc(s)}</p>`:'').join('') : ''
   const answer = `<div class="figureAnswer${negative?' negative':''}"><strong>${answerLabel}</strong>${selected}</div>`
-  showDialog(art(q.topic)+`本题图解`,`<figure class="learningFig questionFig" data-question="${q.id}" data-bank="${bank.id}">
-    <div class="figureSource">${bank.id==='vue'?'Vue.js':'Illustrator'} · ${q.name}第 ${q.n+1} 题</div>
+  showDialog(art(q.topic)+`本题图解`,`<div class="learningFig questionFig" data-question="${q.id}" data-bank="${bank.id}">
+    <div class="figureSource">${bank.id==='vue'?'Vue.js':'Illustrator'} · ${q.name}第 ${q.n+1} 题${btn('labJump','看演示 ↓','labJump')}</div>
     <div class="figureStem">${questionHTML(q)}</div>
-    ${q.points?'':answer}
-    <h3>${esc(title)}</h3>
-    <svg viewBox="0 0 360 ${height}" role="img" aria-label="${esc(title)}">${svg}</svg>
-    <figcaption>${esc(q.tip)}</figcaption></figure>`,'figDialog')
+    ${q.points?`<div class="figureAnswer"><strong>参考要点</strong><ol>${q.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ol></div>`:answer}
+    <figure><h3>${esc(title)}</h3>
+    ${questionBreakdown(title,spec)}
+    <figcaption>${esc(q.tip)}</figcaption></figure>
+    ${examplePanel(example,title)}</div>`,'figDialog')
+}
+function questionBreakdown(title,spec) {
+  if (!Array.isArray(spec)) {
+    const [height,svg] = drawQuestion(spec)
+    return `<svg viewBox="0 0 360 ${height}" role="img" aria-label="${esc(title)}">${svg}</svg>`
+  }
+  if (Array.isArray(spec[0])) {
+    return `<dl class="figPairs">${spec.map(([term,meaning])=>
+      `<div><dt>${esc(term)}</dt><dd>${esc(meaning)}</dd></div>`).join('')}</dl>`
+  }
+  return `<ol class="figChain">${spec.map(part=>`<li>${esc(part)}</li>`).join('')}</ol>`
 }
 function drawQuestion(spec) {
   const {ink,teal,green,apricot,orange,gold,blue,text,rect,dot,line,arrow,anchor,captions,star}=figureTools()
   const label=(x,y,w,s,color=green,h=38)=>{
     const units=Array.from(s).reduce((n,c)=>n+(/[ -~]/.test(c)?.63:1),0)
     return rect(x,y,w,h,color)+text(x+w/2,y+h/2+5,s,Math.min(15,(w-10)/units))
-  }
-  if (Array.isArray(spec)) {
-    if (Array.isArray(spec[0])) {
-      const rows=spec.map(([a,b],i)=>{
-        const y=17+48*i
-        return label(12,y,148,a)+arrow(166,y+19,187)+label(193,y,155,b,apricot)
-      })
-      return [24+48*rows.length,rows.join('')]
-    }
-    return [110,spec.map((s,i)=>label(8+i*120,32,104,s,i===1?apricot:green,46)+
-      (i===2?'':arrow(115+i*120,55,125+i*120))).join('')]
   }
   const group=(arr,fn)=>arr.map(fn).join('')
   const times=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
