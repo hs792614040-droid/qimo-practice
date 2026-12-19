@@ -80,7 +80,7 @@ if (prefs.feedbackVersion!==2) {
   Object.assign(prefs,{feedbackVersion:2, instant:true, autoNext:true})
   save('prefs',prefs)
 }
-const modes = {schedule:'考试时间', practice:'刷题练习', cards:'背题', knowledge:'知识点', wrong:'错题本', exam:'出套卷', game:'小游戏'}
+const modes = {schedule:'考试时间', practice:'刷题练习', cards:'背题', knowledge:'知识点', wrong:'错题本', exam:'出套卷'}
 const empty = () => ({answers:{}, checked:{}, wrong:{}, memory:{}, positions:{}, shuffled:{}, orders:{}})
 let bank, all, db, byID, mode, item, pool, deck, review
 let onlyAgain = false, topic = '', cardSource = ''
@@ -184,7 +184,7 @@ function changeMode(nextMode, id, again=false, selectedTopic='', source='') {
     pool = deck = []
     item = null
     render()
-    $('#announce').textContent = modes[mode]
+    $('#announce').textContent = mode==='game'?'做题小游戏':modes[mode]
     return
   }
   if (inExam()) {
@@ -268,11 +268,16 @@ function renderPage() {
   $('#workspace').classList.toggle('reading',continuous() && !!item)
   $('#board').setAttribute('aria-label',cardMode()?'背题目录':'题号导航')
   if (!continuous() || !item) clearReading()
-  document.title = home?'考试时间 · 期末练习题':modes[mode]+' · '+bank.title
+  document.title = home?'考试时间 · 期末练习题':(mode==='game'?'做题小游戏':modes[mode])+' · '+bank.title
   $('#schedulePage').hidden = !home
   $('#studyPage').hidden = home || mode==='game'
   $('#gamePage').hidden = mode!=='game'
-  if (mode!=='game') $('#gamePage').replaceChildren()
+  if (mode!=='game') {
+    courier.leave()
+    $('#gamePage').replaceChildren()
+  }
+  $('#examGame').hidden=!(inExam() && item)
+  $('#examGame').innerHTML=inExam() && item ? courier.invite() : ''
   $('#knowledgePage').hidden = !guide
   $('#workspace').hidden = $('#hints').hidden = guide
   const nav=$('#modes')
@@ -282,7 +287,7 @@ function renderPage() {
     icon(key==='schedule'?'calendar':key==='knowledge'?'bulb':key,19)+'<span>'+modes[key]+'</span>'+(key==='wrong'?'<small class="count"></small>':''),'',
     `data-mode="${key}"`)).join('')
   for (const button of nav.children) {
-    const active=button.dataset.mode===mode
+    const active=button.dataset.mode===(mode==='game'?'exam':mode)
     button.classList.toggle('active',active)
     button.setAttribute('aria-pressed',active)
   }
@@ -330,8 +335,7 @@ function renderPage() {
         btn('home','返回练习','link'))
   }
   if (inExam() && !item) {
-    $('#question').innerHTML = examOptions(25) + btn('openGame',
-      `<svg aria-hidden="true" viewBox="-150 -110 290 220">${spaceShip('invite')}</svg><span><b>做题小游戏 · 星际快递</b><small>答对 5 题，收集星球邮票</small></span>${icon('next',20)}`,'spaceInvite')
+    $('#question').innerHTML = examOptions(25) + courier.invite()
     $('#board').innerHTML = $('#hints').innerHTML = ''
     return
   }
@@ -379,7 +383,7 @@ function choices(q, v, show, staticOnly=false, action='choose') {
 function fields(q, v, locked) {
   if (q.type === 'short') {
     const done = inExam() && locked
-    const hint = inExam() ? (done?'你的作答':`共 ${q.points.length} 个要点 · 交卷后自动估分`) : '简答题请对照参考要点自评'
+    const hint = mode==='game' ? (locked?'你的作答':`共 ${q.points.length} 个要点 · 命中 ${Math.ceil(q.points.length/2)} 个过关`) : inExam() ? (done?'你的作答':`共 ${q.points.length} 个要点 · 交卷后自动估分`) : '简答题请对照参考要点自评'
     return `<textarea aria-label="简答题答案" placeholder="${done?'本题未作答':'试着用自己的话写下要点…'}" rows="5" ${done?'readonly':''}>${esc(v)}</textarea>
       <div class="counter"><span>${hint}</span><span class="written">${v?.length || 0} 字</span></div>`
   }
@@ -997,6 +1001,7 @@ modal.addEventListener('click', e => {
 document.addEventListener('input', e => {
   const el = e.target
   if (el.id==='query') return searchResults(el.value)
+  if (mode==='game' && el.closest('#gamePage')) return courier.input(el)
   if (!el.matches('#question input[data-pos], #question textarea')) return
   if (inExam() && db.exam.submitted) return
   if (questionAt(el)!==item) setReadingItem(questionAt(el))
@@ -1028,6 +1033,7 @@ document.addEventListener('keydown', e => {
     if (!e.repeat && !el.disabled) actions[el.dataset.action](el.dataset,el)
     return
   }
+  if (mode==='game') return courier.keyboard(e)
   if (el.matches('input:not(.tapInput),textarea')) {
     if (el.matches('.field input') && e.key==='Enter') {
       e.preventDefault()
@@ -1041,7 +1047,6 @@ document.addEventListener('keydown', e => {
     }
     return
   }
-  if (mode==='game') return courier.keyboard(e)
   if (!item || e.repeat) return
   if (e.key==='ArrowLeft' || e.key==='ArrowRight') {
     e.preventDefault()

@@ -58,7 +58,7 @@ const enterCourse = (page,bank) => page.locator('#schedulePage [data-bank="'+ban
 async function assertHome(page) {
   assert(await page.locator('#modes [data-mode=schedule]:first-child[aria-pressed=true]').isVisible())
   assert.deepEqual(await page.locator('#modes [data-mode]').evaluateAll(nodes=>nodes.map(el=>el.dataset.mode)),
-    ['schedule','practice','cards','knowledge','wrong','exam','game'])
+    ['schedule','practice','cards','knowledge','wrong','exam'])
   assert.equal(await page.locator('#schedulePage .examSlot:visible').count(),2)
   assert.equal(await page.locator('#modal[open],#studyPage:visible').count(),0)
 }
@@ -399,7 +399,7 @@ async function checkPhoneNavigation(page) {
     const end=await page.locator('.practicePager [data-action=score]').boundingBox()
     assert(end.y+end.height<box.y,'末尾提交按钮被导航遮挡')
     assert.equal((await nav.boundingBox()).y,box.y,'滚动后导航离开底部')
-    assert(await nav.locator('button').evaluateAll(list=>list.length===7 && list.every(el=>{
+    assert(await nav.locator('button').evaluateAll(list=>list.length===6 && list.every(el=>{
       const r=el.getBoundingClientRect()
       return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
     })),'导航按钮被遮挡')
@@ -1015,13 +1015,20 @@ async function checkCourier(page,read) {
   const fire=key=>button(key).click()
   const state=()=>page.evaluate(()=>read('courier.'+bank.id))
   const answer=async right=>{
-    const key=await page.evaluate(right=>{
+    const q=await page.evaluate(()=>{
       const r=read('courier.'+bank.id).run
-      const q=byID.get(r.ids[r.turn])
-      const keys=[...document.querySelectorAll('#gamePage [data-key]')].map(el=>el.dataset.key)
-      return keys.find(x=>(x===q.ans)===right)
-    },right)
-    await game.locator('[data-key="'+key+'"]').click()
+      return byID.get(r.ids[r.turn])
+    })
+    if (q.type==='fill') {
+      for(const [i,value] of q.fields.entries())await game.locator('.field input').nth(i).fill(right?value:'不会')
+    } else if (q.type==='short') {
+      await game.locator('textarea').fill(right?q.points.join('\n'):'不知道')
+    } else {
+      const keys=right?[...q.ans]:[q.type==='judge'?(q.ans==='对'?'错':'对'):q.type==='multi'?'A':q.ans==='A'?'B':'A']
+      for(const key of keys)await game.locator('[data-key="'+key+'"]').click()
+    }
+    if(['fill','short','multi'].includes(q.type))await fire('spaceSubmit')
+    assert.equal((await state()).run.feedback.right,right)
   }
   await mode(page,'exam')
   await page.locator('.spaceInvite').click()
@@ -1037,11 +1044,13 @@ async function checkCourier(page,read) {
   await answer(false)
   assert.equal((await state()).run.life,1)
   await fire('spaceReview')
-  assert.equal(await page.locator('.questionFig').getAttribute('data-question'),initial.ids[1])
+  assert.equal(await page.locator('.questionFig').getAttribute('data-question'),initial.ids[0])
   await page.locator('#modal [data-action=close]').click()
   const saved=await state()
   await page.reload()
-  await mode(page,'game')
+  await mode(page,'exam')
+  await page.locator('.spaceInvite').click()
+  await fire('spaceStart')
   assert.deepEqual(await state(),saved)
   await fire('spaceNext')
   assert(await button('spaceBoost').isDisabled())
@@ -1078,10 +1087,72 @@ async function checkCourier(page,read) {
   assert.equal(await game.locator('.collected').count(),0)
   await fire('spaceStart')
   await answer(true)
+  await fire('spaceLobby')
   await fire('subjects')
   await page.locator('#modal [data-bank=vue]').click()
   assert.equal((await state()).best,800)
   console.log('通过 · 星际快递换题、双倍、回血、接星星、通关、邮册、失败复盘、刷新续局和科目隔离')
+}
+
+async function checkMoreGames(page,read) {
+  await mode(page,'exam')
+  await page.locator('[data-action=startExam]').click()
+  await page.locator('.paperRow').first().locator('[data-key=A]').click()
+  const before=(await read()).exam
+  const open=async()=>{
+    await page.locator('#examGame .spaceInvite').click()
+    assert.equal(await page.locator('#modes button').count(),6)
+    assert(await page.locator('#modes [data-mode=exam].active').isVisible())
+  }
+  const game=page.locator('#gamePage')
+  const fire=key=>game.locator('[data-action="'+key+'"]').first().click()
+  await open()
+  await game.locator('[data-kind=endless]').click()
+  await fire('spaceStart')
+  await page.evaluate(()=>{
+    const r=read('courier.endless.'+bank.id).run
+    const ids=r.ids
+    const send=sel=>document.querySelector('#gamePage '+sel).click()
+    if(new Set(ids.slice(0,bank.sections.length).map(id=>byID.get(id).type)).size!==bank.sections.length)throw Error('首轮题型不完整')
+    if(new Set(ids.map(id=>normal(byID.get(id).q))).size!==ids.length)throw Error('首轮重复题')
+    for(let i=0;i<ids.length+3;i++){
+      const run=read('courier.endless.'+bank.id).run
+      const q=byID.get(run.ids[run.turn])
+      if(q.type==='short'||q.type==='fill'){
+        const values=q.fields||[q.points.join('\n')]
+        Array.from(document.querySelectorAll('#gamePage .field input,#gamePage textarea')).forEach((el,n)=>{
+          el.value=values[n]
+          el.dispatchEvent(new Event('input',{bubbles:true}))
+        })
+      }else for(const key of q.ans)send('[data-key="'+key+'"]')
+      if (['short','fill','multi'].includes(q.type))send('[data-action=spaceSubmit]')
+      if(!document.querySelector('#gamePage .spaceVerdict:not(.missed)'))throw Error('混合题判分错误 '+q.q)
+      send('[data-action=spaceNext]')
+    }
+    if(read('courier.endless.'+bank.id).run.hits!==ids.length+3)throw Error('无尽模式未续题')
+  })
+  await fire('spaceStop')
+  await page.locator('[data-action=spaceFinish]').click()
+  assert(await game.locator('.spaceResult').isVisible())
+  await fire('spaceLobby')
+  await game.locator('[data-kind=timed]').click()
+  await fire('spaceStart')
+  await game.locator('[data-key=A]').click()
+  await game.locator('.spaceVerdict').waitFor({state:'detached'})
+  const deadline=await page.evaluate(()=>read('courier.timed.'+bank.id).run.deadline)
+  await mode(page,'exam')
+  assert.deepEqual((await read()).exam,before,'小游戏改变了套卷')
+  await open()
+  await fire('spaceStart')
+  assert.equal(await page.evaluate(()=>read('courier.timed.'+bank.id).run.deadline),deadline)
+  await page.evaluate(deadline=>{
+    Date.now=()=>deadline+1
+    document.dispatchEvent(new Event('visibilitychange'))
+  },deadline)
+  assert((await game.locator('.spaceResult').textContent()).includes('时间到'))
+  assert.equal(await page.evaluate(()=>read('courier.timed.'+bank.id).run.answered),1)
+  assert.deepEqual((await read()).exam,before)
+  console.log('通过 · 全题型抽题、无尽循环续题、限时倒计时、自动结算与套卷进度隔离')
 }
 
 async function main() {
@@ -1091,6 +1162,7 @@ async function main() {
     await checkDesktop(browser)
     await withBank(browser,'vue',checkPhoneNavigation)
     await withBank(browser,'vue',checkCourier)
+    for(const course of ['vue','ai'])await withBank(browser,course,checkMoreGames)
     await withBank(browser,'vue',checkKnowledge)
     await withBank(browser, 'ai', checkSchedule)
     await withBank(browser, 'vue', checkReader)

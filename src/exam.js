@@ -106,6 +106,9 @@ function examMark(q, v) {
     const correct = grade(q,v)
     return {status:correct===null?'':correct?'good':'miss', earned:correct?full:0}
   }
+  return shortMark(q,v,full)
+}
+function shortMark(q,v,full) {
   const text = normal(v)
   // 成对概念在同一条回答内匹配，其他要点允许分行作答。
   const parts = String(v??'').split(/[。；;\n]|[,，](?=\s*\.?[a-z])/i).map(normal).filter(Boolean)
