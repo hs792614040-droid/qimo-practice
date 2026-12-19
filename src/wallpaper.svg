@@ -1,0 +1,34 @@
+<svg class="wallpaper" aria-hidden="true" focusable="false" viewBox="0 0 1440 1000" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="pearl" x1=".15" y1="0" x2=".87" y2="1">
+      <stop stop-color="var(--ice)"/><stop offset=".46" stop-color="var(--pearl)"/><stop offset="1" stop-color="var(--mist)"/>
+    </linearGradient>
+    <linearGradient id="satin" x1=".08" y1=".13" x2=".79" y2=".91">
+      <stop stop-color="var(--steel)"/><stop offset=".19" stop-color="var(--silver)"/>
+      <stop offset=".37" stop-color="var(--ice)"/><stop offset=".64" stop-color="var(--mist)"/>
+      <stop offset=".91" stop-color="var(--pearl)"/><stop offset="1" stop-color="var(--ice)"/>
+    </linearGradient>
+    <linearGradient id="fold" x1="0" y1="1" x2=".87" y2=".44">
+      <stop stop-color="var(--pearl)"/><stop offset=".38" stop-color="var(--mist)"/>
+      <stop offset=".74" stop-color="var(--silver)"/><stop offset="1" stop-color="var(--steel)"/>
+    </linearGradient>
+    <linearGradient id="edge" x1=".04" y1="0" x2=".94" y2=".96">
+      <stop stop-color="var(--ice)"/><stop offset=".38" stop-color="var(--steel)"/>
+      <stop offset=".66" stop-color="var(--mist)"/><stop offset="1" stop-color="var(--ice)"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#pearl)" d="M0 0h1440v1000H0z"/>
+  <path fill="url(#satin)" d="M-10 -10H884C402 41 386 452 -10 682Z"/>
+  <path class="northRim" fill="url(#edge)" d="M-10 -10H647C217 108 384 385 -10 513Z"/>
+  <path fill="url(#pearl)" d="M-10 -10H624C199 112 382 362 -10 508Z"/>
+  <path fill="url(#fold)" d="M-10 86C138 63 187 18 220 -10H-10Z"/>
+  <path fill="url(#fold)" d="M-10 865C453 528 1072 689 1450 128V1010H-10Z"/>
+  <path fill="url(#satin)" d="M-10 884C497 550 960 782 1450 135V1010H-10Z"/>
+  <path fill="url(#edge)" d="M245 1010C504 590 1254 848 1450 304V1010Z"/>
+  <path fill="url(#pearl)" d="M251 1010C540 574 1221 888 1450 321V1010Z"/>
+  <path fill="url(#satin)" d="M884 1010C1108 739 1292 917 1450 614V1010Z"/>
+  <g stroke="var(--seam)" fill="none" stroke-width="1.6">
+    <path d="M884 -10C402 41 386 452 -10 682M624 -10C199 112 382 362 -10 508M-10 86C138 63 187 18 220 -10"/>
+    <path d="M-10 884C497 550 960 782 1450 135M251 1010C540 574 1221 888 1450 321M884 1010C1108 739 1292 917 1450 614"/>
+  </g>
+</svg>

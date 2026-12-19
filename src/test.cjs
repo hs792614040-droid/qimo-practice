@@ -944,7 +944,7 @@ async function checkSchedule(page) {
   await page.emulateMedia({colorScheme:'light'})
   await page.waitForFunction(()=>document.documentElement.dataset.theme==='light')
   await at('26T12:27:56')
-  assert.equal(await palette(),'#fff5ec')
+  assert.equal(await palette(),'#e8e7e4')
   assert.equal(await ticker(),'距开考1天01时02分04秒')
   await mode(page,'schedule')
   await assertHome(page)
@@ -961,10 +961,10 @@ async function checkSchedule(page) {
   assert.equal(await ai.locator('.slotRemaining').textContent(),'考试已结束')
   assert.equal(await vue.locator('.slotRemaining').textContent(),'距开考0天17时20分00秒')
   await page.locator('#theme').click()
-  assert.equal(await palette(),'#1a1215')
+  assert.equal(await palette(),'#151518')
   const title = await vue.locator('h2').boundingBox()
   await page.touchscreen.tap(title.x+15,title.y+8)
-  assert.equal(await palette(),'#0c121c')
+  assert.equal(await palette(),'#101319')
   await at('28T08:30:00')
   assert.equal(await ticker(),'距结束0天01时40分00秒')
   await at('28T10:10:00')
@@ -1004,6 +1004,70 @@ async function checkOpening(browser) {
     await assertHome(page)
     assert.deepEqual(errors,[])
     console.log('通过 · 3.03 秒开屏、刷新免重播、设置重播、键盘及点按跳过')
+  } finally {
+    await page.close()
+  }
+}
+
+async function checkTabMotion(browser) {
+  const page=await browser.newPage({viewport:{width:402,height:874},isMobile:true,hasTouch:true,offline:true,reducedMotion:'no-preference'})
+  const errors=[]
+  page.on('pageerror',error=>errors.push(error.message))
+  page.setDefaultTimeout(6200)
+  const checkPosition=async key=>{
+    await page.waitForFunction(key=>{
+      const tab=document.querySelector('#modes .active')
+      const rect=tab.getBoundingClientRect()
+      const lens=document.querySelector('.modeLens').getBoundingClientRect()
+      return tab.dataset.mode===key && document.body.dataset.mode===key && !document.documentElement.dataset.travel &&
+        Math.abs(rect.left-lens.left)<1.1 && Math.abs(rect.right-lens.right)<1.1 && Math.abs(rect.y-lens.y)<1.1
+    },key)
+  }
+  try {
+    await page.goto(url)
+    await page.keyboard.press('Escape')
+    await checkPosition('schedule')
+    const session=await page.context().newCDPSession(page)
+    const touch=async (type,x,y)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]})
+    const start=await page.locator('#modes .active').boundingBox()
+    const end=await page.locator('#modes [data-mode=exam]').boundingBox()
+    const y=start.y+start.height/2, x=start.x+start.width/2
+    await touch('touchStart',x,y)
+    await touch('touchMove',x+58,y)
+    await touch('touchMove',end.x+end.width/2,y)
+    assert.equal(await page.locator('body').getAttribute('data-mode'),'schedule')
+    await touch('touchEnd')
+    await checkPosition('exam')
+    const visited=await page.evaluate(async()=>{
+      const lens=document.querySelector('.modeLens')
+      const steps=[]
+      for(const key of ['practice','cards','knowledge','wrong','schedule','exam']){
+        const tab=document.querySelector('#modes [data-mode="'+key+'"]')
+        const b=tab.getBoundingClientRect()
+        const el=document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)
+        if(!tab.contains(el)) throw Error('切换时入口被遮挡 '+key)
+        el.dispatchEvent(new MouseEvent('click',{bubbles:true}))
+        if(lens!==document.querySelector('.modeLens')||!lens.getAnimations().length)throw Error('缺少连续的滑动高光')
+        steps.push(document.body.dataset.mode)
+        await new Promise(requestAnimationFrame)
+      }
+      return steps
+    })
+    assert.deepEqual(visited,['practice','cards','knowledge','wrong','schedule','exam'])
+    await checkPosition('exam')
+    await page.setViewportSize({width:874,height:402})
+    await checkPosition('exam')
+    await mode(page,'cards')
+    await checkPosition('cards')
+    await page.evaluate(()=>window.scrollTo(0,3000))
+    await mode(page,'knowledge')
+    await checkPosition('knowledge')
+    await page.emulateMedia({reducedMotion:'reduce'})
+    await mode(page,'schedule')
+    await checkPosition('schedule')
+    assert.equal(await page.locator('.modeLens').evaluate(el=>el.getAnimations().length),0)
+    assert.deepEqual(errors,[])
+    console.log('通过 · 导航跟手滑动、快速切换、长页滚动、旋转对齐与减弱动态效果')
   } finally {
     await page.close()
   }
@@ -1159,6 +1223,7 @@ async function main() {
   const browser = await chromium.launch({channel:'chrome', headless:true})
   try {
     await checkOpening(browser)
+    await checkTabMotion(browser)
     await checkDesktop(browser)
     await withBank(browser,'vue',checkPhoneNavigation)
     await withBank(browser,'vue',checkCourier)

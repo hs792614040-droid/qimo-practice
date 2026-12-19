@@ -238,7 +238,7 @@ function observePage(){
     for(const {target,isIntersecting} of entries){
       if(!isIntersecting)continue
       entrances.unobserve(target)
-      if(!target.isConnected || target.matches('.readingNow'))continue
+      if(!target.isConnected || target.matches('.readingNow') || document.documentElement.dataset.travel)continue
       target.classList.add('glassEnter')
     }
   })
@@ -280,26 +280,7 @@ function renderPage() {
   $('#examGame').innerHTML=inExam() && item ? courier.invite() : ''
   $('#knowledgePage').hidden = !guide
   $('#workspace').hidden = $('#hints').hidden = guide
-  const nav=$('#modes')
-  const oldTab=nav.querySelector('.active')
-  const from=oldTab?.getBoundingClientRect()
-  if (!oldTab) nav.innerHTML = Object.keys(modes).map(key => btn('mode',
-    icon(key==='schedule'?'calendar':key==='knowledge'?'bulb':key,19)+'<span>'+modes[key]+'</span>'+(key==='wrong'?'<small class="count"></small>':''),'',
-    `data-mode="${key}"`)).join('')
-  for (const button of nav.children) {
-    const active=button.dataset.mode===(mode==='game'?'exam':mode)
-    button.classList.toggle('active',active)
-    button.setAttribute('aria-pressed',active)
-  }
-  renderCounts()
-  const tab=nav.querySelector('.active')
-  if (from?.width && oldTab!==tab && motion()) {
-    const to=tab.getBoundingClientRect()
-    if(to.width) {
-      tab.style.setProperty('--slide-x',(from.left-to.left)+'px')
-      tab.style.setProperty('--slide-ratio',from.width/to.width)
-    }
-  }
+  tabMotion.update()
   if (home) {
     $('#question').replaceChildren()
     $('#board').replaceChildren()
@@ -847,10 +828,10 @@ function playIntro() {
 
 const actions = {
   ...courier.actions,
-  openGame(){ changeMode('game') },
+  openGame(){ tabMotion.visit('game',()=>changeMode('game')) },
   ...knowledgeActions,
-  courseShortcut(data){ loadBank(data.courseId,data.kind) },
-  enterCourse(data){ loadBank(data.bank) },
+  courseShortcut(data){ tabMotion.visit(data.kind,()=>loadBank(data.courseId,data.kind)) },
+  enterCourse(data){ tabMotion.visit('practice',()=>loadBank(data.bank)) },
   skipIntro:finishIntro,
   replay(){ modal.close(); playIntro() },
   close(){ modal.close() },
@@ -863,12 +844,13 @@ const actions = {
   studyErrors(data){ modal.close(); changeMode('cards',null,false,data.topic,'wrong') },
   mode(data){
     if (data.mode===mode) {
+      tabMotion.cancel()
       if (cardMode() && (onlyAgain||topic||cardSource)) changeMode('cards')
       else if (mode==='knowledge'||mode==='game') window.scrollTo(0,0)
       else if (continuous()) actions.readingTop()
       return
     }
-    changeMode(data.mode)
+    tabMotion.visit(data.mode,()=>changeMode(data.mode))
   },
   subjects(){ subjects() },
   bank(data){ modal.close(); if (bank.id!==data.bank) loadBank(data.bank,mode==='game'?'game':mode==='knowledge'?'knowledge':inExam()?'exam':cardMode()?'cards':'') },
