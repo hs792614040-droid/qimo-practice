@@ -58,7 +58,7 @@ const enterCourse = (page,bank) => page.locator('#schedulePage [data-bank="'+ban
 async function assertHome(page) {
   assert(await page.locator('#modes [data-mode=schedule]:first-child[aria-pressed=true]').isVisible())
   assert.deepEqual(await page.locator('#modes [data-mode]').evaluateAll(nodes=>nodes.map(el=>el.dataset.mode)),
-    ['schedule','practice','cards','knowledge','wrong','exam'])
+    ['schedule','practice','cards','knowledge','wrong','exam','game'])
   assert.equal(await page.locator('#schedulePage .examSlot:visible').count(),2)
   assert.equal(await page.locator('#modal[open],#studyPage:visible').count(),0)
 }
@@ -399,7 +399,7 @@ async function checkPhoneNavigation(page) {
     const end=await page.locator('.practicePager [data-action=score]').boundingBox()
     assert(end.y+end.height<box.y,'末尾提交按钮被导航遮挡')
     assert.equal((await nav.boundingBox()).y,box.y,'滚动后导航离开底部')
-    assert(await nav.locator('button').evaluateAll(list=>list.length===6 && list.every(el=>{
+    assert(await nav.locator('button').evaluateAll(list=>list.length===7 && list.every(el=>{
       const r=el.getBoundingClientRect()
       return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
     })),'导航按钮被遮挡')
@@ -1009,12 +1009,88 @@ async function checkOpening(browser) {
   }
 }
 
+async function checkCourier(page,read) {
+  const game=page.locator('#gamePage')
+  const button=key=>game.locator('[data-action="'+key+'"]').first()
+  const fire=key=>button(key).click()
+  const state=()=>page.evaluate(()=>read('courier.'+bank.id))
+  const answer=async right=>{
+    const key=await page.evaluate(right=>{
+      const r=read('courier.'+bank.id).run
+      const q=byID.get(r.ids[r.turn])
+      const keys=[...document.querySelectorAll('#gamePage [data-key]')].map(el=>el.dataset.key)
+      return keys.find(x=>(x===q.ans)===right)
+    },right)
+    await game.locator('[data-key="'+key+'"]').click()
+  }
+  await mode(page,'exam')
+  await page.locator('.spaceInvite').click()
+  const old=await read()
+  await fire('spaceStart')
+  await fire('spaceBoost')
+  await fire('spaceSkip')
+  const initial=(await state()).run
+  assert.equal(initial.skipped,true)
+  assert(!initial.boost&&!initial.boostUsed)
+  assert.equal(new Set(initial.ids).size,initial.ids.length)
+  await fire('spaceBoost')
+  await answer(false)
+  assert.equal((await state()).run.life,1)
+  await fire('spaceReview')
+  assert.equal(await page.locator('.questionFig').getAttribute('data-question'),initial.ids[1])
+  await page.locator('#modal [data-action=close]').click()
+  const saved=await state()
+  await page.reload()
+  await mode(page,'game')
+  assert.deepEqual(await state(),saved)
+  await fire('spaceNext')
+  assert(await button('spaceBoost').isDisabled())
+  assert(await button('spaceSkip').isDisabled())
+  for(let i=1;i<=5;i++) {
+    await answer(true)
+    if(i===2) {
+      await fire('spaceCatch')
+      assert(await button('spaceCatch').isDisabled())
+      assert.equal((await state()).run.life,2)
+    }
+    if(i===3)assert.equal((await state()).run.life,3)
+    await fire('spaceNext')
+  }
+  assert.equal((await state()).wins,1)
+  assert.equal((await state()).best,800)
+  assert.equal(await game.locator('.collected').count(),1)
+  await fire('spaceLetter')
+  assert(await page.locator('#modal .postLetter').isVisible())
+  await page.locator('#modal [data-action=close]').click()
+  await fire('spaceStart')
+  await fire('spaceBoost')
+  await answer(true)
+  assert.equal((await state()).run.score,200)
+  await fire('spaceNext')
+  for(let i=0;i<3;i++){await answer(false);await fire('spaceNext')}
+  assert.equal((await state()).wins,1)
+  assert.equal(await game.locator('.spaceMisses button').count(),3)
+  assert.deepEqual(await read(),old,'小游戏不应写入普通进度')
+  await fire('spaceLobby')
+  await fire('subjects')
+  await page.locator('#modal [data-bank=ai]').click()
+  assert(await game.isVisible())
+  assert.equal(await game.locator('.collected').count(),0)
+  await fire('spaceStart')
+  await answer(true)
+  await fire('subjects')
+  await page.locator('#modal [data-bank=vue]').click()
+  assert.equal((await state()).best,800)
+  console.log('通过 · 星际快递换题、双倍、回血、接星星、通关、邮册、失败复盘、刷新续局和科目隔离')
+}
+
 async function main() {
   const browser = await chromium.launch({channel:'chrome', headless:true})
   try {
     await checkOpening(browser)
     await checkDesktop(browser)
     await withBank(browser,'vue',checkPhoneNavigation)
+    await withBank(browser,'vue',checkCourier)
     await withBank(browser,'vue',checkKnowledge)
     await withBank(browser, 'ai', checkSchedule)
     await withBank(browser, 'vue', checkReader)

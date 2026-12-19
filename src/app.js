@@ -1,5 +1,6 @@
 const $ = selector => document.querySelector(selector)
 const icons = {
+  game:'M8 5h8q4 0 5 6l1 6q0 4-3 3l-4-4H9l-4 4q-3 1-3-3l1-6q1-6 5-6ZM6 11h4m-2-2v4m7-1h.1m2.8-2h.1',
   calendar:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5',
   exam:'M5 3h10l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm9 0v5h5M8 11h5m-5 4 2 2 5-5',
   target:'M21 12a9 9 0 1 1-9-9m0 5a4 4 0 1 0 4 4m-4 0 6-6m-1-3v4h4',
@@ -79,7 +80,7 @@ if (prefs.feedbackVersion!==2) {
   Object.assign(prefs,{feedbackVersion:2, instant:true, autoNext:true})
   save('prefs',prefs)
 }
-const modes = {schedule:'考试时间', practice:'刷题练习', cards:'背题', knowledge:'知识点', wrong:'错题本', exam:'出套卷'}
+const modes = {schedule:'考试时间', practice:'刷题练习', cards:'背题', knowledge:'知识点', wrong:'错题本', exam:'出套卷', game:'小游戏'}
 const empty = () => ({answers:{}, checked:{}, wrong:{}, memory:{}, positions:{}, shuffled:{}, orders:{}})
 let bank, all, db, byID, mode, item, pool, deck, review
 let onlyAgain = false, topic = '', cardSource = ''
@@ -178,7 +179,7 @@ function changeMode(nextMode, id, again=false, selectedTopic='', source='') {
   onlyAgain = again
   topic = all.some(q=>q.topic===selectedTopic) ? selectedTopic : ''
   cardSource = cardMode() && source==='wrong' ? 'wrong' : ''
-  // 浏览考试时间和知识点不覆盖答题进度。
+  // 浏览考试时间、知识点和小游戏不覆盖答题进度。
   if (!continuous()) {
     pool = deck = []
     item = null
@@ -269,7 +270,9 @@ function renderPage() {
   if (!continuous() || !item) clearReading()
   document.title = home?'考试时间 · 期末练习题':modes[mode]+' · '+bank.title
   $('#schedulePage').hidden = !home
-  $('#studyPage').hidden = home
+  $('#studyPage').hidden = home || mode==='game'
+  $('#gamePage').hidden = mode!=='game'
+  if (mode!=='game') $('#gamePage').replaceChildren()
   $('#knowledgePage').hidden = !guide
   $('#workspace').hidden = $('#hints').hidden = guide
   const nav=$('#modes')
@@ -301,6 +304,11 @@ function renderPage() {
   }
   $('#schedulePage').replaceChildren()
   updateCountdown()
+  if (mode==='game') {
+    $('#question').replaceChildren()
+    $('#board').replaceChildren()
+    return courier.enter()
+  }
   if (guide) {
     $('#question').replaceChildren()
     $('#board').replaceChildren()
@@ -322,7 +330,8 @@ function renderPage() {
         btn('home','返回练习','link'))
   }
   if (inExam() && !item) {
-    $('#question').innerHTML = examOptions(25)
+    $('#question').innerHTML = examOptions(25) + btn('openGame',
+      `<svg aria-hidden="true" viewBox="-150 -110 290 220">${spaceShip('invite')}</svg><span><b>做题小游戏 · 星际快递</b><small>答对 5 题，收集星球邮票</small></span>${icon('next',20)}`,'spaceInvite')
     $('#board').innerHTML = $('#hints').innerHTML = ''
     return
   }
@@ -352,7 +361,7 @@ function tapControl(action, content, cls, attrs='') {
   return `<label class="tapControl ${cls}"><input type="checkbox" role="button" class="tapInput"
     ${prefs.vibration?'switch':''} data-action="${action}" ${attrs}>${content}</label>`
 }
-function choices(q, v, show, staticOnly=false) {
+function choices(q, v, show, staticOnly=false, action='choose') {
   const letters = q.type === 'judge' ? ['对','错'] : q.opts.map((_,i)=>letter(i))
   return `<div class="choices ${q.type}">` + letters.map((key,i) => {
     const selected = v?.includes(key)
@@ -364,7 +373,7 @@ function choices(q, v, show, staticOnly=false) {
       (correct||selected ? icon(show&& !correct?'close':'yes',20) : '')
     if (staticOnly) return `<div class="option ${style}">${content}</div>`
     const control = nativeTap && !show && practiceNow() && q.type!=='multi' ? tapControl : btn
-    return control('choose',content,'option '+style,`data-key="${key}" aria-pressed="${!!selected}" ${show?'disabled':''}`)
+    return control(action,content,'option '+style,`data-key="${key}" aria-pressed="${!!selected}" ${show?'disabled':''}`)
   }).join('') + '</div>'
 }
 function fields(q, v, locked) {
@@ -833,6 +842,8 @@ function playIntro() {
 }
 
 const actions = {
+  ...courier.actions,
+  openGame(){ changeMode('game') },
   ...knowledgeActions,
   courseShortcut(data){ loadBank(data.courseId,data.kind) },
   enterCourse(data){ loadBank(data.bank) },
@@ -849,14 +860,14 @@ const actions = {
   mode(data){
     if (data.mode===mode) {
       if (cardMode() && (onlyAgain||topic||cardSource)) changeMode('cards')
-      else if (mode==='knowledge') window.scrollTo(0,0)
+      else if (mode==='knowledge'||mode==='game') window.scrollTo(0,0)
       else if (continuous()) actions.readingTop()
       return
     }
     changeMode(data.mode)
   },
   subjects(){ subjects() },
-  bank(data){ modal.close(); if (bank.id!==data.bank) loadBank(data.bank,mode==='knowledge'?'knowledge':inExam()?'exam':cardMode()?'cards':'') },
+  bank(data){ modal.close(); if (bank.id!==data.bank) loadBank(data.bank,mode==='game'?'game':mode==='knowledge'?'knowledge':inExam()?'exam':cardMode()?'cards':'') },
   examLength(data,el){ el.closest('.examOptions').outerHTML=examOptions(+data.length) },
   startExam(data){ startExam(+data.length) },
   examNew, examFinish, examSubmit,
@@ -1030,6 +1041,7 @@ document.addEventListener('keydown', e => {
     }
     return
   }
+  if (mode==='game') return courier.keyboard(e)
   if (!item || e.repeat) return
   if (e.key==='ArrowLeft' || e.key==='ArrowRight') {
     e.preventDefault()

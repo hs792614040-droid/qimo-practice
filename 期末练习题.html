@@ -1370,6 +1370,191 @@ button:not(#intro){transition:background-color .32s var(--ease),border-color .32
   @keyframes labShow{from{opacity:.42;transform:translateY(3px)}}
 }
 
+/* 星际快递 */
+.spaceInvite{display:flex;width:min(100%,560px);margin:0 auto 16px;text-align:left;padding:12px 20px 12px 12px;border-radius:20px;color:#fff;background:radial-gradient(ellipse at 20% 120%,#7864cd,transparent 65%),#222957;gap:14px}
+.spaceInvite>svg:first-child{width:82px;height:66px}
+.spaceInvite>span{flex:1}
+.spaceInvite b,.spaceInvite small{display:block}
+.spaceInvite small{color:#dddfff;margin-top:5px;font-size:14px}
+#gamePage{max-width:1000px;margin:0 auto;color:var(--text);font-size:var(--size);overflow-wrap:anywhere}
+#gamePage.inFlight{max-width:790px}
+.spaceTools,.spaceLine,.spaceStats,.flightStatus,.spacePowers,.spaceAgain{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.spaceTools{margin:4px 4px 18px;gap:20px}
+.spaceTools h1{margin-right:auto;font-size:25px;letter-spacing:-.03em}
+.spaceTools .secondary,.spacePowers .secondary{padding:8px 16px;min-height:40px;font-size:15px}
+.spaceTools .link{min-height:40px}
+.spaceScene{position:relative;isolation:isolate;overflow:hidden;border-radius:30px;color:#fff;background:radial-gradient(ellipse at 83% 138%,#ff926b 4%,#bd6a9f 23%,transparent 54%),radial-gradient(ellipse at 60% 80%,#7554c3,transparent 66%),linear-gradient(115deg,#121b43,#353980 76%,#383073);box-shadow:var(--float),inset 0 1px 1px #ffffff40}
+.spaceSky,.spaceCover{position:absolute;pointer-events:none;z-index:-1}
+.spaceSky{inset:0;width:100%;height:100%;opacity:.78}
+.spaceCover{bottom:0;right:0;height:100%;max-width:75%;overflow:visible}
+.spacePitch{padding:48px 0 52px 6%;width:52%;text-shadow:0 2px 12px #111b4a66}
+.spacePitch h2{font-size:clamp(52px,5.9vw,76px);letter-spacing:.015em;font-weight:900;line-height:1.22;margin:11px 0 10px;color:#fff8de}
+.spaceTarget{font-size:15px;color:#ffdb90;letter-spacing:.04em;font-weight:650}
+.spacePitch p{font-size:18px;line-height:1.6;color:#f6f1ff}
+.spaceLaunch{display:inline-flex;color:#432318;background:linear-gradient(180deg,#ffec9a,#ffbb52);border-radius:32px;min-height:54px;box-shadow:inset 0 2px 1px #fff6c5,0 4px #e78838,0 11px 22px #100d3f50;font-size:19px;padding:10px 26px;gap:18px;font-weight:750}
+.spacePitch .spaceLaunch{margin-top:30px}
+.spaceLaunch:focus-visible{outline-color:#fff}
+.spaceStats{padding:28px 0;justify-content:center;gap:0}
+.spaceStats>div{flex:1;display:flex;align-items:center;justify-content:center;gap:12px;color:var(--soft);font-size:15px;font-weight:500}
+.spaceStats>div+div{border-left:1px solid var(--line)}
+.spaceStats b{font-size:26px;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums}
+.passport,.spaceMisses{padding:24px 28px}
+.spaceLine>span,.spaceLine>small{font-size:14px;color:var(--soft)}
+.postGrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;margin-top:20px}
+.postGrid button{flex-direction:column;gap:5px;min-width:0;font-weight:650;font-size:16px}
+.postGrid small{font-weight:500;color:var(--soft);font-size:13px}
+.postStamp{width:100%;display:block;filter:drop-shadow(0 4px 4px #31234b16);margin-bottom:6px;transition:transform .24s var(--ease)}
+.collected .postStamp,.nextStop .postStamp{transform:rotate(-5deg)}
+.nextStop small,.collected small{color:var(--dark);font-weight:650}
+.locked .postStamp{opacity:.65;filter:saturate(.54)}
+.postLetter{text-align:center;padding:12px 6px}
+.postLetter p{font-size:1.06em;line-height:1.75;margin-bottom:12px;text-wrap:pretty}
+.postLetter b{color:var(--dark);font-weight:600;font-size:.9em}
+.postLetter svg{width:148px;margin:0 auto 18px;transform:rotate(-7deg)}
+.flight{padding:18px 24px 14px}
+.flightStatus{font-size:16px;font-weight:600}
+.flightStatus>span{margin-left:auto;color:#ffe18e}
+.flightStatus b{min-width:74px;text-align:right;font-variant-numeric:tabular-nums}
+.shipLife{display:flex;gap:5px}
+.shipLife svg{width:22px;display:block;color:#ff7c80}
+.shipLife .empty svg{opacity:.35;color:#bcbde6}
+.flightLane{height:91px;position:relative;margin-inline:-2%}
+.flightTrack{border-top:2px dashed #ffffff82;position:absolute;left:12%;right:12%;top:50%}
+.flightLane i,.flightCat,.flightGoal{position:absolute;top:50%;transform:translate(-50%,-50%)}
+.flightLane i{width:26px;height:26px;display:grid;place-items:center;border:1px solid #adb4f6;background:#464581;color:#fff;font-style:normal;font-size:14px;font-weight:650;border-radius:50%}
+.flightLane .lit{background:#ffde86;color:#482a30;border-color:#ffedbc}
+.flightGoal{left:87%;width:min(22%,104px)}
+.flightCat{width:min(23%,112px);filter:drop-shadow(0 4px 3px #090c3d33)}
+.flightCat svg{display:block;width:100%;overflow:visible}
+.flight .spaceLine>span{color:#fff4f0}
+.spaceQuiz{margin-top:16px;padding:24px 30px}
+.spaceStem{font-size:1.15em;line-height:1.65;margin:12px 0 20px;font-weight:650}
+.spaceQuiz .choices{gap:10px;grid-template-columns:1fr}
+.spaceQuiz .choices.judge{grid-template-columns:1fr 1fr}
+.spaceQuiz .option{min-height:54px;line-height:1.55}
+.spaceQuiz .right{box-shadow:inset 0 0 0 1px var(--green)}
+.spacePowers{flex-wrap:wrap;justify-content:flex-start;margin-top:18px}
+.spacePowers small{color:var(--soft);font-size:14px;line-height:1.5;margin-left:auto}
+.spacePowers [aria-pressed=true]{background:#ffda87;color:#462b27;border-color:#edb85d}
+.spacePowers button:disabled{opacity:.54}
+.spaceVerdict{padding-top:16px}
+.spaceVerdict h3{font-size:1.09em;color:var(--dark)}
+.spaceVerdict.missed h3{color:var(--bad)}
+.spaceVerdict p,.spaceRules p{margin:8px 0 16px;line-height:1.7}
+.spaceRules b{display:block;color:var(--dark)}
+.spaceResult{padding:34px;text-align:center}
+.spaceResult>div{max-width:480px;margin:auto}
+.spaceResult h2{font-size:2em;color:#ffebba;margin:0 0 12px}
+.spaceResult p{line-height:1.7}
+.spaceResult .postLetter{margin-top:15px;background:#fff7df;color:#432e42;border-radius:20px;padding:22px}
+.spaceResult .postLetter b{color:#815449}
+.spaceAgain{justify-content:center;margin:24px auto 10px;gap:26px}
+.spaceAgain button:last-child{min-height:44px;font-size:.94em}
+.spaceMisses{margin-top:16px}
+.spaceMisses button{display:flex;justify-content:space-between;text-align:left;line-height:1.5;padding:12px 0;width:100%;font-size:1em;color:var(--dark)}
+.spaceMisses button+button{border-top:1px solid var(--line)}
+.spaceMisses svg{flex-shrink:0}
+@media(hover:hover){
+  .spaceLaunch:hover{filter:brightness(1.07)}
+  .collected:hover .postStamp{transform:rotate(3deg) scale(1.05)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .flyBob{animation:flyBob 4s ease-in-out infinite}
+  .flyFlame{transform-origin:-78px 20px;animation:flyFlame .24s ease-in-out infinite alternate}
+  .flightCat.moving{animation:flyOn .68s cubic-bezier(.15,.7,.21,1)}
+  .flight.hit{animation:flyBump .3s ease-out}
+  .spaceVerdict:not(.missed) h3{animation:popScore .4s var(--ease);transform-origin:left}
+  @keyframes popScore{0%{transform:scale(.8)}55%{transform:scale(1.08)}}
+  .spaceResult .postStamp,.spaceVerdict{animation:glassIn .38s var(--ease)}
+  @keyframes flyBob{50%{transform:translateY(-8px) rotate(3deg)}}
+  @keyframes flyFlame{to{transform:scale(.8,1.08)}}
+  @keyframes flyOn{from{left:calc(var(--arrival) - 15%)}40%{translate:0 -9px}}
+  @keyframes flyBump{30%,70%{translate:4px}50%{translate:-4px}}
+}
+@media(min-width:941px){
+  #modes button{padding-inline:clamp(4px,calc(3vw - 26px),10px)}
+}
+@media(min-width:941px) and (max-width:1119px){
+  #modes button{font-size:13px;gap:4px}
+  .utilities [data-action=search]{width:155px}
+}
+@media(max-width:940px){
+  .spacePitch{padding-left:5%}
+  .spacePitch p{font-size:16px}
+  .postGrid{gap:12px}
+}
+@media(max-width:760px){
+  .spaceTools{margin:2px 2px 12px;gap:11px}
+  .spaceTools h1{font-size:21px}
+  .spaceTools .secondary,.spacePowers .secondary{font-size:14px;padding:6px 12px}
+  .spaceScene{border-radius:23px}
+  .spacePitch{padding:22px 22px 0;width:100%;text-align:center}
+  .spaceLobby .spaceSky{mask-image:linear-gradient(#0004 35%,#000 62%)}
+  .spacePitch h2{font-size:44px;margin:5px 0}
+  .spacePitch p{font-size:15px}
+  .spaceTarget{font-size:13px}
+  .spaceLobby{padding-bottom:min(62vw,306px);background:radial-gradient(ellipse at 88% 100%,#f89c7b,transparent 45%),linear-gradient(155deg,#121937,#383780 67%,#7c65d1)}
+  .spaceCover{height:auto;width:min(113%,554px);bottom:31px;right:50%;transform:translateX(45%);max-width:none}
+  .spacePitch .spaceLaunch{position:absolute;bottom:24px;left:50%;translate:-50% 0;min-height:46px;font-size:17px;width:58%;max-width:240px;margin:0}
+  .spaceStats{padding:19px 0}
+  .spaceStats>div{font-size:13px;flex-direction:column;gap:4px}
+  .spaceStats b{font-size:22px}
+  .passport,.spaceMisses{padding:18px}
+  .postGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 14px}
+  .postGrid button{font-size:14px;gap:3px}
+  .flight{padding:12px 16px}
+  .flightLane{height:74px}
+  .flightLane i{width:20px;height:20px;font-size:12px}
+  .shipLife svg{width:18px}
+  .spaceQuiz{padding:17px;margin-top:12px}
+  .spaceStem{font-size:1.05em;margin:7px 0 14px}
+  .spaceQuiz .option{min-height:49px;padding:9px 11px;gap:10px}
+  .spacePowers{justify-content:center;gap:8px}
+  .spacePowers small{margin:0;text-align:center;flex-basis:100%}
+  .spaceResult{padding:22px 16px}
+  .spaceResult h2{font-size:1.65em}
+  .spaceResult .postLetter{padding:16px}
+  .spaceAgain{gap:17px}
+  .spaceAgain .spaceLaunch{font-size:16px;gap:6px;min-height:46px;padding:9px 16px}
+}
+@media(max-width:375px){
+  #modes button{font-size:10px;letter-spacing:-.03em}
+  .spaceTools h1{font-size:19px}
+  .spacePitch{padding:17px 10px 0}
+  .spaceCover{bottom:28px}
+  .spacePitch h2{font-size:37px}
+  .spacePitch .spaceLaunch{bottom:14px;min-height:41px;font-size:16px}
+  .spaceInvite>svg:first-child{width:54px}
+  .spaceInvite{padding:10px;font-size:14px;gap:8px}
+  .spaceInvite small{font-size:12px}
+}
+
+.spaceScene .spaceBurst{position:absolute;left:50%;top:42%;pointer-events:none;z-index:2}
+.spaceBurst i{position:absolute;left:0;top:0;font-size:22px;font-style:normal;color:#ffd25e;opacity:0}
+.spaceBurst i:nth-child(3n){color:#ff8f82}
+.spaceBurst i:nth-child(3n+1){color:#91f4e2}
+.spaceResult .spaceSky,.flight .spaceSky{opacity:.42}
+.starSupply{display:flex;flex-direction:column;width:100%;background:#24294f;color:#fff3cb;border-radius:17px;gap:12px;padding:14px 22px 19px;margin-bottom:12px;font-size:.94em;line-height:1.55;font-weight:600;touch-action:manipulation}
+.starTrack{display:block;position:relative;width:100%;height:12px;border-radius:14px;background:#626795}
+.starTrack i{display:block;position:absolute;left:35%;width:30%;border-radius:8px;background:#f5a948;inset-block:-3px;box-shadow:0 0 14px #fcbd585c}
+.starTrack b{display:block;position:absolute;top:50%;left:var(--stop,50%);transform:translate(-50%,-50%);font-size:28px;line-height:1;color:#ffed90;text-shadow:0 0 2px #863a10,0 2px 3px #442e29}
+.spaceVerdict .shipLife{flex-shrink:0;gap:2px}
+.spaceVerdict .shipLife svg{width:16px}
+.spaceVerdict .shipLife .empty svg{color:var(--soft)}
+@media(min-width:761px){
+  .spaceLobby .spaceSky{mask-image:linear-gradient(90deg,#0005 33%,#000 68%)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .starSupply:not(:disabled) .starTrack b{animation:catchStar 1.15s linear alternate infinite}
+  @keyframes catchStar{from{left:1%}to{left:99%}}
+  .spaceBurst i{animation:delivery 1.1s ease-out both}
+  @keyframes delivery{
+    from{transform:rotate(var(--angle)) scale(.2);opacity:0}
+    20%{opacity:1}
+    to{transform:rotate(var(--angle)) translateY(var(--distance)) rotate(150deg);opacity:0}
+  }
+}
+
 </style>
 <script>
 const systemDark = matchMedia('(prefers-color-scheme: dark)')
@@ -1403,6 +1588,7 @@ try {
 </header>
 <main class="wrap">
   <section id="schedulePage" aria-labelledby="scheduleTitle" hidden></section>
+  <section id="gamePage" aria-label="做题小游戏" hidden></section>
   <div id="studyPage" hidden>
   <section class="hero" aria-label="当前题库">
     <div class="scenery" aria-hidden="true"></div>
@@ -2882,6 +3068,348 @@ function examReport() {
     <div class="dialogButtons">${btn('jump','查看答卷','secondary',`data-id="${pool[0].id}"`)}${btn('examNew','再出一套','primary')}</div>`,'examReport')
 }
 
+// 星空、邮票和飞船共用矢量组件。每个容器的渐变和裁切路径使用独立的 ID。
+const destinations = [
+  ['蜜桃环星','#ffdf99','#ff9061','#aa405d','信到了！我在星环边留了两把椅子。等你下次来，一起看日落。'],
+  ['薄荷海','#afffe7','#38ceba','#196099','你寄来的星光掉进海里，今晚整片沙滩都在发亮。'],
+  ['莓果月','#ffd0db','#ec81bd','#7b3b92','月亮上的莓果熟了。我挑了最甜的那颗，放在你的回程口袋里。'],
+  ['琥珀丘','#fff598','#efb535','#b85e25','风把你的信吹上了山顶。我追着它跑，正好赶上第一缕阳光。'],
+  ['蓝鲸湾','#b5eaff','#6b91ff','#39449f','今晚的鲸群排成了一个箭头。它们说，那是你回家的方向。'],
+  ['极光岛','#ecdbff','#bc8dff','#6043b4','六站的邮戳拼成了一片星空。抬头看，最亮的那颗就是你。']
+]
+function spacePlanet(index,id) {
+  const [,light,mid,shadow]=destinations[index]
+  const ring=index%3===0
+  const stripe=`<path fill="${light}" opacity=".5" d="M-65 -30Q-12 -10 65 -31V-15Q-15 5 -65 -17ZM-65 -10Q-6 12 65 -9V-5Q0 14 -65 -5ZM-65 8Q-12 24 65 10V23Q-12 38 -65 17Z"/>`
+  const sea=`<path fill="${light}" opacity=".65" d="M-58 -15Q-14 -50 3 -33T50 -12L55 6Q34 -12 16 2T-58 -6ZM-57 24Q-31 5 -9 12T60 24V37Q28 27 0 36T-57 29Z"/><path d="M-45 -11Q-15 -35 0 -23T48 -9M-42 19Q-23 8 0 19T50 16" stroke="#fff" opacity=".55" stroke-width="3" fill="none"/>`
+  const craters=[[-25,-18,11],[12,-30,5],[15,14,16],[-20,26,6],[37,-12,7]].map(([x,y,r])=>
+    `<circle cx="${x}" cy="${y+2}" r="${r}" fill="${light}" opacity=".6"/><circle cx="${x}" cy="${y}" r="${r}" fill="${shadow}" opacity=".58"/>`).join('')
+  const orbit=`<ellipse rx="74" ry="16" fill="none" stroke="${light}" stroke-width="7"/><ellipse rx="83" ry="20" fill="none" stroke="${light}" stroke-width="1.6"/>`
+  return `<defs><radialGradient id="${id}G" cx=".27" cy=".18" r=".88"><stop stop-color="${light}"/><stop offset=".55" stop-color="${mid}"/><stop offset="1" stop-color="${shadow}"/></radialGradient>
+    <clipPath id="${id}C"><circle r="50"/></clipPath></defs>
+    <g transform="rotate(${[-19,20,-11,24,-12,18][index]})">${ring?orbit:''}
+      <circle r="50" fill="url(#${id}G)"/><g clip-path="url(#${id}C)">${[stripe,sea,craters][index%3]}
+      <path fill="#281450" opacity=".2" d="M-48 18Q30 57 45 -33L70 53H-55Z"/></g>
+      <path d="M-44 -16A47 47 0 0 1 -9 -46" stroke="#fff" stroke-width="3" fill="none" opacity=".6" stroke-linecap="round"/>
+      ${ring?`<path d="M-74 0a74 16 0 0 0 148 0" fill="none" stroke="${light}" stroke-width="7"/><path d="M-83 0a83 20 0 0 0 166 0" stroke="${light}" stroke-width="1.6" fill="none"/>`:''}
+    </g>`
+}
+function spaceShip(id) {
+  return `<defs>
+    <linearGradient id="${id}Hull" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".53" stop-color="#fff8da"/><stop offset=".58" stop-color="#c8dafb"/><stop offset="1" stop-color="#887dbf"/></linearGradient>
+    <linearGradient id="${id}Red" x2=".25" y2="1"><stop stop-color="#ffb450"/><stop offset=".5" stop-color="#ff6852"/><stop offset="1" stop-color="#bd3152"/></linearGradient>
+    <radialGradient id="${id}Glass" cx=".25" cy=".16" r=".82"><stop stop-color="#c2ffff"/><stop offset="1" stop-color="#388cbf"/></radialGradient>
+    </defs>
+    <g transform="rotate(-14)" stroke="#302657" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+    <g class="flyFlame" stroke="none"><path d="M-80 3Q-113 -6 -156 25Q-127 19 -110 31L-131 39Q-99 55 -78 30Z" fill="#ff844e"/><path d="M-75 10Q-99 6 -130 23Q-117 21 -103 32L-80 28Z" fill="#fff29f"/></g>
+    <path d="M-50 1Q-92 -48 -117 -26Q-99 -12 -97 11L-84 23" fill="url(#${id}Red)"/>
+    <path d="M-66 31Q-78 64 -113 60L-89 24" fill="#e9464b"/>
+    <path d="M-75 4L-96 6L-94 35L-74 34" fill="#74699b"/>
+    <circle cx="-7" cy="-27" r="58" fill="url(#${id}Glass)" stroke-width="5"/>
+    <circle cx="-7" cy="-27" r="54" fill="none" stroke="#bff7ff" stroke-width="3"/>
+    <path d="M-50 -48Q-45 -64 -25 -71" stroke="#fff" opacity=".9" stroke-width="6" fill="none"/>
+    <path d="M-57 -4Q-82 -16 -91 -45L-107 -37L-107 -55Q-79 -56 -56 -27" fill="#ff6741"/>
+    <path d="M-45 -32L-41 -60Q-40 -65 -34 -62L-15 -50Q-3 -54 9 -49L28 -59Q34 -62 34 -54L34 -28Q48 0 13 12Q-38 20 -46 -5Q-52 -17 -45 -32Z" fill="#ffca7c"/>
+    <path d="M-37 -53L-35 -38L-25 -45ZM27 -50L17 -44L28 -38Z" fill="#f17f72" stroke="none"/>
+    <path d="M-35 0Q-27 -20 -14 -18L1 -28Q6 -30 11 -20Q24 -17 30 -3L20 13H-20" fill="#fff5d9" stroke="none"/>
+    <path d="M-15 -48l3 8m10 -10 1 10m10 -7 -1 7" stroke="#ea8843" stroke-width="4"/>
+    <g fill="#382c54" stroke="none"><ellipse cx="-19" cy="-24" rx="4" ry="6"/><ellipse cx="19" cy="-24" rx="4" ry="6"/><path d="M-3 -17h8l-4 4Z"/></g>
+    <path d="M-6 -13Q-3 -8 1 -14Q5 -8 9 -13" fill="none" stroke-width="2.6"/>
+    <path d="M-33 -14h7m52 0h5" stroke="#f88472" stroke-width="5"/>
+    <path d="M-85 -2Q-33 -9 8 -7Q84 -6 117 22Q77 62 -10 53L-80 42Q-88 23 -85 -2Z" fill="url(#${id}Hull)"/>
+    <path d="M69 3Q99 8 117 22Q99 41 61 48Q75 23 69 3Z" fill="url(#${id}Red)"/>
+    <path d="M-59 -4L-55 46L-72 44L-76 -3Z" fill="#ff6252"/>
+    <path d="M-14 23Q-43 48 -87 53Q-74 21 -38 18Z" fill="url(#${id}Red)"/>
+    <rect x="8" y="8" width="37" height="25" rx="4" fill="#ffbf48"/><path d="M10 11l17 12 16 -12" stroke-width="2.8" fill="none"/>
+    <path d="M81 11l14 6" stroke="#ffdc8b" stroke-width="4"/>
+    </g>`
+}
+function spaceSky(count=68) {
+  const dots=Array.from({length:count},(_,i)=>{
+    const x=(i*137+31)%700, y=(i*i*17+37*i+19)%350
+    return i%6?`<circle cx="${x}" cy="${y}" r="${.8+i%4*.38}" opacity=".${4+i%6}"/>`:
+      `<path transform="translate(${x} ${y}) scale(${.5+i%5*.21})" d="M0 -9Q0 0 7 0Q0 0 0 9Q0 0 -7 0Q0 0 0 -9" fill="#ffe497"/>`
+  }).join('')
+  return `<svg class="spaceSky" aria-hidden="true" viewBox="0 0 700 350" preserveAspectRatio="xMidYMid slice"><g fill="white">${dots}</g>
+    <g stroke="#f4ceff" stroke-linecap="round"><path d="M279 12l-60 32M560 47l-67 34M119 162l-32 16" opacity=".38"/><path d="M227 40l-8 4m282 33l-8 4m-399 93l-7 4" stroke-width="2.5"/></g></svg>`
+}
+function spaceCover(index) {
+  return `<svg viewBox="0 0 700 360" aria-hidden="true" class="spaceCover">
+    <g transform="translate(531 127) scale(1.6)">${spacePlanet(index,'arrival')}</g>
+    <g stroke-linecap="round" fill="none">
+      <path d="M-60 398Q96 246 275 236" stroke="#ff897e" stroke-width="27" opacity=".26"/>
+      <path d="M-60 398Q96 246 275 236" stroke="#ffbb7d" stroke-width="11" opacity=".9"/>
+      <path d="M-10 394Q112 264 275 248M85 269l38 -16m30 -12 35 -11" stroke="#fff4b6" stroke-width="3" opacity=".8"/>
+    </g>
+    <g transform="translate(360 179) scale(1.23)"><g class="flyBob">${spaceShip('postal')}</g></g>
+    <g fill="#ffe777"><path d="M561 245l5 11 12 1 -9 8 2 12 -10 -6 -11 6 2 -12 -9 -8 12 -1Z"/><circle cx="183" cy="121" r="5"/><circle cx="606" cy="69" r="4"/></g>
+    <path d="M-65 481Q373 208 850 340V500H-65" fill="#706ab9"/>
+    <path d="M-65 495Q411 247 850 355V510H-65Z" fill="#46478b"/>
+    <g transform="translate(591 291) rotate(8)"><path d="M-8 19V-10H8V19M0 -10V-61" stroke="#373461" fill="#373461" stroke-width="5"/><path fill="#ff9572" d="M3 -61H55L45 -48L55 -35H3Z"/><path stroke="#ffe6aa" fill="none" stroke-width="2" d="M10 -55h23v15H10ZM10 -55l12 9 11 -9"/></g></svg>`
+}
+
+// 一个独立存档对应一门课。每次只提交一个答案，切页或刷新不会重复扣心、发邮票。
+const courier = (()=>{
+  const goal=5
+  const storage=()=> 'courier.'+bank.id
+  let log
+  const eligible=q=>q && (q.type==='single'||q.type==='judge') && objective(q) && !caveats[bank.id].has(q.id)
+  const current=()=>byID.get(log.run.ids[log.run.turn])
+  const finished=r=>r.hits===goal||!r.life
+  const number=n=>Number.isSafeInteger(n)&&n>=0
+  function enter() {
+    log=read(storage(),null)
+    if (!log || ![log.wins,log.best,log.record].every(number) || !Array.isArray(log.recent))
+      log={wins:0,best:0,record:0,recent:[],run:null}
+    const r=log.run
+    if (r && (!Array.isArray(r.ids)||r.ids.length<10||!r.ids.every(id=>eligible(byID.get(id)))||
+      ![r.turn,r.score,r.hits,r.life,r.combo,r.target].every(number)||!current()||r.life>3||r.hits>goal||
+      !destinations[r.target]||(r.bonus!==undefined&&(!r.bonus||!Number.isFinite(r.bonus.stop)))||!Array.isArray(r.missed)||!r.missed.every(id=>r.ids.includes(id)))) log.run=null
+    renderGame()
+  }
+  function saveGame() {
+    save(storage(),log)
+  }
+  function start() {
+    if (log.run&&!finished(log.run)) return
+    const candidates=all.filter(eligible)
+    const ids=[],seen=new Set()
+    // 先抽最近没有遇到的题。连击和接星星最多各回一次血。最迟第 5 次命中或第 5 次失误结束，另留一次换题。
+    for (const repeat of [false,true]) {
+      const bag=candidates.filter(q=>log.recent.includes(q.id)===repeat)
+      while (bag.length && ids.length<10) {
+        const q=bag.splice(Math.floor(Math.random()*bag.length),1)[0]
+        if (!seen.has(normal(q.q))) { ids.push(q.id);seen.add(normal(q.q)) }
+      }
+    }
+    if (ids.length<10) return toast('当前题库没有足够的不同题目')
+    log.run={target:log.wins%destinations.length,ids,turn:0,life:3,hits:0,score:0,combo:0,
+      missed:[],boost:false,boostUsed:false,skipped:false,feedback:null}
+    nextView()
+  }
+  function nextView() {
+    log.recent=[current().id,...log.recent.filter(id=>id!==current().id)].slice(0,12)
+    saveGame()
+    renderGame(true)
+  }
+  function answerGame(key) {
+    const r=log.run
+    if (!r||r.feedback||finished(r)) return
+    const q=current()
+    if (!(q.type==='judge'?['对','错']:q.opts.map((_,i)=>letter(i))).includes(key)) return
+    const right=grade(q,key)
+    const before=r.life
+    const added=right?(100+r.combo*20)*(r.boost?2:1):0
+    if (right) {
+      r.hits++
+      r.combo++
+      r.score+=added
+      if (r.combo===3) r.life=Math.min(3,r.life+1)
+    } else {
+      r.life-=r.boost?2:1
+      r.combo=0
+      r.missed.push(q.id)
+    }
+    r.feedback={key,right,added,delta:r.life-before}
+    if (r.boost) r.boostUsed=true
+    r.boost=false
+    if (finished(r)) {
+      if (r.hits===goal) log.wins++
+      r.newBest=r.score>log.best
+      log.best=Math.max(log.best,r.score)
+    }
+    log.record=Math.max(log.record,r.combo)
+    saveGame()
+    playAnswerSound(right)
+    vibrateAnswer(right)
+    renderGame(true)
+  }
+  function advance() {
+    const r=log.run
+    if (!r?.feedback) return
+    r.feedback=null
+    if (!finished(r)) { r.turn++; return nextView() }
+    saveGame()
+    renderGame(true)
+  }
+  function toggleBoost() {
+    const r=log.run
+    if (!r||r.feedback||finished(r)||r.boostUsed||r.life<2) return
+    r.boost=!r.boost
+    saveGame()
+    renderGame(false,'[data-action=spaceBoost]')
+  }
+  function skip() {
+    const r=log.run
+    if (!r||r.feedback||finished(r)||r.skipped) return
+    r.skipped=true
+    r.boost=false
+    r.turn++
+    nextView()
+  }
+  function stamp(i,unlocked,id) {
+    return `<svg class="postStamp" aria-hidden="true" viewBox="0 0 154 132">
+      <rect x="5" y="5" width="144" height="122" rx="9" fill="#fff6dd" stroke="#fff6dd" stroke-width="7" stroke-dasharray="6 5"/>
+      <rect x="11" y="11" width="132" height="110" rx="4" fill="#252951"/>
+      <g fill="#fff5c4"><circle cx="28" cy="38" r="2"/><circle cx="112" cy="93" r="2"/><circle cx="125" cy="54" r="1.7"/>
+      <path d="M34 82l2 8 7 2 -7 2 -2 8 -2 -8 -7 -2 7 -2ZM119 19l2 7 6 2 -6 2 -2 7 -2 -7 -6 -2 6 -2Z"/></g>
+      <g transform="translate(77 65) scale(${i%3===0?.75:.88})">${spacePlanet(i,id+i)}</g>
+      <text x="21" y="32" font-weight="800" font-size="14" fill="#fff6dd">0${i+1}</text>
+      ${unlocked?'<path d="M110 108q7 -5 14 0t14 0m-28 6q7 -5 14 0t14 0" stroke="#fff6dd" stroke-width="2" fill="none"/>':''}
+      </svg>`
+  }
+  function letterFrom(i) {
+    const [name,,,,message]=destinations[i]
+    return `<div class="postLetter">${stamp(i,true,'letter')}<p>${message}</p><b>来自${name}的回信</b></div>`
+  }
+  const stats=()=>`<div class="spaceStats">${[['最高分',log.best],['最长连击',log.record],['成功送达',log.wins]].map(([label,n])=>`<div><b>${n}</b>${label}</div>`).join('')}</div>`
+  function passport() {
+    const n=Math.min(log.wins,destinations.length)
+    return `<section class="panel passport"><div class="spaceLine"><h3>星球邮册</h3><span>${n} / 6 已收集</span></div>
+      <div class="postGrid">${destinations.map(([name],i)=>btn('spaceLetter',
+        stamp(i,i<n,'stamp')+`<span>${name}</span><small>${i<n?'读回信':i===n?'下一站':'待送达'}</small>`,
+        i<n?'collected':i===n?'nextStop':'locked',`data-index="${i}" ${i<n?'':'disabled'}`)).join('')}</div>
+      </section>`
+  }
+  const launch=label=>btn('spaceStart',label+icon('next',20),'spaceLaunch')
+  function lobby() {
+    const i=log.wins%destinations.length
+    return `<section class="spaceScene spaceLobby">${spaceSky()}${spaceCover(i)}
+      <div class="spacePitch"><div class="spaceTarget">第 ${String(log.wins+1).padStart(2,'0')} 趟　/　${destinations[i][0]}</div>
+      <h2>星际快递</h2><p>答对 5 题，帮小猫送一封星际来信。</p>
+      ${launch('开始送信')}</div></section>
+      ${stats()}${passport()}`
+  }
+  const heart=`<svg aria-hidden="true" viewBox="0 0 24 22"><path d="M12 21C9 18 1 13 1 7A6 6 0 0 1 12 4A6 6 0 0 1 23 7Q23 13 12 21Z" fill="currentColor"/><path d="M4 8q0 -3 3 -3" fill="none" stroke="#fff" opacity=".64" stroke-linecap="round" stroke-width="2"/></svg>`
+  const hearts=life=>`<div class="shipLife" aria-label="剩余 ${life} 颗心">${[1,2,3].map(n=>`<span class="${n>life?'empty':''}">${heart}</span>`).join('')}</div>`
+  function flight(r) {
+    const route=[12,27,42,57,72,87]
+    const moving=r.feedback?.right
+    return `<div class="spaceScene flight${r.feedback&&!moving?' hit':''}">${spaceSky(42)}
+      <div class="flightStatus">${hearts(r.life)}<span>${r.combo} 连击</span><b>${r.score} 分</b></div>
+      <div class="flightLane"><div class="flightTrack"></div>
+        ${route.slice(1,5).map((x,j)=>`<i class="${j<r.hits?'lit':''}" style="left:${x}%">${j<r.hits?'✓':j+1}</i>`).join('')}
+        <svg class="flightGoal" viewBox="-88 -68 176 136" aria-hidden="true">${spacePlanet(r.target,'goal')}</svg>
+        <div class="flightCat ${moving?'moving':''}" style="--arrival:${route[r.hits]}%;left:var(--arrival)"><svg viewBox="-160 -110 295 222" aria-hidden="true">${spaceShip('pilot')}</svg></div>
+      </div><div class="spaceLine"><span>飞往${destinations[r.target][0]}</span><span>已答对 ${r.hits} / ${goal}</span></div></div>`
+  }
+  function powers(r) {
+    const locked=r.boostUsed||r.life<2
+    return `<div class="spacePowers">
+      ${btn('spaceSkip',icon('shuffle',16)+(r.skipped?'已换题':'换一题'),'secondary',r.skipped?'disabled':'')}
+      ${btn('spaceBoost',r.boostUsed?'双倍已用':r.boost?'取消双倍':'双倍挑战','secondary',`aria-pressed="${r.boost}" ${locked?'disabled':''}`)}
+      <small aria-live="polite">${r.boost?'答对本题得 '+(200+r.combo*40)+' 分，答错失去 2 颗心':r.combo===2&&r.life<3?'再答对一题，恢复 1 颗心':r.life===1?'还剩最后一颗心，稳住！':r.boostUsed?'连对 3 题可恢复 1 颗心':'双倍挑战仅一次，答错失去 2 颗心'}</small></div>`
+  }
+  // 星星的位置直接由屏幕上的动画决定，切到后台无需计时或结算。
+  function supply(r) {
+    if (r.hits!==2 || !r.feedback.right) return ''
+    const collected=r.bonus!==undefined
+    const prompt=collected?r.bonus.message:motion()?'星星移到金色区时，点一下接住它':'点一下领取星光补给'
+    const track=`<span class="starTrack" aria-hidden="true"><i></i><b>★</b></span>`
+    return btn('spaceCatch',`<span>${esc(prompt)}</span>${track}`,'starSupply',
+      collected?`disabled style="--stop:${Number(r.bonus.stop)}%"`:'')
+  }
+  function catchStar(data,el) {
+    const r=log.run
+    if (r.hits!==2 || !r.feedback?.right || r.bonus) return
+    const track=el.querySelector('.starTrack').getBoundingClientRect()
+    const star=el.querySelector('b').getBoundingClientRect()
+    const stop=(star.left+star.width/2-track.left)/track.width*100
+    const caught=Math.abs(stop-50)<=15
+    const heal=caught && r.life<3
+    const added=caught?100:20
+    r.score+=added
+    if (heal) r.life++
+    const message=(caught?'接住星星！':'拾到星尘')+' +'+added+' 分'+(heal?' · 恢复 1 颗心':'')
+    r.bonus={stop:Math.round(stop*10)/10,message}
+    saveGame()
+    playAnswerSound(true)
+    renderGame(false,'[data-action=spaceNext]')
+    $('#announce').textContent=message
+  }
+  function verdict(q,r) {
+    const {right,added,delta}=r.feedback
+    const title=right?(r.hits===goal?'送达成功':r.combo>1?r.combo+' 连击':'答对了')+'　+'+added+' 分'+(delta===1?' · 恢复 1 颗心':''):
+      (r.life?'失去 '+(-delta)+' 颗心':'能量耗尽')+' · 正确答案 '+q.ans
+    const next=r.hits===goal?'拆开回信':!r.life?'查看战报':'飞往下一题'
+    return `<div class="spaceVerdict ${right?'':'missed'}" tabindex="-1">
+      <div class="spaceLine"><h3>${esc(title)}</h3>${hearts(r.life)}</div>
+      <p>${esc(q.tip)}</p>${supply(r)}
+      <div class="spaceLine">${btn('spaceReview','本题图解','link',`data-id="${q.id}"`)}
+      ${btn('spaceNext',next+icon('next',16),'primary')}</div></div>`
+  }
+  function play(r) {
+    const q=current()
+    return flight(r)+`<section class="panel spaceQuiz">
+      <div class="spaceLine"><small>${esc(q.topic)} · ${q.name}</small><small>第 ${r.turn+1-Number(r.skipped)} 题</small></div>
+      <h3 tabindex="-1" class="spaceStem">${questionHTML(q)}</h3>
+      ${choices(q,r.feedback?.key,!!r.feedback,false,'spaceAnswer')}
+      ${r.feedback?verdict(q,r):powers(r)}</section>`
+  }
+  function results(r) {
+    const win=r.hits===goal
+    const title=win?'快递已签收':'差 '+(goal-r.hits)+' 题送达'
+    const burst=win?`<div class="spaceBurst" aria-hidden="true">${Array.from({length:18},(_,j)=>
+      `<i style="--angle:${20*j}deg;--distance:${105+24*(j%4)}px">✦</i>`).join('')}</div>`:''
+    return `<section class="spaceScene spaceResult">${spaceSky()}${burst}
+      <div><h2 tabindex="-1">${title}</h2><p>${r.score} 分 · ${r.hits} 题答对${r.newBest?' · 新纪录！':''}</p>
+      ${win?letterFrom(r.target):'<p>小猫已回到补给站，带上三颗心再出发。</p>'}
+      <div class="spaceAgain">${launch(win?'送下一封':'再试一次')}${btn('spaceLobby','返回邮局','')}</div></div>
+      </section>${r.missed.length?`<div class="panel spaceMisses"><h3>这几题值得再看一眼</h3>${r.missed.map(id=>btn('spaceReview',
+        `<span>${esc(byID.get(id).q)}</span>${icon('next',18)}`,'',`data-id="${id}"`)).join('')}</div>`:''}${stats()}${passport()}`
+  }
+  function renderGame(focus=false,selector='') {
+    const r=log.run
+    const game=$('#gamePage')
+    const playing=r&&(!finished(r)||r.feedback)
+    game.classList.toggle('inFlight',!!playing)
+    game.innerHTML=`<div class="spaceTools"><h1>${playing?'星际快递':'做题小游戏'}</h1>
+      ${btn('subjects',(bank.id==='ai'?'图形设计':'Vue 3')+icon('swap',15),'secondary')}
+      ${btn('spaceRules','玩法','link')}</div>`+(playing?play(r):r?results(r):lobby())
+    if (selector) game.querySelector(selector)?.focus({preventScroll:true})
+    if (!focus) return
+    const target=game.querySelector(r?.feedback?'.spaceVerdict':playing?'.spaceStem':'h2')
+    target.focus({preventScroll:true})
+    if (!r?.feedback) return window.scrollTo(0,0)
+    const dock=$('#modes').getBoundingClientRect()
+    const bottom=dock.top>innerHeight/2?dock.top:innerHeight
+    const distance=target.getBoundingClientRect().bottom-bottom+22
+    if (distance>0) window.scrollBy({top:distance,behavior:motion()?'smooth':'instant'})
+  }
+  function keyboard(e) {
+    if (!log.run || e.repeat || e.target.closest('input,textarea,button')) return
+    if (e.code==='Space' && log.run.feedback) {
+      const supply=$('#gamePage .starSupply:not(:disabled)')
+      if (supply) { e.preventDefault();supply.click() }
+      return
+    }
+    if (e.key==='Enter' && log.run.feedback) { e.preventDefault();return advance() }
+    if (!/^[a-d1-4]$/i.test(e.key)) return
+    const index=Number(e.key)-1
+    const key=Number.isNaN(index)?e.key.toUpperCase():letter(index)
+    answerGame(current().type==='judge'?({A:'对',B:'错'})[key]:key)
+  }
+  const actions={
+    spaceStart:start,
+    spaceCatch:catchStar,
+    spaceAnswer({key}){answerGame(key)},
+    spaceNext:advance,
+    spaceSkip:skip,
+    spaceBoost:toggleBoost,
+    spaceLobby(){ log.run=null;saveGame();renderGame(true) },
+    spaceLetter({index}){ if (+index<log.wins) showDialog('星球邮册',letterFrom(+index)) },
+    spaceReview({id}){ if (log.run?.missed.includes(id)||log.run?.feedback&&current().id===id) questionFigure(byID.get(id)) },
+    spaceRules(){ showDialog('星际快递 · 玩法',`<div class="spaceRules">
+      <p><b>一封信，五段航程</b>${bank.id==='ai'?'从图形设计单选题中':'从 Vue 单选题和判断题中'}随机抽题。答对 5 题送达，答错扣 1 颗心，3 颗心耗尽就返航。</p>
+      <p><b>连击与补给</b>首题 100 分，连续答对每题多 20 分。连对 3 题恢复 1 颗心，最多 3 颗。答错会中断连击。</p>
+      <p><b>挑准时机</b>每局各有一次换题和双倍挑战。开启双倍后答对本题分数翻倍，答错扣 2 颗心。作答前可取消，换题也会取消双倍。</p>
+      <p><b>接星星</b>累计答对 2 题时出现一次补给。星星中心进入金色区时点击补给条，得 100 分并恢复 1 颗心。没接到也有 20 分，直接去下一题可以跳过。开启减弱动态效果时星星会停在中间。</p>
+      <p><b>收集六枚邮票</b>送达后解锁目的地邮票和回信，集齐后可以循环挑战最高分。切换题库或离开页面会保留本局。游戏单独记分，不改动错题本和套卷。</p>
+      </div>`) }
+  }
+  return {enter,actions,keyboard}
+})()
+
 /* Lucide · https://github.com/lucide-icons/lucide
 ISC License
 
@@ -2930,7 +3458,7 @@ SOFTWARE.
 */
 // Practice mounts one question. Other decks track the current row while scrolling.
 const reviewing = () => mode === 'wrong'
-const continuous = () => mode !== 'schedule' && mode !== 'knowledge'
+const continuous = () => !['schedule','knowledge','game'].includes(mode)
 const shownAnswers = new Set()
 let readingRows = [], readingFrame = 0, bookmarkTimer = 0
 function readingOrder() {
@@ -3389,6 +3917,7 @@ const knowledgeActions = {
 
 const $ = selector => document.querySelector(selector)
 const icons = {
+  game:'M8 5h8q4 0 5 6l1 6q0 4-3 3l-4-4H9l-4 4q-3 1-3-3l1-6q1-6 5-6ZM6 11h4m-2-2v4m7-1h.1m2.8-2h.1',
   calendar:'M5 5h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5',
   exam:'M5 3h10l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm9 0v5h5M8 11h5m-5 4 2 2 5-5',
   target:'M21 12a9 9 0 1 1-9-9m0 5a4 4 0 1 0 4 4m-4 0 6-6m-1-3v4h4',
@@ -3468,7 +3997,7 @@ if (prefs.feedbackVersion!==2) {
   Object.assign(prefs,{feedbackVersion:2, instant:true, autoNext:true})
   save('prefs',prefs)
 }
-const modes = {schedule:'考试时间', practice:'刷题练习', cards:'背题', knowledge:'知识点', wrong:'错题本', exam:'出套卷'}
+const modes = {schedule:'考试时间', practice:'刷题练习', cards:'背题', knowledge:'知识点', wrong:'错题本', exam:'出套卷', game:'小游戏'}
 const empty = () => ({answers:{}, checked:{}, wrong:{}, memory:{}, positions:{}, shuffled:{}, orders:{}})
 let bank, all, db, byID, mode, item, pool, deck, review
 let onlyAgain = false, topic = '', cardSource = ''
@@ -3567,7 +4096,7 @@ function changeMode(nextMode, id, again=false, selectedTopic='', source='') {
   onlyAgain = again
   topic = all.some(q=>q.topic===selectedTopic) ? selectedTopic : ''
   cardSource = cardMode() && source==='wrong' ? 'wrong' : ''
-  // 浏览考试时间和知识点不覆盖答题进度。
+  // 浏览考试时间、知识点和小游戏不覆盖答题进度。
   if (!continuous()) {
     pool = deck = []
     item = null
@@ -3658,7 +4187,9 @@ function renderPage() {
   if (!continuous() || !item) clearReading()
   document.title = home?'考试时间 · 期末练习题':modes[mode]+' · '+bank.title
   $('#schedulePage').hidden = !home
-  $('#studyPage').hidden = home
+  $('#studyPage').hidden = home || mode==='game'
+  $('#gamePage').hidden = mode!=='game'
+  if (mode!=='game') $('#gamePage').replaceChildren()
   $('#knowledgePage').hidden = !guide
   $('#workspace').hidden = $('#hints').hidden = guide
   const nav=$('#modes')
@@ -3690,6 +4221,11 @@ function renderPage() {
   }
   $('#schedulePage').replaceChildren()
   updateCountdown()
+  if (mode==='game') {
+    $('#question').replaceChildren()
+    $('#board').replaceChildren()
+    return courier.enter()
+  }
   if (guide) {
     $('#question').replaceChildren()
     $('#board').replaceChildren()
@@ -3711,7 +4247,8 @@ function renderPage() {
         btn('home','返回练习','link'))
   }
   if (inExam() && !item) {
-    $('#question').innerHTML = examOptions(25)
+    $('#question').innerHTML = examOptions(25) + btn('openGame',
+      `<svg aria-hidden="true" viewBox="-150 -110 290 220">${spaceShip('invite')}</svg><span><b>做题小游戏 · 星际快递</b><small>答对 5 题，收集星球邮票</small></span>${icon('next',20)}`,'spaceInvite')
     $('#board').innerHTML = $('#hints').innerHTML = ''
     return
   }
@@ -3741,7 +4278,7 @@ function tapControl(action, content, cls, attrs='') {
   return `<label class="tapControl ${cls}"><input type="checkbox" role="button" class="tapInput"
     ${prefs.vibration?'switch':''} data-action="${action}" ${attrs}>${content}</label>`
 }
-function choices(q, v, show, staticOnly=false) {
+function choices(q, v, show, staticOnly=false, action='choose') {
   const letters = q.type === 'judge' ? ['对','错'] : q.opts.map((_,i)=>letter(i))
   return `<div class="choices ${q.type}">` + letters.map((key,i) => {
     const selected = v?.includes(key)
@@ -3753,7 +4290,7 @@ function choices(q, v, show, staticOnly=false) {
       (correct||selected ? icon(show&& !correct?'close':'yes',20) : '')
     if (staticOnly) return `<div class="option ${style}">${content}</div>`
     const control = nativeTap && !show && practiceNow() && q.type!=='multi' ? tapControl : btn
-    return control('choose',content,'option '+style,`data-key="${key}" aria-pressed="${!!selected}" ${show?'disabled':''}`)
+    return control(action,content,'option '+style,`data-key="${key}" aria-pressed="${!!selected}" ${show?'disabled':''}`)
   }).join('') + '</div>'
 }
 function fields(q, v, locked) {
@@ -4222,6 +4759,8 @@ function playIntro() {
 }
 
 const actions = {
+  ...courier.actions,
+  openGame(){ changeMode('game') },
   ...knowledgeActions,
   courseShortcut(data){ loadBank(data.courseId,data.kind) },
   enterCourse(data){ loadBank(data.bank) },
@@ -4238,14 +4777,14 @@ const actions = {
   mode(data){
     if (data.mode===mode) {
       if (cardMode() && (onlyAgain||topic||cardSource)) changeMode('cards')
-      else if (mode==='knowledge') window.scrollTo(0,0)
+      else if (mode==='knowledge'||mode==='game') window.scrollTo(0,0)
       else if (continuous()) actions.readingTop()
       return
     }
     changeMode(data.mode)
   },
   subjects(){ subjects() },
-  bank(data){ modal.close(); if (bank.id!==data.bank) loadBank(data.bank,mode==='knowledge'?'knowledge':inExam()?'exam':cardMode()?'cards':'') },
+  bank(data){ modal.close(); if (bank.id!==data.bank) loadBank(data.bank,mode==='game'?'game':mode==='knowledge'?'knowledge':inExam()?'exam':cardMode()?'cards':'') },
   examLength(data,el){ el.closest('.examOptions').outerHTML=examOptions(+data.length) },
   startExam(data){ startExam(+data.length) },
   examNew, examFinish, examSubmit,
@@ -4419,6 +4958,7 @@ document.addEventListener('keydown', e => {
     }
     return
   }
+  if (mode==='game') return courier.keyboard(e)
   if (!item || e.repeat) return
   if (e.key==='ArrowLeft' || e.key==='ArrowRight') {
     e.preventDefault()

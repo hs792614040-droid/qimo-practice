@@ -1,6 +1,6 @@
 // Practice mounts one question. Other decks track the current row while scrolling.
 const reviewing = () => mode === 'wrong'
-const continuous = () => mode !== 'schedule' && mode !== 'knowledge'
+const continuous = () => !['schedule','knowledge','game'].includes(mode)
 const shownAnswers = new Set()
 let readingRows = [], readingFrame = 0, bookmarkTimer = 0
 function readingOrder() {
