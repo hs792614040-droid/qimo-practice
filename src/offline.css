@@ -1,0 +1,6 @@
+#offlinePanel{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-block:1px solid var(--line)}
+#offlinePanel b{font-size:15px;font-weight:600}
+#offlinePanel small{display:block;color:var(--soft);font-size:13px;line-height:1.55}
+#offlinePanel button{flex:none;min-height:44px}
+.utilities .updateAvailable{position:relative}
+.utilities .updateAvailable::after{content:'';position:absolute;right:1px;top:1px;width:9px;height:9px;border-radius:50%;background:var(--green);box-shadow:0 0 0 2px var(--page)}

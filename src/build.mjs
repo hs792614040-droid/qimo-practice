@@ -2,6 +2,8 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 
+import {createHash} from 'node:crypto'
+
 const src = dirname(fileURLToPath(import.meta.url))
 const read = name => readFileSync(join(src, name), 'utf8')
 const topics = JSON.parse(read('topics.json'))
@@ -97,17 +99,18 @@ const banks = {
 const webp = name => 'data:image/webp;base64,' + readFileSync(join(src,name+'.webp')).toString('base64')
 const source = read('template.html')
   .replace('<!-- WALLPAPER -->', () => read('wallpaper.svg').trim())
-  .replace('/* CSS */', () => read('style.css') + '\n' + read('glass.css') + '\n' + read('knowledge.css') + '\n' + read('diagram.css') + '\n' + read('game.css'))
+  .replace('/* CSS */', () => read('style.css') + '\n' + read('glass.css') + '\n' + read('knowledge.css') + '\n' + read('diagram.css') + '\n' + read('game.css') + '\n' + ['sprint','reader-extra','exam-extra','offline'].map(name=>read(name+'.css')).join('\n'))
   .replace('/* INTRO */', () => read('intro.js'))
-  .replace('/* BACKUP */', () => read('backup.js'))
+  .replace('/* BACKUP */', () => read('backup.js') + '\n' + read('offline.js'))
   .replace('/* VISUALS */', () => read('visuals.js'))
   .replace('/* QUESTION_ART */', () => read('examples.js') + '\n' + read('question-art.js'))
   .replace('/* EXAM */', () => read('exam.js') + '\n' + read('space-art.js') + '\n' + read('game.js'))
-  .replace('/* APP */', () => '/* Lucide · https://github.com/lucide-icons/lucide\n' + read('lucide-LICENSE.txt') + '\n*/\n' + read('reader.js') + '\n' + read('knowledge.js') + '\n' + read('navigation.js') + '\n' + read('app.js'))
+  .replace('/* APP */', () => '/* Lucide · https://github.com/lucide-icons/lucide\n' + read('lucide-LICENSE.txt') + '\n*/\n' + read('reader.js') + '\n' + read('knowledge.js') + '\n' + read('navigation.js') + '\n' + read('sprint.js') + '\n' + read('app.js'))
   .replace('/* BANKS */', () => JSON.stringify(banks).replaceAll('<','\\u003c'))
   .replace('STUDY_VIEWS', () => webp('study-views'))
   .replace('STUDY_ATLAS', () => webp('study-atlas'))
 const filename = '期末练习题.html'
 const total = Object.values(banks).flatMap(b => b.sections).flatMap(s => s.items).length
-writeFileSync(join(src, '..', filename), source)
+const version = createHash('sha256').update(source).digest('hex').slice(0,16)
+writeFileSync(join(src, '..', filename), source.replace('QIMO_VERSION',version))
 console.log(filename, total, '题', Math.ceil(Buffer.byteLength(source) / 1024), 'KiB')

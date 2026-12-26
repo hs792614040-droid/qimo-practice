@@ -26,15 +26,29 @@ function parseBackup(text) {
     keys.every(key => Object.hasOwn(value,key))
   const verify = ok => { if (!ok) throw Error('备份格式不匹配') }
   verify(exact(data,['format','version','exportedAt','active','banks']))
-  verify(data.format === 'shiti-progress' && [1,2].includes(data.version) && ids.includes(data.active))
+  verify(data.format === 'shiti-progress' && [1,2,3].includes(data.version) && ids.includes(data.active))
   verify(typeof data.exportedAt === 'string' && new Date(data.exportedAt).toISOString() === data.exportedAt)
   verify(exact(data.banks,ids))
   for (const id of ids) {
     const saved = data.banks[id]
     const questions = new Map(getQuestions(BANKS[id]).map(q => [q.id,q]))
-    verify(exact(saved,data.version===1?progressKeys:[...progressKeys,'exam']) && progressKeys.every(key => record(saved[key])))
-    if (data.version===2 && saved.exam!==null) {
-      verify(exact(saved.exam,['ids','answers','submitted','current']) && validExam(saved.exam,questions))
+    const keys = data.version===1?progressKeys:[...progressKeys,'exam']
+    if (data.version===3) keys.push('mistakes','resume')
+    verify(exact(saved,keys) && progressKeys.every(key => record(saved[key])))
+    if (data.version>=2 && saved.exam!==null) {
+      verify(validExam(saved.exam,questions))
+    }
+    if(data.version===3){
+      verify(record(saved.mistakes))
+      for(const [key,entry] of Object.entries(saved.mistakes)){
+        const q=questions.get(key)
+        verify(q && objective(q) && exact(entry,['count','streak','last']))
+        verify(Number.isSafeInteger(entry.count) && entry.count>0 && [0,1,2].includes(entry.streak))
+        verify(Number.isSafeInteger(entry.last) && entry.last>=0 && !!saved.wrong[key]===(entry.streak<2))
+      }
+      const r=saved.resume
+      verify(exact(r,['mode','topic','cardSource']) && ['practice','cards','exam'].includes(r.mode))
+      verify(['','wrong','short'].includes(r.cardSource) && (!r.topic || [...questions.values()].some(q=>q.topic===r.topic)) && typeof r.topic==='string')
     }
     for (const [key,value] of Object.entries(saved.answers)) {
       verify(validBackupAnswer(questions.get(key),value))
@@ -66,14 +80,18 @@ function backupError(title,detail) {
 
 function exportProgress() {
   try {
+    flushReading()
     const banks = {}
     for (const id of Object.keys(BANKS)) {
       const saved = id === bank.id ? db : read(id,{})
       banks[id] = Object.fromEntries(progressKeys.map(key => [key,saved[key] ?? {}]))
       banks[id].exam = saved.exam || null
+      banks[id].mistakes = saved.mistakes || {}
+      banks[id].resume = {mode:['cards','exam'].includes(saved.mode)?saved.mode:'practice',topic:saved.topic||'',
+        cardSource:['wrong','short'].includes(saved.cardSource)?saved.cardSource:''}
     }
     const now = new Date()
-    const text = JSON.stringify({format:'shiti-progress',version:2,exportedAt:now.toISOString(),active:bank.id,banks})
+    const text = JSON.stringify({format:'shiti-progress',version:3,exportedAt:now.toISOString(),active:bank.id,banks})
     const file = new Blob([text],{type:'application/json'})
     if (file.size > backupLimit) return backupError('无法导出进度','备份超过 1 MB，请检查作答内容是否过长。')
     try { parseBackup(text) } catch {
@@ -121,7 +139,7 @@ function pickProgress() {
       }).join('')
       const time = new Date(data.exportedAt).toLocaleString('zh-CN')
       showDialog('恢复两科进度？',`<p>备份时间 ${esc(time)}</p>${rows}
-        <p class="muted">恢复会覆盖本机两科的作答、错题、背题记录${data.version===2?'和当前套卷':''}，无法撤销。练习设置保持不变。</p>
+        <p class="muted">恢复会覆盖本机两科的作答、错题、背题记录${data.version>=2?'和当前套卷':''}，无法撤销。练习设置保持不变。</p>
         <div class="dialogButtons">${btn('close','取消','secondary')}${btn('restoreProgress','确认恢复','primary')}</div>`)
       backupPreviews.set(modal.querySelector('[data-action="restoreProgress"]'),data)
       $('#modalTitle').focus()
@@ -143,13 +161,16 @@ function restoreProgress() {
   backupPreviews.delete(button)
   const undo = []
   try {
-    const changes = Object.keys(BANKS).map(id => [id,{...empty(),exam:read(id,{}).exam,...data.banks[id]}])
+    const changes = Object.keys(BANKS).map(id => {
+      const {resume,...saved}=data.banks[id]
+      return [id,{...empty(),exam:read(id,{}).exam,...saved,...resume}]
+    })
     changes.push(['active',data.active])
     for (const [key,value] of changes) {
       const raw = localStorage.getItem('shiti.' + key)
       const oldCache = cache.get(key)
       const previous = key === bank.id ? db : read(key,{})
-      if (!save(key,value)) {
+      if (!save(key,value,true)) {
         if (oldCache === undefined) cache.delete(key)
         else cache.set(key,oldCache)
         throw Error('写入失败')
@@ -174,5 +195,6 @@ function restoreProgress() {
   }
   modal.close()
   loadBank(data.active)
+  refreshExamTimer()
   toast('已恢复两科进度')
 }

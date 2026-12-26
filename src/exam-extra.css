@@ -1,0 +1,48 @@
+/* Timed papers and the review marker share the same sticky tools as the reader. */
+.mockTools{gap:12px;font-variant-numeric:tabular-nums}
+.mockTools strong,.mockTools button,.flagList,.examFlag,.flagJump,.examTarget,.mockKinds button{display:flex;align-items:center;gap:6px}
+.mockTools strong{color:var(--green);font-weight:650;white-space:nowrap}
+.mockTools button,.examFlag,.flagList{min-height:44px;color:var(--soft);font-weight:570;font-size:14px}
+.mockTools .flagList{margin-left:auto}
+.mockTools .paperFocus{min-width:44px;justify-content:center;padding-left:6px}
+#examFlagCount{display:grid;place-items:center;min-width:21px;height:21px;padding-inline:4px;font-size:12px;border-radius:20px;background:var(--bubble);color:var(--dark)}
+.focusStudy .mockTools .paperFocus{display:none}
+#mockClock{font-size:17px;letter-spacing:.02em}
+#mockClock.urgent{color:var(--bad)}
+.mockKinds{margin:20px 0 10px;border-radius:22px;padding:4px}
+.mockKinds button{border-radius:20px;font-size:14px;min-height:42px}
+.examTarget{width:100%;justify-content:flex-start;padding:0 14px;min-height:46px;background:var(--glass);border:1px solid var(--edge);border-radius:16px;font-size:14px;color:var(--text)}
+.examTarget span{margin-left:auto;color:var(--soft);font-size:13px}
+.examTarget[aria-pressed=true]{color:var(--green);background:var(--pastel);border-color:var(--outline);font-weight:630}
+.examOptions .paperRules{margin-top:14px;line-height:1.7}
+.paperRow .examFlag{margin:6px 0 -10px auto;position:relative;padding:0 10px}
+.examFlagNote,.examFlag[aria-pressed=true],.examAuto{color:var(--green);font-weight:620}
+.examFlag[aria-pressed=true] svg{fill:currentColor}
+.examFlagNote{font-size:14px;margin-top:12px}
+.cell.examFlagged{position:relative}
+.cell.examFlagged:after{content:"";position:absolute;inset:2px 2px auto auto;width:8px;height:8px;border-radius:50%;background:#ed8615;box-shadow:0 0 0 1.5px var(--card)}
+.flagJump{gap:12px;text-align:left;justify-content:flex-start;padding:12px 0;min-height:48px;width:100%;color:var(--text);line-height:1.55;overflow-wrap:anywhere}
+.flagJump+.flagJump{border-top:1px solid var(--line)}
+.flagJump svg{flex:none;margin-left:auto}
+.flagJump b{color:var(--green);min-width:2ch}
+.examReport .metric{gap:8px;font-variant-numeric:tabular-nums}
+.examReport .metric small{font-size:13px;min-width:65px;text-align:right}
+.examReport .retryExam{width:100%;gap:6px;margin-top:12px}
+.examReport .retryExam+.dialogButtons{margin-top:10px}
+@media(max-width:500px){
+  .mockTools{gap:8px}
+  .mockTools button,.mockTools strong,.examFlag,.flagList{font-size:13px;gap:4px}
+  .mockKinds button{font-size:13px}
+  .examReport .metric{font-size:13px;gap:4px}
+  .examReport .metric small{min-width:56px;font-size:12px}
+}
+@media(max-width:375px){
+  .mockKinds svg,.examReport .metric .track{display:none}
+  .examReport .metric b{margin-left:auto}
+  .mockTools{gap:8px}
+  .mockTools .paperFocus{padding:0}
+  .mockKinds button{font-size:12px}
+}
+@media(max-width:350px){
+  .mockTools .paperFocus svg{display:none}
+}

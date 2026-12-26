@@ -1,0 +1,75 @@
+/* The mode picker and reading controls share the existing sticky toolbar. */
+.readScope:has(.readSegment){gap:8px}
+.readSegment,.readTools{display:flex;align-items:center}
+.readSegment{height:36px;padding:3px;gap:1px;background:var(--inner);border:1px solid var(--line);border-radius:15px;box-shadow:inset 0 1px 3px var(--inner)}
+.readSegment button,.readScope .readSegment .quickShort{color:var(--soft);font-size:14px;min-height:0;height:42px;position:relative;padding:0 16px;white-space:nowrap;font-weight:540}
+.readScope .readSegment button::before{content:"";position:absolute;inset:6px 0;border-radius:11px;z-index:-1;background:transparent}
+.readScope .readSegment button{isolation:isolate}
+.readScope .readSegment button[aria-pressed=true]{color:var(--lens-ink);font-weight:690}
+.readScope .readSegment button[aria-pressed=true]::before{background:var(--bubble);border:1px solid var(--rim);box-shadow:var(--lift)}
+.readTools{gap:5px}
+.readTools button{height:44px;padding:0 8px;gap:5px;color:var(--soft);font-weight:540;font-size:13px;white-space:nowrap}
+.readTools button[aria-pressed=true],.readTools button:hover{color:var(--green)}
+.readTools button[aria-pressed=true] svg{stroke-width:2.5}
+.readTools button svg{flex:none}
+.readRow.isFolded>:not(.readMeta,.stem),.readRow:not(.isFolded) .foldOne{display:none}
+.readRow.isFolded{padding-block:10px}
+.isFolded .stem{margin:0}
+.isFolded .stem h3{font-size:var(--size);white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:var(--soft);font-weight:500}
+.foldOne{flex:none;margin-left:auto;color:var(--green);font-size:13px;gap:1px;min-height:38px}
+.readRow .right,.readRow .right .optionText{font-weight:660}
+.shortCue{padding-top:2px}
+.cueKeys{display:flex;gap:5px 7px;flex-wrap:wrap;margin:9px 0}
+.cueKeys b{font-size:.9em;line-height:1.5;padding:3px 9px;border-radius:9px;color:var(--answer);background:var(--mint);overflow-wrap:anywhere}
+.cueSummary{line-height:1.6;color:var(--text);font-size:var(--size)}
+.readRow .explanation li mark,.quickAnswer mark,.cueSummary mark{font-weight:680;color:var(--answer);background:linear-gradient(transparent 76%,var(--mint) 76%)}
+.fastRow{padding-block:13px}
+.fastRow .readMeta{min-height:24px}
+.fastRow .readMarks{margin-top:6px}
+.quickAnswer{font-size:var(--size);line-height:1.6;font-weight:620;color:var(--ink);overflow-wrap:anywhere}
+.quickAnswer>div{display:flex;gap:10px;align-items:baseline;padding:6px 12px;background:var(--mint);border-radius:12px}
+.quickAnswer>div+div{margin-top:4px}
+.quickAnswer>div>b{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;min-height:1.7em;align-self:flex-start;flex:none;background:var(--solid);color:white;border-radius:50%;font-size:.9em}
+ol.quickAnswer{margin:0;padding-left:1.5em}
+ol.quickAnswer li{padding:2px 0;font-weight:520}
+ol.quickAnswer li::marker{color:var(--green);font-weight:650}
+#readPlayback{display:flex;align-items:center;position:fixed;bottom:calc(var(--nav) + 12px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:15;background:var(--veil);backdrop-filter:var(--lens);-webkit-backdrop-filter:var(--lens);box-shadow:var(--float);border:1px solid var(--rim);border-radius:30px;padding:4px;gap:3px}
+#readPlayback:not([hidden])~#toast{bottom:calc(var(--nav) + 72px + env(safe-area-inset-bottom))}
+#readPlayback button{min-width:43px;min-height:42px;padding-inline:8px;white-space:nowrap;border-radius:22px;font-size:14px;color:var(--soft);font-weight:580}
+#readPlayback button[data-speed][aria-pressed=true]{background:var(--solid);color:white}
+#readPlayback button:last-child{color:var(--green);padding-inline:10px;gap:4px}
+#studyFocusBar{position:sticky;top:0;z-index:15;height:var(--barHeight);padding:env(safe-area-inset-top) max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;color:var(--text);background:var(--veil);font-size:14px;gap:10px}
+#studyFocusBar b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#studyFocusBar button{flex:none;color:var(--green);min-height:42px}
+html.focusStudy{--bar:42px;--barHeight:calc(42px + env(safe-area-inset-top));--nav:0px}
+.focusStudy body>header,.focusStudy #studyPage>.hero,.focusStudy #examGame,.focusStudy body[data-mode=cards] #board,.focusStudy [data-action=readerFocus].readTool{display:none}
+.focusStudy body[data-mode=cards] #workspace.reading{display:block;max-width:840px;margin-inline:auto}
+.focusStudy body main.wrap{padding-block:2px calc(62px + env(safe-area-inset-bottom))}
+.focusStudy body main.wrap #workspace{margin-top:0}
+@media(prefers-reduced-motion:no-preference){
+  .readSegment button::before{transition:background-color .22s var(--ease),box-shadow .22s var(--ease)}
+}
+@media(max-width:1100px){
+  .readSegment button,.readScope .readSegment .quickShort{padding-inline:12px}
+  .readTools{gap:2px}
+}
+@media(min-width:941px) and (max-width:1030px),(max-width:655px){
+  .readTools button span{display:none}
+  .readTools button{width:42px;padding:0}
+}
+@media(max-width:430px){
+  .readSegment button,.readScope .readSegment .quickShort{font-size:13px;padding-inline:10px}
+  .readTools button{width:37px}
+  .shortCue{gap:6px}
+}
+@media(max-width:375px){
+  .readSegment button,.readScope .readSegment .quickShort{padding-inline:7px}
+  .readTools{gap:0}
+  .readTools button{width:34px}
+  .readScope:has(.readSegment){gap:1px}
+  .isFolded .readMeta{gap:6px}
+}
+@media(max-width:330px){
+  .readTools button{width:31px}
+  .readSegment button,.readScope .readSegment .quickShort{padding-inline:6px}
+}
