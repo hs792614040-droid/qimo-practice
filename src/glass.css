@@ -415,3 +415,59 @@ button:not(#intro){transition:background-color .32s var(--ease),border-color .32
   :root,:root[data-course][data-theme]{--glass:var(--card);--dense:var(--card);--tint:var(--light);--veil:var(--page);--dock:var(--card);--bubble:var(--mint);--lens:none}
   .wallpaper{display:none}
 }
+
+.scheduleHeading{flex-wrap:wrap;gap:8px 16px}
+.beijingClock{display:flex;align-items:baseline;gap:2px 12px;flex-wrap:wrap;margin-left:auto;justify-content:flex-end;white-space:nowrap}
+.beijingClock time{font-size:15px;font-weight:580;color:var(--ink);font-variant-numeric:tabular-nums;word-spacing:.14em}
+.readScope .quickShort,.readMarks .quickNext{color:var(--green);font-weight:650;font-size:14px;gap:4px;min-height:44px;position:relative}
+.readScope .quickShort{padding-inline:13px;isolation:isolate}
+.quickShort::before{content:"";position:absolute;inset:5px 0;border-radius:30px;background:color-mix(in srgb,var(--green) 10%,transparent);z-index:-1}
+.readMarks .quickNext{margin-right:auto}
+.shortCue{display:flex;align-items:baseline;gap:10px;line-height:1.58;font-size:var(--size);font-weight:550;color:var(--text)}
+.shortCue strong{display:inline-flex;align-items:center;gap:3px;flex:none;color:var(--answer);font-size:.92em}
+@media(max-width:600px){
+  .scheduleHeading{align-items:center}
+  .beijingClock{flex-direction:column;align-items:flex-end}
+  .beijingClock time{font-size:13px}
+}
+@media(max-width:430px){
+  .readScope .quickShort{padding-inline:9px;font-size:13px}
+  .readScope:has(.quickShort){gap:4px;font-size:13px}
+  .readMarks:has(.quickNext){gap:6px}
+  .readMarks:has(.quickNext) button{font-size:13px;padding-inline:8px}
+  .readMarks:has(.quickNext) .quickNext{padding-left:0}
+}
+@media(max-width:360px){
+  .readScope:has(.quickShort) b svg,.readMarks:has(.quickNext) .readMark svg{display:none}
+}
+/* Tablet portrait: keep the course scenes wide and stack the two courses. */
+@media(min-width:761px) and (max-width:940px) and (orientation:portrait){
+  .topbar.wrap{max-width:none;width:min(790px,calc(100% - 44px))}
+  .utilities .tool,.utilities .topicTool{height:44px}
+  #modes button{font-size:14px;gap:6px}
+  .examSlot{display:block;--inset:24px}
+  .slotHeading{min-height:clamp(180px,19vh,236px);border-radius:calc(var(--radius) - 1px) calc(var(--radius) - 1px) 0 0}
+  .slotHeading::before{background-position:80% var(--sceneY);background-size:auto 203%}
+  .slotHeading h2{font-size:25px}
+  .slotTime{font-size:27px}
+  .slotBody{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto;gap:22px;align-items:center}
+  .slotFooter{border:0;padding-block:23px}
+  .slotRemaining b{font-size:26px}
+  .slotProgress{margin-right:8px}
+  .slotGrid{gap:22px}
+}
+@media(min-width:941px) and (max-width:1230px) and (orientation:landscape) and (min-height:600px){
+  .wrap{width:calc(100% - 56px);max-width:1130px}
+  .topbar.wrap{width:calc(100% - 36px)}
+  .utilities [data-action=search]{width:clamp(150px,15vw,182px)}
+  .utilities{gap:8px}
+  #workspace.reading{grid-template-columns:minmax(0,1fr) clamp(235px,24vw,278px);gap:18px}
+  .reading #board{padding:18px}
+  .reading #board .cell{height:40px}
+  .slotHeading{min-height:clamp(180px,25vh,218px)}
+}
+@media(min-width:761px) and (max-width:1230px) and (any-pointer:coarse){
+  .readBar button,.readMarks button,.readOutline button,.switchBank,.diagramLink{min-height:44px}
+  .hero .switchBank{padding-inline:16px}
+  main.wrap{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+}

@@ -30,6 +30,7 @@ const icons = {
   bulb:'M9 18c0-4-4-4-4-9a7 7 0 1 1 14 0c0 5-4 5-4 9ZM10 22h4M12 18v-6L9.5 9.5m2.5 2.5 2.5-2.5',
   report:'M6 4h3m6 0h3a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2M9 2h6v4H9zM8 13l3 3 5-6',
   check:'M22 12A10 10 0 1 1 2 12a10 10 0 1 1 20 0ZM8 12l3 3 5-6',
+  bolt:'M13 2 4 14h7l-1 8 10-13h-8z',
   keyboard:'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2ZM6 9h.1M10 9h.1M14 9h.1M18 9h.1M6 12h.1M10 12h.1M14 12h.1M18 12h.1M8 15h8',
   play:'M7 4v16l13-8Z'
 }
@@ -149,7 +150,7 @@ function getQuestions(b) {
     fields:s.key === 'fill' ? q.ans.split('；') : undefined
   })))
 }
-function loadBank(id, initialMode='') {
+function loadBank(id, initialMode='', source='') {
   flushReading()
   bank = BANKS[id]
   save('active', id)
@@ -160,12 +161,13 @@ function loadBank(id, initialMode='') {
   updateTheme()
   $('#subject').textContent = bank.title
   $('#meta').innerHTML = `<span>${icon('book')}${bank.id==='ai'?'<span class="appName">Illustrator ·</span>':''}${bank.scope}</span><span>${icon('layers')}共 ${all.length} 题</span><span>${icon('grid')}${bank.sections.length} 种题型</span>`
-  if (initialMode) return changeMode(initialMode)
+  if (initialMode) return changeMode(initialMode,null,false,'',source)
   if (db.mode==='exam') return changeMode('exam')
   const resume = db.mode==='cards'?'cards':'practice'
   changeMode(resume, null, false, db.topic, db.cardSource)
 }
 function scopedQuestions() {
+  if (cardSource==='short') return all.filter(q=>q.type==='short')
   const wrongOnly = mode==='wrong' || cardSource==='wrong'
   return all.filter(q=>(!topic||q.topic===topic) && (!wrongOnly||db.wrong[q.id]))
 }
@@ -178,7 +180,7 @@ function changeMode(nextMode, id, again=false, selectedTopic='', source='') {
   if (leavingOverview || !continuous() || $('#workspace').classList.contains('reading')) window.scrollTo(0,0)
   onlyAgain = again
   topic = all.some(q=>q.topic===selectedTopic) ? selectedTopic : ''
-  cardSource = cardMode() && source==='wrong' ? 'wrong' : ''
+  cardSource = cardMode() && ['wrong','short'].includes(source) ? source : ''
   // 浏览考试时间、知识点和小游戏不覆盖答题进度。
   if (!continuous()) {
     pool = deck = []
@@ -309,9 +311,10 @@ function renderPage() {
     tabs.innerHTML = examHeader()
   } else if (!item || (!sectioned() && !reviewing())) {
     tabs.className = 'collection'
-    const caption = onlyAgain?'待复习':cardSource?'背错题':topic||modes[mode]
-    const back = onlyAgain && cardSource?'返回背错题':onlyAgain && topic?'回到考点':mode==='wrong'?'返回练习':'返回全卷'
-    tabs.innerHTML = `<b>${icon(topic?'target':mode)}${esc(caption)} · ${pool.length} 题</b>` +
+    const quick=cardSource==='short'
+    const caption = quick?(onlyAgain?'简答待复习':'简答速背'):onlyAgain?'待复习':cardSource?'背错题':topic||modes[mode]
+    const back = quick?(onlyAgain?'返回速背':'全部题型'):onlyAgain && cardSource?'返回背错题':onlyAgain && topic?'回到考点':mode==='wrong'?'返回练习':'返回全卷'
+    tabs.innerHTML = `<b>${icon(quick?'bolt':topic?'target':mode)}${esc(caption)} · ${pool.length} 题</b>` +
       (topic||onlyAgain||cardSource ? btn('whole',icon('prev',15)+back,'link') :
         btn('home','返回练习','link'))
   }
@@ -498,9 +501,13 @@ function updateCountdown() {
   clearTimeout(countdownTimer)
   const now=Date.now()
   if (mode==='schedule') {
+    const clock=$('#beijingNow')
+    const stamp=new Date(now+8*3600000).toISOString().slice(0,19)
+    clock.dateTime=stamp+'+08:00'
+    clock.textContent=stamp.slice(0,4)+'年'+stamp.slice(5,7)+'月'+stamp.slice(8,10)+'日 '+stamp.slice(11)
     timetable.forEach(slot=>paintClock($('#schedulePage [data-slot="'+slot.id+'"]'),slot,now))
   } else paintClock($('.examTicker'),timetable.find(slot=>slot.id===bank.id),now)
-  if (!document.hidden && timetable.some(slot=>now<slot.ends)) {
+  if (!document.hidden && (mode==='schedule'||timetable.some(slot=>now<slot.ends))) {
     countdownTimer=setTimeout(updateCountdown,1000-now%1000)
   }
 }
@@ -539,7 +546,7 @@ function renderSchedule() {
     </article>`
   }).join('')
   $('#schedulePage').innerHTML=`<div class="scheduleHeading"><h1 id="scheduleTitle">考试时间</h1>
-    <span>北京时间 · UTC+8</span></div><div class="slotGrid">${cards}</div>`
+    <div class="beijingClock"><span>北京时间 · UTC+8</span><time id="beijingNow" role="timer" aria-live="off"></time></div></div><div class="slotGrid">${cards}</div>`
 }
 function score() {
   const questions = deck.filter(objective)
@@ -591,7 +598,7 @@ function cardReport() {
   const count = key => scope.filter(q=>db.memory[q.id]===key).length
   const known = count('known'), again = count('again')
   const next = scope.find(q => !db.memory[q.id])
-  const name = cardSource?modes[cardSource]:topic
+  const name = cardSource==='short'?'简答速背':cardSource?modes[cardSource]:topic
   showDialog(art('cards')+(name?esc(name)+' · 记忆进度':'记忆进度'),`<div class="result"><div class="ring" style="--percent:${known/scope.length*100}%"><b>${Math.round(known/scope.length*100)}%</b></div>
     <div><h3>记住了 ${known} / ${scope.length} 题</h3><p>待复习 ${again} 题　未标记 ${scope.length-known-again} 题</p></div></div>
     <p class="muted">背题时答案和解析始终显示。标记「记住了」或「再复习」不影响练习成绩。</p>
@@ -840,6 +847,7 @@ const actions = {
     if (mode==='wrong') return changeMode('practice',null,false,topic)
     changeMode(mode,null,false,onlyAgain?topic:'',onlyAgain?cardSource:'')
   },
+  quickShort(){ changeMode('cards',null,false,'','short') },
   studyList(){ changeMode('cards',item.id,false,topic,mode) },
   studyErrors(data){ modal.close(); changeMode('cards',null,false,data.topic,'wrong') },
   mode(data){
@@ -853,7 +861,7 @@ const actions = {
     tabMotion.visit(data.mode,()=>changeMode(data.mode))
   },
   subjects(){ subjects() },
-  bank(data){ modal.close(); if (bank.id!==data.bank) loadBank(data.bank,mode==='game'?'game':mode==='knowledge'?'knowledge':inExam()?'exam':cardMode()?'cards':'') },
+  bank(data){ modal.close(); if (bank.id!==data.bank) loadBank(data.bank,mode==='game'?'game':mode==='knowledge'?'knowledge':inExam()?'exam':cardMode()?'cards':'',cardSource==='short'?'short':'') },
   examLength(data,el){ el.closest('.examOptions').outerHTML=examOptions(+data.length) },
   startExam(data){ startExam(+data.length) },
   examNew, examFinish, examSubmit,

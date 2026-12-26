@@ -6,6 +6,7 @@ const src = dirname(fileURLToPath(import.meta.url))
 const read = name => readFileSync(join(src, name), 'utf8')
 const topics = JSON.parse(read('topics.json'))
 const rubrics = JSON.parse(read('short-rubrics.json'))
+const cues = JSON.parse(read('short-cues.json'))
 function shortRubric(item) {
   const rules = rubrics[item.q]
   if (!item.points?.length || rules?.length !== item.points.length) throw Error('简答题评分要点缺失 '+item.q)
@@ -71,7 +72,11 @@ function bank(id, title, scope) {
     section.items.forEach((item, j) => {
       if (!notes[i][j]?.trim()) throw Error('缺少提示')
       item.tip = notes[i][j]
-      if (section.key==='short') item.rubric = shortRubric(item)
+      if (section.key==='short') {
+        item.rubric = shortRubric(item)
+        item.cue = cues[item.q]
+        if (!item.cue?.trim()) throw Error('缺少简答速记提示 '+item.q)
+      }
       item.topic = topics[id][i][j].trim()
       const k = key(item.q,item.ans)
       item.figure = figures.get(k)

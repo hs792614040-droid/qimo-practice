@@ -39,13 +39,16 @@ function renderParts(article,summary){
 function readingArticle(q,i){
   const markButton=(key,name)=>btn(key,icon(key,16)+name,'readMark',
     `data-id="${q.id}" aria-pressed="${state(q)===key}"`)
+  const quick=cardSource==='short'
+  const next=quick && deck[i+1] ? btn('jump','下一题'+icon('next',15),'quickNext',`data-id="${deck[i+1].id}"`) : ''
   const options=q.opts?.length ? choices(q,null,true,true) : ''
   return `<article class="readRow" data-read="${q.id}" aria-labelledby="stem-${q.id}">
     <div class="readMeta"><span class="readNum">${String(i+1).padStart(2,'0')}</span>
     <span>${q.name} · ${esc(q.topic)}</span></div>
     <div class="stem"><h3 id="stem-${q.id}">${questionHTML(q)}</h3></div>
+    ${quick?`<div class="shortCue"><strong>${icon('bolt',16)}速记</strong><span>${esc(q.cue)}</span></div>`:''}
     ${options}${explanation(q,null,null)}
-    <div class="readMarks">${markButton('again','再复习')}${markButton('known','记住了')}</div>
+    <div class="readMarks">${next}${markButton('again','再复习')}${markButton('known','记住了')}</div>
   </article>`
 }
 function exerciseControls(q){
@@ -170,7 +173,10 @@ function renderReading(){
   const practice=mode==='practice'
   const report=practice?'score':retry?'reviewReport':'cardReport'
   const reportLabel=practice?'提交评分':retry?'查看重练进度':'查看记忆进度'
-  const prefix=retry?reviewScope():sectioned()?'':tabs.innerHTML
+  const fullCards=cardMode() && sectioned()
+  const prefix=fullCards
+    ? `<b>${icon('cards',17)}全卷背题 · ${pool.length} 题</b>`+btn('quickShort',icon('bolt',16)+'快速背简答题','quickShort')
+    : retry?reviewScope():sectioned()?'':tabs.innerHTML
   tabs.className='readerTools'
   tabs.innerHTML=(prefix?'<div class="readScope">'+prefix+'</div>':'')+
     `<div class="readBar">
@@ -275,6 +281,20 @@ function locateReading(id){
   alignedScroll=scrollY
   $('#announce').textContent=sectionLabel(q)+'，第 '+(index+1)+' 题'
 }
+// Reflowing from one to two columns changes every row's height. Keep the reading anchor.
+let readingWidth=innerWidth
+window.addEventListener('resize',()=>{
+  const previous=readingWidth
+  readingWidth=innerWidth
+  if(!readingRows.length||!item||modal.open||!scrollY||Math.abs(previous-readingWidth)<80)return
+  if(!matchMedia('(any-pointer:coarse)').matches || Math.max(previous,readingWidth)<760)return
+  const target=item
+  cancelAnimationFrame(readingFrame)
+  readingFrame=requestAnimationFrame(()=>{
+    readingFrame=0
+    if(item===target && readingRows.length && !modal.open) locateReading(target.id)
+  })
+})
 function trackReading(){
   readingFrame=0
   if(!readingRows.length||!continuous()||modal.open)return

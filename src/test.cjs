@@ -932,6 +932,43 @@ async function checkExam(browser,bank) {
   })
 }
 
+async function checkQuickShorts(page) {
+  await page.setViewportSize({width:834,height:1194})
+  await mode(page,'cards')
+  await page.locator('.quickShort').click()
+  const rows=page.locator('.readRow')
+  assert.equal(await rows.count(),17)
+  assert.equal(await page.locator('.shortCue').count(),17)
+  assert.equal(await page.locator('.readRow .explanation ol').count(),17)
+  await rows.first().locator('[data-action=again]').click()
+  await rows.first().locator('.quickNext').click()
+  await rows.nth(1).locator('[data-action=known]').click()
+  await page.locator('#tabs .readStats').click()
+  await page.locator('#modal [data-action=onlyAgain]').click()
+  assert.equal(await rows.count(),1)
+  await page.locator('#tabs [data-action=whole]').click()
+  assert.equal(await rows.count(),17)
+  await page.evaluate(()=>locateReading(deck[11].id))
+  for (const [width,height] of [[1194,834],[834,1210],[1210,834],[834,1194]]) {
+    await page.setViewportSize({width,height})
+    await page.waitForFunction(()=>Math.abs(document.querySelector('.readingNow').getBoundingClientRect().top-
+      document.querySelector('#tabs').getBoundingClientRect().bottom)<2)
+    assert.equal(await page.locator('.readingNow').getAttribute('data-read'),'4-11')
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+  }
+  await page.locator('#tabs [data-action=whole]').click()
+  assert.equal(await rows.count(),121)
+  assert.equal(await page.locator('.readRow[data-read="4-1"] [data-action=known]').getAttribute('aria-pressed'),'true')
+  await page.locator('.quickShort').click()
+  assert.equal(await page.locator('.readingNow').getAttribute('data-read'),'4-11')
+  await page.evaluate(()=>document.querySelector('.switchBank').click())
+  await page.locator('#modal [data-bank=ai]').click()
+  assert.equal(await page.locator('.shortCue').count(),15)
+  assert.equal(await page.locator('.readRow .explanation ol').count(),15)
+  assert.equal(await page.locator('#readTotal').textContent(),'0 / 15')
+  console.log('通过 · 两科简答速背、完整答案、复习标记、独立续读及平板旋转定位')
+}
+
 async function checkSchedule(page) {
   const palette=()=>page.locator('meta[name=theme-color]').getAttribute('content')
   const at=async time=>{
@@ -948,6 +985,7 @@ async function checkSchedule(page) {
   assert.equal(await ticker(),'距开考1天01时02分04秒')
   await mode(page,'schedule')
   await assertHome(page)
+  assert.equal(await page.locator('#beijingNow').textContent(),'2026年12月26日 12:27:56')
   const ai=page.locator('[data-slot=ai]'), vue=page.locator('[data-slot=vue]')
   assert.equal(await ai.locator('time').textContent(),'2026年12月27日 星期日')
   assert.equal(await vue.locator('time').textContent(),'2026年12月28日 星期一')
@@ -1229,6 +1267,7 @@ async function main() {
     await withBank(browser,'vue',checkCourier)
     for(const course of ['vue','ai'])await withBank(browser,course,checkMoreGames)
     await withBank(browser,'vue',checkKnowledge)
+    await withBank(browser, 'vue', checkQuickShorts)
     await withBank(browser, 'ai', checkSchedule)
     await withBank(browser, 'vue', checkReader)
     await withBank(browser, 'vue', checkReview)

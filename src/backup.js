@@ -51,6 +51,7 @@ function parseBackup(text) {
     }
     for (const [key,value] of Object.entries(saved.positions)) {
       const q = questions.get(value)
+      if (key==='cards-short') { verify(q?.type==='short'); continue }
       const prefixes = [...Object.keys(modes),'stars','cards-stars','cards-wrong']
       verify(q && prefixes.some(prefix=>key===prefix || key===prefix+'-'+q.topic))
     }
