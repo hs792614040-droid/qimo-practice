@@ -13,7 +13,7 @@ function questions(bank) {
     section.items.map((q, j) => ({...q, id:i + '-' + j, type:section.key, tip:notes[i][j]})))
 }
 
-async function withBank(browser, bank, test, {blockStorage=false} = {}) {
+async function withBank(browser, bank, test, {blockStorage=false, startAt} = {}) {
   const context = await browser.newContext({
     viewport:{width:402, height:874}, isMobile:true, hasTouch:true, deviceScaleFactor:3,
     locale:'zh-CN', reducedMotion:'reduce', offline:true
@@ -26,6 +26,7 @@ async function withBank(browser, bank, test, {blockStorage=false} = {}) {
     const page = await context.newPage()
     page.on('pageerror', error => errors.push(error.message))
     page.setDefaultTimeout(4000)
+    if (startAt) await page.clock.setFixedTime(new Date(startAt))
     if (blockStorage) await page.addInitScript(() => {
       Object.defineProperty(window, 'localStorage', {
         get() { throw new DOMException('浏览器禁用存储', 'SecurityError') }
@@ -430,9 +431,11 @@ async function checkDesktop(browser) {
       await assertHome(page)
       assert.equal(await page.locator('html').getAttribute('data-theme'),'dark')
       assert((await page.locator('#modes').boundingBox()).y<40,'桌面导航应留在顶部')
-      const ai=await page.locator('[data-slot=ai]').boundingBox()
-      const vue=await page.locator('[data-slot=vue]').boundingBox()
-      assert(ai.y+ai.height<=vue.y && ai.x===vue.x && ai.width===vue.width,'桌面考试时间应上下排列')
+      // Finished exams move below upcoming ones. checkSchedule tests the order at fixed dates.
+      const slots=page.locator('#schedulePage .examSlot')
+      const first=await slots.first().boundingBox()
+      const last=await slots.last().boundingBox()
+      assert(first.y+first.height<=last.y && first.x===last.x && first.width===last.width,'桌面考试时间应上下排列')
       await enterCourse(page,bank)
       const list=questions(bank)
       await choose(page,list[0].ans)
@@ -1292,6 +1295,8 @@ async function checkMoreGames(page,read) {
 }
 
 async function main() {
+  const singles=questions('vue').filter(q=>q.type==='single')
+  assert.deepEqual([15,21,28,30].map(n=>singles[n-1].ans),['B','A','C','D'],'Vue 3 单选题答案')
   const browser = await chromium.launch({channel:'chrome', headless:true})
   try {
     await checkOpening(browser)
@@ -1302,7 +1307,7 @@ async function main() {
     for(const course of ['vue','ai'])await withBank(browser,course,checkMoreGames)
     await withBank(browser,'vue',checkKnowledge)
     await withBank(browser, 'vue', checkQuickShorts)
-    await withBank(browser, 'ai', checkSchedule)
+    await withBank(browser, 'ai', checkSchedule, {startAt:'2026-12-26T12:27:56+08:00'})
     await withBank(browser, 'vue', checkReader)
     await withBank(browser, 'vue', checkReview)
     await withBank(browser, 'vue', checkAutoNext)
