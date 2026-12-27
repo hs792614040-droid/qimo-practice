@@ -1,0 +1,84 @@
+/* Each image sheet has the same three shelf heights. Align the crop within the white gutters. */
+.vueVisual,.vueMore,.vueBreakdown,.vueBasics{overflow-wrap:anywhere;font-size:var(--size);line-height:1.65;color:var(--text)}
+.vueVisual{margin:16px 0 3px;border:1px solid var(--edge);overflow:hidden;border-radius:21px;background:var(--tint)}
+.vueVisualInner{display:grid;grid-template-columns:minmax(0,44%) minmax(0,1fr);align-items:center}
+.vuePhoto{width:100%;min-width:0;aspect-ratio:744/300;align-self:center;overflow:hidden;position:relative;background:var(--light)}
+.vuePhoto::after{content:'';position:absolute;inset:0;background-repeat:no-repeat;background-size:206.4516% auto}
+.vuePhoto[data-sheet="1"]::after{background-image:url(VUE_SCENES_1)}
+.vuePhoto[data-sheet="2"]::after{background-image:url(VUE_SCENES_2)}
+.vuePhoto[data-col="0"]::after{background-position-x:1.515%}
+.vuePhoto[data-col="1"]::after{background-position-x:98.485%}
+.vuePhoto[data-row="0"]::after{background-position-y:2.762%}
+.vuePhoto[data-row="1"]::after{background-position-y:48.205%}
+.vuePhoto[data-row="2"]::after{background-position-y:95.58%}
+@media(min-width:1121px){
+  .kgChapter .vuePhoto{border-radius:14px;margin:10px 0 10px 10px;width:calc(100% - 10px)}
+}
+.vueLesson{min-width:0;padding:17px 19px}
+.vueVisual .vueLesson h4,.vueCase h4{font-size:1.08em;color:var(--ink);margin:0;font-weight:700;letter-spacing:-.02em;line-height:1.5}
+.vueVisual .vueLesson p{margin:6px 0 0;font-size:.94em;color:var(--text);line-height:1.62}
+.vueTry{display:flex;align-items:center;justify-content:space-between;gap:13px;background:var(--mint);padding:11px 16px;font-size:.9em;color:var(--dark);border-top:1px solid var(--line)}
+.vueTry button{background:var(--solid);font-size:14px;min-height:40px;font-weight:630;border-radius:22px;color:#fff;padding:0 15px;flex:none;box-shadow:var(--lift)}
+.vueTry.isResult button{background:var(--dense);color:var(--dark)}
+.vueTry>div{min-width:0}
+.vueTry span{font-weight:530;white-space:pre-wrap}
+.vuePreview{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:3px 0 8px;font-size:14px;line-height:1.4}
+.vuePreview b{border:1px solid var(--edge);border-radius:9px;background:var(--dense);color:var(--ink);padding:5px 10px;letter-spacing:0;font-variant-numeric:tabular-nums}
+.vuePreview i{font-style:normal;font-weight:600}
+.vuePreview .vueBadgeExample{position:relative}
+.vueBadgeExample em{position:absolute;right:-4px;top:-4px;border-radius:18px;color:#fff;background:#dc3039;min-width:18px;line-height:18px;font-size:12px;font-style:normal;text-align:center}
+.vueBadgeExample em:empty{min-width:10px;height:10px}
+.vueTry button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.figDialog .vueVisual{margin:0 0 16px}
+.figDialog .inQuestion{margin:17px 0}
+.figDialog .vueVisualInner{grid-template-columns:1fr}
+.figDialog .vueLesson{padding:13px 16px 15px}
+.figDialog .vueLesson p{margin-top:3px}
+.vueBreakdown figcaption{margin-top:6px}
+.vueCase{margin:14px 0;border:1px solid var(--edge);border-radius:15px;background:var(--dense);overflow:hidden}
+.vueCase h4{font-size:.9em;padding:10px 14px;color:var(--green)}
+.vueCase pre{font:500 .92em/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere;margin:0;padding:12px 15px;background:#132e38;color:#cbf8e8}
+.vueCase pre code{font:inherit;color:inherit;padding:0;background:none;white-space:inherit;border:0}
+.vueCase p,.explanation .vueCase p,.kgExample .vueCase p{font-size:.96em;color:var(--text);margin:0;padding:12px 14px;line-height:1.66}
+.vueCompare{border-top:1px solid var(--edge);font-size:.94em}
+.vueCompare>div{display:grid;grid-template-columns:25px minmax(0,1fr);align-items:baseline;gap:9px;padding:10px 1px;border-bottom:1px solid var(--edge)}
+.vueCompare strong{color:var(--soft);font-size:13px;text-align:center;line-height:24px;background:var(--line);border-radius:50%}
+.vueCompare .isKey strong{background:var(--solid);color:#fff}
+.vueCompare .isKey{font-weight:550;color:var(--ink)}
+.vueCompare .keyText{display:inline-block;font-weight:700;color:var(--green);margin-right:7px}
+.vueMore{margin-top:8px;border-top:1px solid var(--edge)}
+.vueMore button.vueOpen,.vueBasics summary,.kgGroup .vueMore button.vueOpen{display:flex;align-items:center;cursor:pointer;list-style:none;gap:8px;min-height:42px;line-height:1.5;font-size:.90em;color:var(--dark);font-weight:620}
+.vueBasics summary::-webkit-details-marker{display:none}
+.vueMore button.vueOpen::after,.vueBasics summary::after{content:"";border-right:1.7px solid;border-bottom:1.7px solid;width:7px;height:7px;flex:none;transform:rotate(45deg);margin:-4px 5px 0 auto}
+.vueMore button[aria-expanded="true"]::after,.vueBasics[open] summary::after{transform:rotate(225deg);margin-top:4px}
+.vueMore button.vueOpen{width:100%;text-align:left;background:none;border:0;padding:6px 0}
+.vueMore .vueCase{margin:0 0 8px}
+.vueMiss{margin-top:9px;padding:9px 12px;border-radius:10px;color:var(--ink);font-size:.95em;background:var(--redbg)}
+.vueBasics{margin-top:var(--kg-gap);padding:8px 22px}
+.vueBasics summary{font-size:1em;min-height:44px;flex-wrap:wrap}
+.vueBasics summary strong{color:var(--ink);font-size:1.05em}
+.vueBasics summary span{font-size:.9em;font-weight:520}
+.vueBasics>div>div{display:grid;grid-template-columns:7em minmax(0,1fr);gap:10px;border-top:1px solid var(--edge);padding:12px 0}
+.vueBasics b{color:var(--green)}
+.vueBasics p{margin:0}
+.vueBasics summary:focus-visible,.vueMore button.vueOpen:focus-visible{outline:2px solid var(--green);outline-offset:1px}
+@media(max-width:1120px){
+  .kgChapter .vueVisualInner{grid-template-columns:1fr}
+}
+@media(max-width:600px){
+  .vueVisual{border-radius:16px}
+  .vueLesson,.figDialog .vueLesson{padding:11px 13px 13px}
+  .vueBasics{padding:7px 13px}
+  .vueBasics>div>div{display:block}
+  .vueBasics p{margin-top:4px}
+  .vueTry{padding:10px 12px;gap:8px;flex-direction:column;align-items:stretch}
+  .vueTry button{align-self:flex-start}
+  .vueTry button{padding:0 12px;min-height:42px;font-size:13px}
+  .vueCase pre{font-size:.87em;padding:12px}
+  .vueCompare>div{gap:7px}
+}
+@media(max-width:374px){
+  .vueTry{flex-wrap:wrap}
+  .vueBasics summary{gap:2px;line-height:1.25}
+  .vueBasics summary span{font-size:.8em}
+}

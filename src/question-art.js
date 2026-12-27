@@ -8,12 +8,12 @@ function questionFigure(q) {
     ? `<p><b>${letter(i)}.</b> ${esc(s)}</p>`:'').join('') : ''
   const answer = `<div class="figureAnswer${negative?' negative':''}"><strong>${answerLabel}</strong>${selected}</div>`
   showDialog(art(q.topic)+`本题图解`,`<div class="learningFig questionFig" data-question="${q.id}" data-bank="${bank.id}">
-    <div class="figureSource">${bank.id==='vue'?'Vue.js':'Illustrator'} · ${q.name}第 ${q.n+1} 题${btn('labJump','看演示 ↓','labJump')}</div>
+    <div class="figureSource">${bank.id==='vue'?'Vue.js':'Illustrator'} · ${q.name}第 ${q.n+1} 题${btn('labJump',q.lesson?'专题演示 ↓':'看演示 ↓','labJump')}</div>
     <div class="figureStem">${questionHTML(q)}</div>
     ${q.points?`<div class="figureAnswer"><strong>参考要点</strong><ol>${q.points.map(p=>`<li>${esc(p)}</li>`).join('')}</ol></div>`:answer}
-    <figure><h3>${esc(title)}</h3>
+    ${q.lesson ? vueExplainFigure(q,title,spec) : `<figure><h3>${esc(title)}</h3>
     ${questionBreakdown(title,spec)}
-    <figcaption>${esc(q.tip)}</figcaption></figure>
+    <figcaption>${esc(q.tip)}</figcaption></figure>`}
     ${examplePanel(example,title)}</div>`,'figDialog')
 }
 function questionBreakdown(title,spec) {

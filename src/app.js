@@ -405,7 +405,7 @@ function explanation(q, v, result) {
     q.points ? '<ol>'+q.points.map(p=>'<li>'+(cardMode()?readerEmphasis(q,p):esc(p))+'</li>').join('')+'</ol>' : ''
   return `<section class="explanation"${cardMode()?'':' aria-live="polite"'}><div class="verdict">${head}</div>${points}
     <div class="note"><div class="noteHead"><b>${art(q.topic)}${caveat?'注意原卷与实操的差异':inExam()?'记忆要点':'答案解析'}</b>
-    ${btn('questionFigure','本题图解'+icon('next',14),'diagramLink',`data-id="${q.id}"`)}</div>${esc(q.tip)}</div>
+    ${btn('questionFigure','本题图解'+icon('next',14),'diagramLink',`data-id="${q.id}"`)}</div>${esc(q.tip)}${vueMore(q,v,result===false)}</div>
     ${mode==='wrong'&&result===true?`<small>${db.wrong[q.id]?'已答对一次，再连续答对一次即可掌握。':'已掌握，仍可在历史错题中回看。'}</small>`:''}</section>`
 }
 function state(q) {
@@ -887,6 +887,8 @@ const actions = {
   topics(){ topics() },
   diagram(data){ diagram(data) },
   labStep:changeExample,
+  tryConcept,
+  viewLesson,
   labJump(){
     const panel=modal.querySelector('.lab')
     panel.querySelector('[aria-pressed=true]').focus({preventScroll:true})

@@ -11,7 +11,7 @@ function knowledgeExample(q) {
   return `<div class="kgExample" data-ref="${q.id}">
     <small>${q.name} · 第 ${q.n+1} 题 ${context}</small>
     <h5>${esc(q.figure[0])}</h5>
-    ${points}<p>${esc(q.tip)}</p>
+    ${points}<p>${esc(q.tip)}</p>${vueMore(q)}
     <div class="kgActions">${btn('questionFigure',icon('grid',15)+'原题图解','link',id)}
       ${btn('knowledgeJump','背原题','link',id+' data-kind="cards"')}
       ${btn('knowledgeJump','做原题'+icon('next',14),'link',id+' data-kind="practice"')}</div>
@@ -30,6 +30,7 @@ function knowledgeChapter({topic,groups},index) {
   return `<section class="panel kgChapter" data-chapter="${index}" aria-label="${title}">
     <div class="kgHead">${art(topic)}<div><small>专题 ${String(index+1).padStart(2,'0')}</small><h3>${title}</h3></div>
       ${btn('diagram','看图解'+icon('next',15),'link',`data-index="${figure}"`)}</div>
+    ${vueIntro(topic)}
     ${rows}
     <div class="kgFoot">${btn('openTopic','背本专题','secondary',`data-topic="${title}" data-kind="cards"`)}
       ${btn('openTopic','练本专题'+icon('next',16),'primary',`data-topic="${title}" data-kind="practice"`)}</div>
@@ -56,6 +57,7 @@ function renderKnowledge() {
         <label>${icon('search',17)}<input type="search" id="knowledgeQuery" aria-label="搜索知识点或原题" placeholder="搜索知识点或原题" autocomplete="off"></label>
         ${btn('knowledgeExpand','全部展开','link')}
       </div>
+      ${vueBasics()}
       <div id="kgChapters">${bank.chapters.map(knowledgeChapter).join('')}</div>
       <div class="panel kgEmpty" hidden>没有匹配的知识点${btn('knowledgeReset','清空搜索','link')}</div>
       ${btn('knowledgeTop',icon('toTop',16)+'回到顶部','kgTop link')}
@@ -69,7 +71,7 @@ function visibleSections(){
   return [...document.querySelectorAll('.kgChapter:not([hidden])')]
 }
 function visibleDetails(){
-  return [...document.querySelectorAll('.kgGroup:not([hidden]) details')]
+  return [...document.querySelectorAll('.kgGroup:not([hidden]) > details')]
 }
 function syncExpandButton(){
   const nodes = visibleDetails()
@@ -80,6 +82,8 @@ function syncExpandButton(){
 }
 function filterKnowledge(scroll) {
   const key = normal($('#knowledgeQuery').value)
+  const basics=$('.vueBasics')
+  if(basics)basics.hidden=!!key
   let topics=0, groups=0, count=0
   document.querySelectorAll('.kgChapter').forEach((section,i)=>{
     const chapter = bank.chapters[i]
@@ -90,7 +94,7 @@ function filterKnowledge(scroll) {
       let found = 0
       for (const ex of row.querySelectorAll('.kgExample')) {
         const q = byID.get(ex.dataset.ref)
-        ex.hidden = !matchGroup && ![q.q,q.figure[0],q.tip,q.ans,...q.points||[],...q.opts||[]]
+        ex.hidden = !matchGroup && ![q.q,q.figure[0],q.tip,q.ans,...q.points||[],...q.opts||[],q.lesson?.example,q.lesson?.result,...q.lesson?.choices||[]]
           .some(value=>value && normal(value).includes(key))
         if (!ex.hidden) found++
       }

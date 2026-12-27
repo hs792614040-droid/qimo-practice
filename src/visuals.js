@@ -102,7 +102,7 @@ function diagram(data) {
   const {groups}=bank.chapters.find(c=>c.topic===name)
   const topics=groups.map((g,i)=>btn('labTopic',esc(g.title),'',`data-group="${i}" aria-pressed="${i===0}"`)).join('')
   const step=(to,label)=>btn('diagram',label,'secondary',`data-index="${to}" ${list[to]?'':'disabled'}`)
-  showDialog(art(name)+esc(name),`<figure class="learningFig">
+  showDialog(art(name)+esc(name),`${vueIntro(name)}<figure class="learningFig">
     <h3>${esc(title)}</h3>
     <svg viewBox="0 0 360 160" role="img" aria-label="${esc(title)}">${svg}</svg>
     <figcaption>${esc(caption)}</figcaption></figure>

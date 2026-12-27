@@ -7,6 +7,12 @@ import {createHash} from 'node:crypto'
 const src = dirname(fileURLToPath(import.meta.url))
 const read = name => readFileSync(join(src, name), 'utf8')
 const topics = JSON.parse(read('topics.json'))
+const vueLessons = JSON.parse(read('vue-lessons.json'))
+const walkthroughs = JSON.parse(read('vue-walkthroughs.json'))
+for(const [key, [scene, ...texts]] of Object.entries(walkthroughs)){
+  if(!Number.isInteger(scene) || scene<0 || scene>=12 || texts.length!==5 || texts.some(text=>!text.trim()))
+    throw Error('图解演示不完整 '+key)
+}
 const rubrics = JSON.parse(read('short-rubrics.json'))
 const cues = JSON.parse(read('short-cues.json'))
 function shortRubric(item) {
@@ -74,6 +80,13 @@ function bank(id, title, scope) {
     section.items.forEach((item, j) => {
       if (!notes[i][j]?.trim()) throw Error('缺少提示')
       item.tip = notes[i][j]
+      if (id==='vue') {
+        const lesson=vueLessons[item.q]
+        if(!lesson?.example?.trim() || !lesson.result?.trim() || lesson.choices?.length!==item.opts?.length ||
+           lesson.choices?.some(note=>!note.trim())) throw Error('Vue 例子或选项解析缺失 '+item.q)
+        if(lesson.walk && !Object.hasOwn(walkthroughs,lesson.walk))throw Error('缺少图解演示 '+item.q)
+        item.lesson=lesson
+      }
       if (section.key==='short') {
         item.rubric = shortRubric(item)
         item.cue = cues[item.q]
@@ -99,16 +112,19 @@ const banks = {
 const webp = name => 'data:image/webp;base64,' + readFileSync(join(src,name+'.webp')).toString('base64')
 const source = read('template.html')
   .replace('<!-- WALLPAPER -->', () => read('wallpaper.svg').trim())
-  .replace('/* CSS */', () => read('style.css') + '\n' + read('glass.css') + '\n' + read('knowledge.css') + '\n' + read('diagram.css') + '\n' + read('game.css') + '\n' + ['sprint','reader-extra','exam-extra','offline'].map(name=>read(name+'.css')).join('\n'))
+  .replace('/* CSS */', () => read('style.css') + '\n' + read('glass.css') + '\n' + read('knowledge.css') + '\n' + read('diagram.css') + '\n' + read('game.css') + '\n' + ['sprint','reader-extra','exam-extra','offline','vue-guide'].map(name=>read(name+'.css')).join('\n'))
   .replace('/* INTRO */', () => read('intro.js'))
   .replace('/* BACKUP */', () => read('backup.js') + '\n' + read('offline.js'))
   .replace('/* VISUALS */', () => read('visuals.js'))
-  .replace('/* QUESTION_ART */', () => read('examples.js') + '\n' + read('question-art.js'))
+  .replace('/* QUESTION_ART */', () => read('examples.js') + '\n' + read('vue-guide.js') + '\n' + read('question-art.js'))
+  .replace('/* VUE_WALKTHROUGHS */', () => JSON.stringify(walkthroughs).replaceAll('<','\\u003c'))
   .replace('/* EXAM */', () => read('exam.js') + '\n' + read('space-art.js') + '\n' + read('game.js'))
   .replace('/* APP */', () => '/* Lucide · https://github.com/lucide-icons/lucide\n' + read('lucide-LICENSE.txt') + '\n*/\n' + read('reader.js') + '\n' + read('knowledge.js') + '\n' + read('navigation.js') + '\n' + read('sprint.js') + '\n' + read('app.js'))
   .replace('/* BANKS */', () => JSON.stringify(banks).replaceAll('<','\\u003c'))
   .replace('STUDY_VIEWS', () => webp('study-views'))
   .replace('STUDY_ATLAS', () => webp('study-atlas'))
+  .replace('VUE_SCENES_1', () => webp('vue-scenes-1'))
+  .replace('VUE_SCENES_2', () => webp('vue-scenes-2'))
 const filename = '期末练习题.html'
 const total = Object.values(banks).flatMap(b => b.sections).flatMap(s => s.items).length
 const version = createHash('sha256').update(source).digest('hex').slice(0,16)

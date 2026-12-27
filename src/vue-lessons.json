@@ -1,0 +1,805 @@
+{
+  "关于Vue说法错误的是（ ）。": {
+    "example": "<input v-focus>",
+    "result": "假设注册了名为 focus 的自动聚焦指令，输入框出现时，光标就会落进去。",
+    "choices": [
+      "课本把 Vue 核心轻量列为特点。",
+      "Pinia 可以给 Vue 应用增加共享数据的能力。",
+      "输入框用 v-model，输入内容和数据可以互相更新。",
+      "错在 on-。监听点击写 v-on:click，自定义指令也以 v- 开头。"
+    ],
+    "walk": "prefix"
+  },
+  "下列选项中，关于npm工具说法正确的是（ ）。": {
+    "example": "npm install vue",
+    "result": "把 Vue 装进当前项目。加上 -g 才表示全局安装。",
+    "choices": [
+      "npm 有缓存，但能否直接复用还取决于版本和缓存状态。",
+      "这是本卷给分项。实操时安装多个包不一定逐个等待。",
+      "命令带 -g，表示全局安装。",
+      "npm 命令需要 Node.js 提供运行环境。"
+    ],
+    "walk": "npm"
+  },
+  "下列选项中，关于MVVM的说法错误的是（ ）。": {
+    "example": "<input v-model=\"name\">",
+    "result": "在框里输入「小林」，name 也变成「小林」。反过来，程序改 name，输入框也会变。",
+    "choices": [
+      "Model 是存放、处理数据的一端。",
+      "View 是你能看见、能操作的界面。",
+      "ViewModel 连接界面和数据。",
+      "两端通过 ViewModel 联系，D 把它漏掉了。"
+    ],
+    "walk": "mvvm"
+  },
+  "npm包管理工具基于的运行环境是（ ）。": {
+    "example": "node -v\nnpm -v",
+    "result": "先查运行环境，再查包管理工具。命令能正常运行时会显示各自的版本号。",
+    "choices": [
+      "Node.js 能运行 npm 所用的 JavaScript 程序。",
+      "Vue 用来做页面，可以由 npm 安装。",
+      "Babel 用来转换 JavaScript 代码。",
+      "Angular 也用来开发前端应用。"
+    ],
+    "walk": "node"
+  },
+  "下列关于单文件组件的说法中，错误的是（ ）。": {
+    "example": "<template>\n  <h1>今日菜单</h1>\n  <p>番茄面</p>\n</template>",
+    "result": "标题和段落是同级的，谁也没包住谁。它们都能显示，无需再套一层 div。",
+    "choices": [
+      "模板决定页面上有哪些元素。",
+      "只有一个根节点是旧版常见限制，Vue 3 支持多个。",
+      "CSS 控制颜色、间距等外观。",
+      "脚本处理数据和点击后的操作。"
+    ],
+    "walk": "sfc"
+  },
+  "下列选项中，用于渲染DOM元素的文本内容的指令是（ ）。": {
+    "example": "<p v-text=\"name\">原来的字</p>",
+    "result": "当 name 是「小林」时，段落里只显示「小林」。如果想保留前面的称呼，可写「你好，{{ name }}」。",
+    "choices": [
+      "v-bind 改属性，比如图片地址。",
+      "v-text 改标签里的文字。",
+      "v-on 监听点击等事件。",
+      "v-for 按数据重复生成元素。"
+    ],
+    "walk": "text"
+  },
+  "下列选项中，用于将响应式对象中的所有属性转换为响应式数据的函数是（ ）。": {
+    "example": "const student = reactive({ name: '小林', score: 80 })\nconst { name, score } = toRefs(student)\nstudent.score = 95",
+    "result": "拆开后仍连着原来的数据。此时在脚本里读 score.value，得到 95。",
+    "choices": [
+      "ref 可以单独保存一个值。",
+      "reactive 让整个对象可以被跟踪。",
+      "toRef(student, 'score') 单独关联分数。",
+      "toRefs 会为对象当前每个可枚举的自有属性建立关联。"
+    ],
+    "walk": "refs"
+  },
+  "下列关于事件修饰符的说法中，错误的是（ ）。": {
+    "example": "<a href=\"/news\" @click.prevent=\"preview\">预览</a>",
+    "result": "点击后执行 preview，浏览器不会按链接自动跳转。换成 .stop 则只拦住事件继续传播。",
+    "choices": [
+      ".prevent 可以取消链接的默认跳转。",
+      ".stop 管传播，不能单独取消默认跳转。",
+      ".capture 让监听器在捕获阶段处理事件。",
+      ".self 只在点到元素本身时触发。"
+    ],
+    "walk": "click"
+  },
+  "下列关于v-for的说法中，错误的是（ ）。": {
+    "example": "<li v-for=\"s in students\" :key=\"s.id\">{{ s.name }}</li>",
+    "result": "两位学生都叫小林，只要 id 分别是 7 和 9，调换顺序后 Vue 仍知道哪一行属于谁。",
+    "choices": [
+      "同一组兄弟元素的 key 要唯一，最好还要稳定。",
+      "数组、对象、数字和字符串都可用来循环。",
+      "数组有三项，通常就生成三行。",
+      "遍历普通对象时，会逐项访问它自身可枚举的字符串属性。"
+    ],
+    "walk": "list"
+  },
+  "下列选项中，关于组合式API下的生命周期函数说法错误的是（ ）。": {
+    "example": "onBeforeUpdate(() => console.log('准备改'))\nonUpdated(() => console.log('改完了'))",
+    "result": "点击加分，页面从 80 变成 81。第一个函数在页面改动前运行，第二个在页面改完后运行。",
+    "choices": [
+      "BeforeMount 里的 Before 表示挂载前。",
+      "Mounted 表示已经挂载。",
+      "更新前要找 onBeforeUpdate，onUpdated 是更新后。",
+      "Unmounted 表示组件已卸载。"
+    ],
+    "walk": "update"
+  },
+  "下列选项中，关于props说法错误的是（ ）。": {
+    "example": "defineProps({ age: { type: Number, required: true } })",
+    "result": "子组件要求父组件传入年龄，而且要是数字。一个 age 同时设了两条规则。",
+    "choices": [
+      "对同一个属性可以同时设多条规则。",
+      "default 是没传值时的备用值。",
+      "required 表示是否一定要传。",
+      "数据从父组件传给子组件，子组件不应直接改这个属性。"
+    ],
+    "walk": "props"
+  },
+  "下列选项中，关于跨组件之间数据传递说法错误的是（ ）。": {
+    "example": "provide('theme', '深色')\nconst theme = inject('theme')",
+    "result": "第一行写在上层组件，第二行写在后代组件。用同一个名字 theme 就能取到「深色」。",
+    "choices": [
+      "中间隔着几层也能用依赖注入。",
+      "provide 由上层组件提供数据。",
+      "inject 按名字取出上层提供的值。",
+      "第一个参数是键，第二个才是值。"
+    ],
+    "walk": "provide"
+  },
+  "下列选项中，关于在使用setup语法糖时声明自定义事件的方式说法正确的是（ ）。": {
+    "example": "const emit = defineEmits(['save'])\nemit('save')",
+    "result": "第一行在 <script setup> 里声明 save。第二行真正通知父组件「请保存」。",
+    "choices": [
+      "emit 用来触发已经声明的事件。",
+      "defineProps 声明接收什么数据。",
+      "defineEmits 声明可以发出哪些事件。",
+      "props 管输入的数据。"
+    ],
+    "walk": "emit"
+  },
+  "下列选项中，关于在使用组件时监听自定义事件的指令说法正确的是（ ）。": {
+    "example": "<Editor @save=\"saveDraft\" />",
+    "result": "Editor 发出 save 时，父组件会执行 saveDraft。@save 就是 v-on:save。",
+    "choices": [
+      "v-on 专门听事件。",
+      "v-bind 负责把值传给属性。",
+      "v-model 处理双向绑定。",
+      "v-for 用于重复显示内容。"
+    ],
+    "walk": "emit"
+  },
+  "下列选项中，当组件缓存时会触发的生命周期函数是（ ）。": {
+    "example": "onDeactivated(() => pause())\nonActivated(() => resume())",
+    "result": "把播放器放进 KeepAlive。切走时暂停，回来时继续播。用这对动作记住两个名字。",
+    "choices": [
+      "onActivated 在首次挂载和从缓存回来时执行。",
+      "onDeactivated 在组件离开页面进入缓存时执行。",
+      "mounted 管初次挂载。",
+      "updated 管页面内容更新。"
+    ],
+    "walk": "cache"
+  },
+  "下列选项中，关于插槽说法错误的是（ ）。": {
+    "example": "<slot>暂无消息</slot>",
+    "result": "外面传入「欢迎回来」，这里就显示「欢迎回来」。外面没传内容，才显示「暂无消息」。",
+    "choices": [
+      "插槽让使用者决定空位里放什么。",
+      "不写 name 的 slot 是默认插槽。",
+      "多个位置可以按名字区分，也可保留一个默认位置。",
+      "有人填了内容，备用内容就不再显示。"
+    ],
+    "walk": "slot"
+  },
+  "下列选项中，关于自定义指令说法错误的是（ ）。": {
+    "example": "<p v-color:background=\"'red'\">提示</p>",
+    "result": "假设自己写了 color 指令，background 告诉它改哪里，red 告诉它改成什么颜色。",
+    "choices": [
+      "全局指令供同一个应用里的组件使用。",
+      "私有指令只在当前组件生效。",
+      "app.directive() 注册全局指令。",
+      "冒号后就可以写参数，D 错。"
+    ],
+    "walk": "dir"
+  },
+  "下列选项中，关于自定义指令常用生命周期函数及传入参数说法错误的是（ ）。": {
+    "example": "beforeUpdate(el, binding) {\n  console.log(binding.oldValue, binding.value)\n}",
+    "result": "一个标签显示的分数从 80 改成 90，这个钩子就能读到旧值 80 和新值 90。标签还在。",
+    "choices": [
+      "mounted 时，指令绑定的元素已经挂载。",
+      "binding.value 是这次传给指令的值。",
+      "el 是被指令操作的那个页面元素。",
+      "卸载前应找 beforeUnmount。"
+    ],
+    "walk": "hooks"
+  },
+  "下列选项中，关于KeepAlive组件说法错误的是（ ）。": {
+    "example": "<KeepAlive include=\"Editor\" :max=\"2\">\n  <component :is=\"page\" />\n</KeepAlive>",
+    "result": "组件名为 Editor 的页面可以保留草稿。切换到其他页面时，不匹配的页面不会因此进入缓存。",
+    "choices": [
+      "KeepAlive 用来包住要缓存的组件。",
+      "只缓存名单内的组件要用 include。",
+      "max 限制保留的实例数量。",
+      "这句话按正常缓存期间理解。超过上限或缓存被移除后仍可能销毁。"
+    ],
+    "walk": "include"
+  },
+  "下列选项中，关于Vue Router全局前置守卫beforeEach()方法的说法错误的是（ ）。": {
+    "example": "router.beforeEach((to, from) => {\n  if (to.path === '/admin') return false\n})",
+    "result": "去 /admin 时返回 false，取消这次跳转。去别处没有被拦住，就继续走。",
+    "choices": [
+      "传统写法接收 to、from、next。",
+      "to 指将要去的地方。",
+      "from 指正要离开的地方。",
+      "可以用返回值控制导航。若采用 next 写法，同一条执行路径只调用一次。"
+    ],
+    "walk": "guard"
+  },
+  "下列选项中，vue-router的安装命令正确的是（ ）。": {
+    "example": "yarn add vue-router@4",
+    "result": "把命令分成三段读，工具是 yarn，动作是 add，目标是 vue-router@4。",
+    "choices": [
+      "包名、版本和 Yarn 命令都对，按本卷选 A。",
+      "node 是运行程序的命令，不能这样安装依赖。",
+      "正确包名中间有短横线，写 vue-router。",
+      "npm i 是 npm install 的简写，实际可用。本题只收 A。"
+    ],
+    "walk": "routerPkg"
+  },
+  "下列选项中，关于前、后端路由的说法错误的是（ ）。": {
+    "example": "/books → BookList\n/books/7 → BookDetail",
+    "result": "点击第 7 本书，浏览器把列表换成详情。详情所需的数据仍可以另外向服务器请求。",
+    "choices": [
+      "前端路由由浏览器匹配页面。",
+      "后端路由由服务器匹配请求。",
+      "Express 在服务器端处理请求。",
+      "Vue Router 属于前端，D 错。"
+    ],
+    "walk": "router"
+  },
+  "下列选项中，关于编程式导航的说法错误的是（ ）。": {
+    "example": "首页 → 书单 → 详情\nrouter.go(-1)",
+    "result": "当前在详情，退一步到书单。想直接退回首页，要写 go(-2)。",
+    "choices": [
+      "参数用整数表示前进或后退的步数。",
+      "它和浏览器的 history.go 用法相似。",
+      "有下一条记录时，go(1) 就前进一步。",
+      "后退两步要写 -2。"
+    ],
+    "walk": "go"
+  },
+  "下列选项中，关于命名路由的说法错误的是（ ）。": {
+    "example": "{ path: '/book/:id', name: 'book' }\nrouter.push({ name: 'book', params: { id: 7 } })",
+    "result": "找到名为 book 的路线，再把 id 换成 7，最后访问 /book/7。",
+    "choices": [
+      "用 name 设置代号。",
+      "同一套路由里的名字要唯一。",
+      "router-link 用 to 指定目的地。",
+      "按名字导航时可以用 params 填入参数。"
+    ],
+    "walk": "name"
+  },
+  "下列选项中，使用包管理工具安装Element Plus组件库的命令正确的是（ ）。": {
+    "example": "npm install element-plus",
+    "result": "在项目文件夹中运行后，项目就有了这个组件库。之后还要按项目写法引入需要的组件。",
+    "choices": [
+      "课本使用的完整标准写法。",
+      "Yarn 新增一个包通常写 yarn add。",
+      "npm 的一些版本也把 add 当作 install 的别名，本卷按 A。",
+      "考试按全小写 install 记。"
+    ],
+    "walk": "element"
+  },
+  "在Element Plus组件库中，关于<el-button>标签中type属性的说法错误的是（ ）。": {
+    "example": "<el-button type=\"primary\">提交</el-button>",
+    "result": "想突出「提交」就用 primary。需要提醒用户谨慎删除时，常用 danger。",
+    "choices": [
+      "danger 表示危险操作。",
+      "info 表示信息，主要按钮用 primary。",
+      "warning 表示警告。",
+      "success 表示成功。"
+    ],
+    "walk": "button"
+  },
+  "在Vant组件库中，关于<van-swipe>标签的属性说法正确的是（ ）。": {
+    "example": "<van-swipe :autoplay=\"3000\" :loop=\"true\">",
+    "result": "间隔 3000 毫秒，也就是 3 秒。播放到最后会回到第一张。这里只展示开始标签。",
+    "choices": [
+      "autoplay 的单位是毫秒，题中写成了秒。",
+      "选项列出的默认颜色值有误，颜色也可自行设置。",
+      "默认横向轮播，开启 vertical 才改为纵向。",
+      "loop 控制循环，默认值是 true。"
+    ],
+    "walk": "swipe"
+  },
+  "在Vant组件库中，关于<van-grid-item>标签的属性说法错误的是（ ）。": {
+    "example": "<van-grid-item icon=\"chat-o\" text=\"消息\" dot />",
+    "result": "格子里有图标和「消息」两个字，右上角出现小红点。把 dot 换成 badge=\"3\"，就能显示数字 3。",
+    "choices": [
+      "icon 指定图标名或图片地址。",
+      "text 是图标旁显示的文字。",
+      "默认小红点，颜色描述错了。",
+      "badge 设徽标内容，比如未读条数。"
+    ],
+    "walk": "dot"
+  },
+  "下列选项中，使用包管理工具安装Vant组件库的命令正确的是（ ）。": {
+    "example": "yarn add vant",
+    "result": "在项目文件夹的终端运行。装好后，才能在这个项目里引入 Vant 的按钮、轮播等组件。",
+    "choices": [
+      "部分 npm 版本支持 add 作为安装别名，本题按 D 给分。",
+      "yarn install 常用来安装项目已列出的依赖。",
+      "常规命令写小写 install。",
+      "Yarn 添加 Vant 的标准写法。"
+    ],
+    "walk": "vant"
+  },
+  "下列选项中，关于Axios特性的说法错误的是（ ）。": {
+    "example": "axios.get('/books').then(res => console.log(res.data))",
+    "result": "页面要书单，服务器回数据。可以在发送前统一加请求头，在收到后统一处理返回的数据。",
+    "choices": [
+      "请求和响应都能被拦截处理。",
+      "收发时都能转换数据格式。",
+      "客户端可配合传递防伪令牌，服务端还需验证。",
+      "API 是程序之间的接口。这句话没有说明具体支持什么，是本题错误项。"
+    ],
+    "walk": "axios"
+  },
+  "下列选项中，关于Pinia的说法错误的是（ ）。": {
+    "example": "const user = useUserStore()\nconst cart = useCartStore()",
+    "result": "第一份管用户，第二份管购物车。两个页面需要购物车时，可以共用同一份 cart。",
+    "choices": [
+      "能配合 TypeScript 做类型检查。",
+      "Pinia 用多个 store 拆分功能，不必写 Vuex 式 modules。",
+      "可以在开发者工具中查看状态。",
+      "也支持服务端渲染。"
+    ],
+    "walk": "pinia"
+  },
+  "下列选项中，关于Axios的说法错误的是（ ）。": {
+    "example": "axios.post('/notes', { text: '明天复习' })",
+    "result": "这次把一条笔记发给服务器。网址后面的对象就是提交的内容，是否保存由服务器决定。",
+    "choices": [
+      "Promise 可以在请求完成后接着处理结果。",
+      "浏览器中常见的发送方式是 XMLHttpRequest。",
+      "Node.js 环境下可以使用 http 模块。",
+      "axios.post() 就是发送 POST 的现成方法。"
+    ],
+    "walk": "request"
+  },
+  "下列选项中，属于Vue特性的是（ ）。（多选）": {
+    "example": "<input v-model=\"word\">\n<p>你在找 {{ word }}</p>",
+    "result": "输入「苹果」，下面那行也变为「你在找 苹果」。这同时演示了输入绑定和数据驱动显示。",
+    "choices": [
+      "轻量级是教材列出的特性。",
+      "数据变，绑定的数据视图跟着变。",
+      "输入框用 v-model 实现双向同步。",
+      "功能可以通过插件扩展。"
+    ]
+  },
+  "下列选项中，关于Vuex中state、mutations、actions和modules的说法正确的是（ ）。（多选）": {
+    "example": "actions: {\n  add({ commit }) { commit('increase') }\n}",
+    "result": "点击「加一」，先调用 add，再由 increase 这条 mutation 把数量改掉。",
+    "choices": [
+      "state 保存数据，页面会随它更新。",
+      "按 Vuex 规范，改状态要经过 mutation。",
+      "action 可以做异步任务，但应提交 mutation 来改状态。",
+      "modules 能把购物车和用户资料等功能分开管理。"
+    ],
+    "walk": "vuex"
+  },
+  "在Vue项目中，执行yarn dev命令可以完成项目构建。": {
+    "example": "yarn dev\nyarn build",
+    "result": "常见 Vite 项目里，第一条启动预览服务，第二条生成 dist 文件夹。具体命令看项目里的 scripts。",
+    "walk": "dev"
+  },
+  "在Vue项目中，执行npm update命令可以更新指定名称的包。": {
+    "example": "npm update vue",
+    "result": "这里要更新的是 vue。能更新到哪一版，还要看项目允许的版本范围。",
+    "walk": "manage"
+  },
+  "npm是一个包管理工具，用来解决Node.js代码部署问题。": {
+    "example": "npm install",
+    "result": "拿到带 package.json 的项目后，进入项目文件夹执行这条命令，就能按清单安装依赖。",
+    "walk": "npm"
+  },
+  "在使用yarn之前，需要先确保计算机中已经安装了Node.js。": {
+    "example": "node -v\nyarn -v",
+    "result": "两条命令分别检查 Node.js 和 Yarn。第一条找不到命令时，就先检查 Node.js 的安装。",
+    "walk": "node"
+  },
+  "Vue可以在Node.js环境下进行开发，并借助npm工具安装依赖。": {
+    "example": "npm install vue",
+    "result": "执行命令的是开发者的电脑。别人打开已建好的网页，不必自己安装 Vue。",
+    "walk": "node"
+  },
+  "ref()函数用于将响应式对象中的单个属性转换为响应式数据。": {
+    "example": "const s = reactive({ score: 80 })\nconst x = toRef(s, 'score')\ns.score = 95",
+    "result": "此时 x.value 是 95。若当初写 ref(s.score)，那份单独的数字仍是 80。",
+    "walk": "refs"
+  },
+  "Vue中绑定样式类可以通过v-bind指令操作style属性来实现。": {
+    "example": "<p :class=\"{ hot: active }\" :style=\"{ color: ink }\">消息</p>",
+    "result": "active 为真时加上 hot 这个类，ink 为 red 时文字变红。两个冒号都是 v-bind 的简写。",
+    "walk": "style"
+  },
+  "toRef()函数用于将普通数据转换成响应式数据。": {
+    "example": "const n = ref(3)\nconst score = toRef(student, 'score')",
+    "result": "第一行新建一份数字，第二行把 score 和已有的 student.score 连在一起。",
+    "walk": "refs"
+  },
+  "$event是Vue提供的内置变量，使用它可以获取事件对象。": {
+    "example": "<button @click=\"show($event)\">查看</button>",
+    "result": "点击按钮，show 收到本次点击的信息。函数里可以从 event.target 找到点中的元素。",
+    "walk": "click"
+  },
+  "使用v-model的.trim修饰符可以自动过滤用户输入的首尾空白字符。": {
+    "example": "<input v-model.trim=\"name\">",
+    "result": "输入「  韩 松  」，保存在 name 中的是「韩 松」。中间的空格没有被删掉。",
+    "walk": "trim"
+  },
+  "当使用组合式API时，数据和方法可以直接在setup()函数中定义。": {
+    "example": "setup() {\n  const score = ref(80)\n  const add = () => score.value++\n  return { score, add }\n}",
+    "result": "普通 setup 写法通过 return 把分数和方法交给模板。调用 add 后分数变为 81。",
+    "walk": "api"
+  },
+  "在Vue中，可以通过type属性对父组件中传递过来的props数据进行基础类型检查。": {
+    "example": "defineProps({ age: Number })",
+    "result": "传 :age=\"18\" 得到数字，传 age=\"18\" 得到字符串。这是不同类型。",
+    "walk": "props"
+  },
+  "在Vue中，可以调用defineProps()函数声明props。": {
+    "example": "const props = defineProps(['title'])",
+    "result": "在子组件的 <script setup> 中，读 props.title 就能拿到外面传进来的标题。",
+    "walk": "props"
+  },
+  "在父组件中使用v-bind可以为子组件静态绑定props。": {
+    "example": "<Card title=\"书单\" />\n<Card :title=\"pageTitle\" />",
+    "result": "第一张卡片一直叫「书单」。第二张卡片的标题取自 pageTitle，变量变了它也跟着变。",
+    "walk": "props"
+  },
+  "在Vue中，跨级组件之间的数据传递可以通过依赖注入来实现。": {
+    "example": "provide('school', '光华')\nconst school = inject('school')",
+    "result": "第一行放在祖先组件，第二行放在后代组件。后代取到「光华」。",
+    "walk": "provide"
+  },
+  "使用动态组件实现组件之间的按需切换时，隐藏的组件会被销毁，展示出来的组件会被重新创建。": {
+    "example": "<component :is=\"page\" />",
+    "result": "编辑页里打了几个字，切到预览再切回来。若文字只放在原组件里，重新创建后通常是空的。",
+    "walk": "dynamic"
+  },
+  "组件缓存可以使组件创建一次后，不会被销毁。": {
+    "example": "<KeepAlive :max=\"2\">\n  <component :is=\"page\" />\n</KeepAlive>",
+    "result": "最多保留两个实例。再加入第三个时，最近最少使用的那个可能被移除。",
+    "walk": "cache"
+  },
+  "作用域插槽是带有数据的插槽，父组件提供一部分数据给插槽。": {
+    "example": "子组件   <slot :score=\"95\" />\n父组件   <Card v-slot=\"{ score }\">{{ score }} 分</Card>",
+    "result": "子组件提供数字 95，父组件在后面加上「分」，最后显示「95 分」。",
+    "walk": "scoped"
+  },
+  "如果一个组件没有预留任何插槽，则组件的使用者提供的任何插槽内容同样会起作用。": {
+    "example": "父组件   <Card>今日推荐</Card>\n子组件   <section><slot /></section>",
+    "result": "子组件有 slot 就能显示「今日推荐」。拿掉这个出口，也没有别的代码渲染它，内容就不会出现。",
+    "walk": "slot"
+  },
+  "添加name属性的<slot>标签用来定义具名插槽。": {
+    "example": "<slot name=\"footer\" />",
+    "result": "父组件用 <template #footer> 填内容，就会出现在这个名为 footer 的空位。",
+    "walk": "slot"
+  },
+  "Vue Router中提供了默认的router-link-active类名为激活的路由链接设置高亮的样式。": {
+    "example": ".router-link-active { color: green }",
+    "result": "访问书单页时，匹配的书单链接会变绿。路由负责加类，CSS 负责变颜色。",
+    "walk": "nav"
+  },
+  "Vue Router提供的导航守卫可以控制路由的访问权限。": {
+    "example": "router.beforeEach(to => {\n  if (to.path === '/me' && !loggedIn) return '/login'\n})",
+    "result": "未登录时访问 /me，会先跳到 /login。这里控制的是前端页面跳转。",
+    "walk": "guard"
+  },
+  "Vue Router中可以在路由匹配规则中使用redirect属性设置路由重定向。": {
+    "example": "{ path: '/old', redirect: '/new' }",
+    "result": "用户打开 /old，页面转到 /new，不用再手动点一次链接。",
+    "walk": "redirect"
+  },
+  "在Vue中，页面有两种导航方式，分别是声明式导航和嵌套式导航。": {
+    "example": "<router-link to=\"/home\">首页</router-link>\nrouter.push('/home')",
+    "result": "前者是声明式导航，后者是编程式导航，两种都能回首页。",
+    "walk": "nav"
+  },
+  "在Vue中，路由视图使用<router-link>标签定义。": {
+    "example": "<router-link to=\"/books\">书单</router-link>\n<router-view />",
+    "result": "点第一行的「书单」，匹配到的书单组件就显示在第二行的位置。",
+    "walk": "nav"
+  },
+  "Element Plus不支持IE 11及更低的IE版本。": {
+    "example": "IE 10、IE 11 → 不支持",
+    "result": "做这道判断题时注意「及更低版本」包含 IE 11 自身。",
+    "walk": "ie"
+  },
+  "Ant Design Vue组件库的Layout组件采用Flex布局。": {
+    "example": "display: flex;\nflex-direction: column;",
+    "result": "把页头、内容、页脚放进这个容器，三个区域会从上往下排。",
+    "walk": "layout"
+  },
+  "使用use()方法可以挂载ElementPlus模块。": {
+    "example": "app.use(ElementPlus)\napp.mount('#app')",
+    "result": "先让应用能使用组件库，再把应用显示到页面里。两个步骤不要写反。",
+    "walk": "install"
+  },
+  "<van-field>标签内可以通过rule属性定义校验规则。": {
+    "example": "<van-field :rules=\"[{ required: true }]\" />",
+    "result": "这里给输入框加了一条必填规则。就算只有一条，属性仍叫 rules。",
+    "walk": "rules"
+  },
+  "Element Plus中的Menu组件使用<el-menu>标签定义，菜单默认为水平模式。": {
+    "example": "<el-menu mode=\"horizontal\">",
+    "result": "加上这个设置，菜单项从左到右排列。去掉它，默认从上到下排列。",
+    "walk": "menu"
+  },
+  "Axios可以作用于Node.js和浏览器中。": {
+    "example": "axios.get('/books')",
+    "result": "这是浏览器里读取同站书单的例子。在 Node.js 中也能调用 get，通常给它完整网址。",
+    "walk": "http"
+  },
+  "Axios支持拦截请求和响应。": {
+    "example": "axios.interceptors.response.use(res => res.data)",
+    "result": "这段代码处理收到的响应，让后面的代码直接拿到其中的数据。",
+    "walk": "axios"
+  },
+  "Vuex是专为Vue.js应用程序开发的状态管理库。": {
+    "example": "store.state.cartCount",
+    "result": "商品数量从 2 变成 3，两个地方读取同一份数据，就能一起显示 3。",
+    "walk": "vuex"
+  },
+  "Pinia支持Vue 3，不支持Vue 2，支持组合式API。": {
+    "example": "Pinia 2 → Vue 2、Vue 3\nPinia 3 → Vue 3",
+    "result": "判断时先盯住「不支持 Vue 2」。本卷说的是旧版本，这半句话错了，整题就判错。",
+    "walk": "pinia"
+  },
+  "在Pinia中可以通过paths实现部分数据持久化存储。": {
+    "example": "paths: ['theme']",
+    "result": "假设数据里有主题和搜索词，清单只写 theme，就只把主题存下来。"
+  },
+  "Vue是一套用于构建________的渐进式框架。": {
+    "example": "<button>提交</button>",
+    "result": "用户能看见并点击的提交按钮，就是界面的一小部分。"
+  },
+  "Vue中的指令以________开头。": {
+    "example": "<p v-text=\"title\"></p>",
+    "result": "v- 提示这里是一个 Vue 指令，text 说明它要设置文字。",
+    "walk": "prefix"
+  },
+  "Node.js是一个基于________引擎的JavaScript运行环境。": {
+    "example": "node -p \"process.versions.v8\"",
+    "result": "在装有 Node.js 的电脑上运行，会显示它使用的 V8 版本。",
+    "walk": "node"
+  },
+  "在yarn中，________命令用于添加指定名称的包。": {
+    "example": "yarn add vant",
+    "result": "去掉最后的包名 vant，剩下的 yarn add 就是本空要填的命令。",
+    "walk": "add"
+  },
+  "在npm中，________命令用于卸载指定名称的包。": {
+    "example": "npm uninstall axios",
+    "result": "执行后会从当前项目移除 axios 依赖。要移除别的包，就换掉最后的包名。",
+    "walk": "manage"
+  },
+  "在Vue中，每个单文件组件由________、________与逻辑三个部分构成。": {
+    "example": "<template> 放结构\n<style> 放样式\n<script> 放逻辑",
+    "result": "同一个 .vue 文件能把这个按钮的结构、颜色和点击操作放在一起。",
+    "walk": "sfc"
+  },
+  "Vue中实现数据双向绑定的指令是________。": {
+    "example": "<input v-model=\"name\">",
+    "result": "输入「小林」，name 变成「小林」。把 name 清空，框里的文字也会消失。",
+    "walk": "bind"
+  },
+  "在Vue中，可以通过________语法将数据输出到页面中。": {
+    "example": "<p>你好，{{ name }}</p>",
+    "result": "当 name 里存着「小林」时，网页显示「你好，小林」。",
+    "walk": "interpolation"
+  },
+  "reactive()函数通常用来定义________数据。": {
+    "example": "const cart = reactive({ count: 2 })\ncart.count++",
+    "result": "数量从 2 变成 3。页面里绑定了 cart.count 的地方也会更新。",
+    "walk": "refs"
+  },
+  "Vue中属性绑定的指令是________。": {
+    "example": "<img v-bind:src=\"photo\">\n<img :src=\"photo\">",
+    "result": "两种写法效果相同。photo 换成另一张图的地址，显示的图片也会换。",
+    "walk": "attr"
+  },
+  "在使用选项式API时，可以通过________选项来定义方法。": {
+    "example": "methods: {\n  add() { this.count++ }\n}",
+    "result": "把按钮的点击事件绑定到 add，每点一次，count 就加一。",
+    "walk": "api"
+  },
+  "组合式API下的________函数在组件实例被销毁前执行。": {
+    "example": "onBeforeUnmount(() => clearInterval(timer))",
+    "result": "页面上的计时器即将被移除，提前把它停掉，避免组件消失后还在计时。",
+    "walk": "unmount"
+  },
+  "在Vue中，可以通过Vue应用实例的________方法实现全局组件的注册。": {
+    "example": "app.component('BookCard', BookCard)",
+    "result": "登记之后，其他组件的模板也可以使用 <BookCard />。",
+    "walk": "global"
+  },
+  "在组件的<template>标签中可以引用其他组件，被引用的组件需要写成________形式。": {
+    "example": "<BookCard />",
+    "result": "Book 和 Card 都用大写字母开头。实际模板还可能看到 <book-card>，要区分写法约定和语法限制。",
+    "walk": "child"
+  },
+  "在Vue中，可以通过________实现子组件向父组件传递数据。": {
+    "example": "子组件   emit('choose', 7)\n父组件   <Book @choose=\"select\" />",
+    "result": "子组件把编号 7 送出去，父组件的 select 函数就能收到它。",
+    "walk": "emit"
+  },
+  "在Vue中，使用________标签可以定义动态组件。": {
+    "example": "<component :is=\"currentPage\" />",
+    "result": "currentPage 指向哪个组件，页面就显示哪个组件。题目问标签名，填 component。",
+    "walk": "dynamic"
+  },
+  "如果想要实现只有名称匹配的组件被缓存，可以通过KeepAlive组件的常用属性________来实现。": {
+    "example": "<KeepAlive include=\"Editor\">",
+    "result": "只让名字匹配 Editor 的组件进入缓存。若用 exclude，意思刚好反过来。",
+    "walk": "include"
+  },
+  "在<slot>标签内可以添加一些内容作为插槽的________。": {
+    "example": "<slot>还没有评论</slot>",
+    "result": "外面没提供插槽内容，就看到「还没有评论」。提供了评论后，就显示传入的评论。",
+    "walk": "slot"
+  },
+  "如果要把内容填充到指定名称的插槽中，可以通过一个包含________指令的<template>标签来实现。": {
+    "example": "<template v-slot:footer>保存</template>",
+    "result": "「保存」会放到名为 footer 的插槽里。v-slot:footer 也可简写为 #footer。",
+    "walk": "slot"
+  },
+  "如果没有使用setup语法糖，可以在________属性下声明私有自定义指令。": {
+    "example": "directives: { focus: focusDirective }",
+    "result": "在当前组件里可以写 v-focus。全应用注册则写 app.directive()，留意复数 s 的区别。",
+    "walk": "dir"
+  },
+  "Vue Router提供了Hash模式和________模式实现前端路由。": {
+    "example": "Hash　　/#/books\nHistory　/books",
+    "result": "两种都能显示书单。第二种直接刷新页面时，服务器也要配合返回应用入口。",
+    "walk": "path"
+  },
+  "在动态路由中，动态路径参数以________开头。": {
+    "example": "规则　/book/:id\n访问　/book/7",
+    "result": "这里的 :id 是留给书号的位置。访问这条地址时，id 取到的是 7。",
+    "walk": "id"
+  },
+  "在路由匹配规则中，通过________属性可以定义子路由匹配规则。": {
+    "example": "{ path: '/me', children: [\n  { path: 'orders', component: Orders }\n] }",
+    "result": "访问 /me/orders，就能在个人页的子路由出口显示订单页。",
+    "walk": "children"
+  },
+  "Hash模式通过URL中的________符号，实现不同组件之间的切换。": {
+    "example": "/#/home → /#/books",
+    "result": "井号后面的内容从首页换成书单，路由就显示对应组件。",
+    "walk": "path"
+  },
+  "命名路由是通过________属性为路由规则定义路由名称。": {
+    "example": "{ path: '/books', name: 'books' }",
+    "result": "以后跳转时可以用名字 books 找到这条路线，不用在每处都写完整路径。",
+    "walk": "name"
+  },
+  "通过<el-button>标签的________属性可以将按钮设置为圆角按钮。": {
+    "example": "<el-button round>保存</el-button>",
+    "result": "按钮仍然能放一段文字，两端会变圆。",
+    "walk": "button"
+  },
+  "通过<el-form>标签的________属性可以将表单设置为行内表单。": {
+    "example": "<el-form :inline=\"true\">",
+    "result": "在空间足够时，姓名框、学号框和查询按钮可以排在一行。",
+    "walk": "inline"
+  },
+  "通过<van-swipe>标签的________属性可以开启图片的懒加载模式。": {
+    "example": "<van-swipe lazy-render>",
+    "result": "先渲染需要看的轮播页，后面的内容等到需要时再渲染。中间的短横线不能漏。",
+    "walk": "swipe"
+  },
+  "通过<van-grid>标签的________属性可以一行展示3个格子。": {
+    "example": "<van-grid :column-num=\"3\">",
+    "result": "如果有 6 个格子，就会排成两行，每行 3 个。",
+    "walk": "grid"
+  },
+  "Ant Design Vue组件库提供了Layout组件，该组件使用________标签定义顶部布局。": {
+    "example": "<a-layout-header>我的书店</a-layout-header>",
+    "result": "「我的书店」显示在顶部区域。底部区域的最后一个词才是 footer。",
+    "walk": "layout"
+  },
+  "Axios在浏览器中使用________接口发送请求。": {
+    "example": "XML + Http + Request",
+    "result": "完整填写 XMLHttpRequest。平时看到的缩写 XHR 指的也是它。",
+    "walk": "http"
+  },
+  "Axios运行在Node.js时，使用________对象发送请求。": {
+    "example": "浏览器 → XMLHttpRequest\nNode.js → http",
+    "result": "两边都能调用 axios.get，底下实际负责发送请求的工具可以不同。",
+    "walk": "http"
+  },
+  "Vuex中的单向数据流包含状态、________和操作。": {
+    "example": "数量 2 → 页面显示 2 → 点击加一 → 数量 3",
+    "result": "数据变成 3 后，页面也显示 3。这就是数据到画面、操作再改数据的循环。",
+    "walk": "vuex"
+  },
+  "Pinia简化了状态管理库的使用，抛弃了________，只有state、getters和actions。": {
+    "example": "cart.count++",
+    "result": "在 Pinia 里，购物车数量可以这样加一。题目问省去了哪一层，写复数 mutations。",
+    "walk": "pinia"
+  },
+  "通过Pinia的pinia-plugin-persist插件可以实现数据的________存储。": {
+    "example": "选择深色 → 存下主题 → 刷新后读回",
+    "result": "插件按配置帮你保存和恢复。数据能保留多久，取决于选用的存储方式。"
+  },
+  "请简述Vue的特性。": {
+    "example": "轻量 → 数据驱动 → 双向绑定 → 插件扩展",
+    "result": "可以这样写，Vue 核心轻量，数据变化能自动更新页面，表单支持双向绑定，还可以用插件扩展功能。"
+  },
+  "请简述MVVM的组成部分及基本工作原理。": {
+    "example": "Model 里的姓名 ⇄ ViewModel ⇄ View 里的输入框",
+    "result": "例如姓名原来是小林，输入框显示小林。用户改成小韩，中间的绑定逻辑把新名字写回数据，其他显示姓名的地方也会更新。",
+    "walk": "mvvm"
+  },
+  "请简述常见的事件修饰符。": {
+    "example": "<a href=\"/book\" @click.stop.prevent=\"preview\">预览</a>",
+    "result": ".stop 不把点击继续传给外层，.prevent 取消链接跳转。再写 .capture 捕获、.self 只认自身、.once 只执行一次、.passive 承诺不取消默认行为。",
+    "walk": "click"
+  },
+  "请简述v-if和v-show指令的区别。": {
+    "example": "<p v-if=\"ok\">提交成功</p>\n<p v-show=\"ok\">提交成功</p>",
+    "result": "ok 为假时，第一段不保留在页面结构里，第二段仍在但看不见。经常显隐用 v-show，很少出现用 v-if。",
+    "walk": "ifshow"
+  },
+  "请简述组件之间的数据共享有哪几种方式。": {
+    "example": "父到子　props\n子到父　emit\n跨层级　provide / inject\n多处共用　Pinia / Vuex",
+    "result": "用答题页面举例，题目和选项由外层给出，选完之后把答案传回外层，所有页面都能用的总分可以集中保存。",
+    "walk": "provide"
+  },
+  "请简述如何解决组件之间的样式冲突。": {
+    "example": "<style scoped>\n.title { color: green }\n</style>",
+    "result": "scoped 让这里的规则主要作用在当前组件。还可以用 CSS Modules 生成局部类名，或给两处标题加不同的外层类名。",
+    "walk": "scope"
+  },
+  "请简述自定义指令的分类。": {
+    "example": "全局　app.directive('focus', focus)\n局部　directives: { focus }",
+    "result": "全局注册后应用里的组件都能写 v-focus。局部注册后只有登记它的组件能直接用。",
+    "walk": "directive"
+  },
+  "请简述KeepAlive组件的作用。": {
+    "example": "<KeepAlive>\n  <component :is=\"page\" />\n</KeepAlive>",
+    "result": "只要编辑页还在缓存里，就能继续写原来的草稿。整个网页刷新后要另做保存，KeepAlive 只负责切换时的缓存。",
+    "walk": "cache"
+  },
+  "请简述如何实现路由重定向。": {
+    "example": "{ path: '/old', redirect: '/books' }",
+    "result": "先写路由规则，再给 redirect 指定目标。用户访问 /old 就跳到 /books。也能用带 name 的对象指定目标。",
+    "walk": "redirect"
+  },
+  "请简述router.push()和router.go()的区别。": {
+    "example": "router.push('/books')\nrouter.push('/book/7')\nrouter.go(-1)",
+    "result": "从首页开始，两次跳转后到详情页。最后一行退回书单，没有多添一条记录。go(1) 又能前进到详情。",
+    "walk": "go"
+  },
+  "请简述导航守卫中全局前置守卫参数to、from、next的含义。": {
+    "example": "router.beforeEach((to, from, next) => {\n  next()\n})",
+    "result": "按题目给的三参数写法，next() 放行，next(false) 取消。Vue Router 4 也可省略 next，直接返回检查结果。",
+    "walk": "guard"
+  },
+  "请简述使用yarn安装Element Plus组件库的命令。": {
+    "example": "yarn add element-plus",
+    "result": "yarn 是工具，add 是动作，element-plus 是目标。包名全小写，中间有短横线。",
+    "walk": "element"
+  },
+  "请简述使用npm安装Ant Design Vue组件库的命令。": {
+    "example": "npm install ant-design-vue",
+    "result": "这条命令把组件库加入当前项目。要写步骤，就补上「打开终端」和「在入口文件中引入」。",
+    "walk": "ant"
+  },
+  "请简述Axios的主要特性。": {
+    "example": "axios.get('/books').then(res => show(res.data))",
+    "result": "这行表示「拿到书单后再显示」。答题还要补充两种环境，浏览器常用 XMLHttpRequest，Node.js 可用 http。",
+    "walk": "axios"
+  },
+  "请简述Vuex中state、mutations、getters、actions和modules的作用。": {
+    "example": "点加购 → action 查库存 → commit 提交 mutation → state 数量加一",
+    "result": "现在单价 5 元、数量 3 件，getter 就能算出 15 元。答题时别漏掉「同步修改」和「异步任务」的区别。",
+    "walk": "vuex"
+  },
+  "请简述Pinia的主要优点。": {
+    "example": "购物车用 useCartStore()\n用户资料用 useUserStore()",
+    "result": "把不同功能分到各自的 store 里。用 TypeScript 可以检查类型，用 Devtools 可以查看状态变化。",
+    "walk": "pinia"
+  },
+  "请简述如何使用Pinia实现数据持久化局部存储。": {
+    "example": "persist: {\n  enabled: true,\n  strategies: [{ storage: localStorage, paths: ['theme'] }]\n}",
+    "result": "这是 pinia-plugin-persist 的配置片段。假如有主题和临时搜索词，刷新后只恢复主题。这让你看清 paths 的作用。"
+  }
+}
