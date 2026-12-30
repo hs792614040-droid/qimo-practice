@@ -13,6 +13,7 @@ async function checkGuide(browser) {
   page.on('pageerror',error=>errors.push(error.message))
   page.setDefaultTimeout(8000)
   await page.goto(url)
+  await page.locator('#examEnd button').click()
   const click=sel=>page.locator(sel).first().click()
   const count=sel=>page.locator(sel).count()
   const mode=name=>click('#modes [data-mode='+name+']')

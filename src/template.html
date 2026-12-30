@@ -75,6 +75,17 @@ try {
   <div class="hints" id="hints"></div>
   </div>
 </main>
+<dialog id="examEnd" aria-labelledby="examEndTitle">
+  <form method="dialog">
+    <svg viewBox="0 0 80 80" width="80" height="80" fill="none" stroke="currentColor" aria-hidden="true">
+      <circle cx="40" cy="40" r="38" stroke-opacity=".3"/>
+      <circle cx="40" cy="40" r="31" stroke-width="1.8" fill="currentColor" fill-opacity=".08"/>
+      <path d="M25 40l10 10 20-21" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h2 id="examEndTitle">考试结束</h2>
+    <button type="submit" autofocus>回顾题库<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </form>
+</dialog>
 <dialog id="modal" aria-labelledby="modalTitle"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <div class="sr" id="announce" role="status" aria-live="polite"></div>

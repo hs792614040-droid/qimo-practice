@@ -97,16 +97,6 @@ function examOptions(size, timed=false, targeted=false) {
 function examNew() {
   showDialog('再出一套',examOptions(db.exam.ids.length,!!db.exam.deadline),'paperDialog')
 }
-function openTimedExam() {
-  if (!inExam()) return
-  if (db.exam?.deadline && !db.exam.submitted) {
-    refreshExamTimer()
-    if (!db.exam.submitted) toast('已继续计时中的模拟考试')
-    return
-  }
-  if (db.exam) showDialog('模拟考试',examOptions(db.exam.ids.length,true),'paperDialog')
-  else $('#question .examOptions').outerHTML=examOptions(25,true)
-}
 function changeExamOption(data,el) {
   const options=el.closest('.examOptions')
   const {size,timed,targeted}=options.dataset

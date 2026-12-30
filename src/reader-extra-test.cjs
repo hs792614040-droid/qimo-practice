@@ -15,6 +15,7 @@ async function checkReading(browser) {
   page.on('pageerror',error=>errors.push(error.message))
   page.setDefaultTimeout(5000)
   await page.goto(url)
+  await page.locator('#examEnd button').click()
   const click=selector=>page.locator(selector).first().click()
   const count=selector=>page.locator(selector).count()
   const current=()=>page.locator('.readingNow').getAttribute('data-read')

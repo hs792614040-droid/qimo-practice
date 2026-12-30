@@ -1,0 +1,92 @@
+/* Keep the timetable steady as digits change. The illustration still opens the course. */
+.slotRemaining b{display:inline-block;font-variant-numeric:tabular-nums;transform-origin:center}
+.examSlot.urgent{outline:1px solid color-mix(in srgb,var(--slotAction) 36%,transparent);outline-offset:-1px}
+.urgent .slotRemaining [data-phase]{font-weight:700;color:var(--slotInk)}
+.urgent .slotRemaining b{color:var(--slotAction)}
+[data-theme=dark] .urgent .slotRemaining b{color:var(--slotInk)}
+.examSlot.folded{display:block}
+.folded .slotHeading,.folded .slotBody{display:none}
+.finishedSlot{position:relative;z-index:2;grid-column:1/-1;justify-content:space-between;width:100%;padding:17px var(--inset);font-size:16px;color:var(--soft)}
+.finishedSlot span,.finishedSlot small{display:flex;align-items:center;gap:7px}
+.finishedSlot span{font-weight:600;color:var(--text)}
+.finishedSlot[aria-expanded=true] small svg{rotate:90deg}
+.mistakeBar,.answerOnly,.pillGroup{display:flex;align-items:center}
+.mistakeBar{justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pillGroup{background:var(--line);border-radius:30px;padding:3px;box-shadow:inset 0 1px 3px var(--inner),0 1px 1px var(--glow)}
+.pillGroup button{padding:0 15px;min-height:35px;border-radius:28px;font-weight:580;font-size:14px;line-height:1.25;color:var(--soft);transition:color .24s,box-shadow .25s,background .25s}
+.pillGroup button[aria-pressed=true],.answerOnly[aria-pressed=true]{background:var(--sheen),var(--dense);box-shadow:var(--lift);color:var(--accent,var(--green));font-weight:700}
+#mistakeTools{margin:17px 0}
+.answerOnly{gap:6px;font-size:14px;font-weight:600;border-radius:23px;min-height:40px;background:var(--tint);border:1px solid var(--rim);padding:0 15px}
+.mistakeHint{margin:10px 3px 0;font-size:13px;color:var(--soft)}
+.mistakeTag{margin-left:auto;color:var(--green);font-size:13px;font-weight:620;flex:none}
+body[data-mode=practice] #question{touch-action:pan-y pinch-zoom}
+:root,.modalBody,dialog,#board{scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
+@media(hover:hover){
+  .answerOnly:hover{color:var(--accent,var(--green))}
+}
+@media(prefers-reduced-motion:no-preference){
+  .answerOnly:active,.pillGroup button:active{scale:.958;translate:0 0}
+  @keyframes drawerIn{from{opacity:.3;transform:translateX(100%)}to{opacity:1;transform:none}}
+}
+@media(min-width:761px) and (max-width:940px) and (orientation:portrait){
+  dialog.sheet[open],dialog.topicDialog[open],dialog.bankDialog[open]{position:fixed;inset:0 0 0 auto;width:min(438px,90vw);height:100dvh;max-height:100dvh;margin:0;border-radius:24px 0 0 24px;padding-top:env(safe-area-inset-top)}
+  @media(prefers-reduced-motion:no-preference){
+    dialog.sheet[open],dialog.topicDialog[open],dialog.bankDialog[open]{animation:drawerIn .34s var(--ease)}
+  }
+}
+@media(max-width:700px){
+  .pillGroup button{padding-inline:11px;font-size:13px;min-height:36px}
+  .answerOnly{padding-inline:10px;font-size:13px;gap:4px}
+  .mistakeHint{font-size:12px;line-height:1.55}
+  .mistakeTag{font-size:12px}
+  .finishedSlot{font-size:14px}
+  .finishedSlot span,.finishedSlot small{gap:4px}
+}
+@media(max-width:385px){
+  .pillGroup button,.answerOnly{padding-inline:7px}
+  .mistakeBar{gap:4px}
+  .finishedSlot{font-size:13px}
+}
+@media(pointer:coarse) and (min-width:740px){
+  .pillGroup button,.answerOnly{min-height:44px}
+  .slotAction,.readCourse{min-height:44px}
+}
+
+/* End-of-term cover. The browser keeps study controls inert until review starts. */
+#examEnd{
+  position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;
+  background:transparent;color:#fff;border:none;border-radius:0;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;animation:none;overscroll-behavior:contain
+}
+#examEnd[open]{display:grid;place-items:center}
+#examEnd::backdrop{
+  background:rgba(38,40,44,.72);
+  -webkit-backdrop-filter:grayscale(1) blur(3px);backdrop-filter:grayscale(1) blur(3px)
+}
+[data-theme=dark] #examEnd::backdrop{background:rgba(24,25,28,.67)}
+#examEnd form{
+  padding:calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+  display:grid;justify-items:center;gap:clamp(18px,3vh,28px);text-align:center
+}
+#examEnd form>svg{width:clamp(60px,10vmin,86px);height:auto;filter:drop-shadow(0 4px 12px #0002)}
+#examEnd h2{
+  margin:0;color:inherit;letter-spacing:.14em;padding-left:.14em;line-height:1.2;
+  font-size:clamp(38px,7vmin,68px);font-weight:650;text-shadow:0 3px 22px #0002
+}
+#examEnd button{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;
+  border:1px solid #ffffff6b;border-radius:28px;background:#ffffff13;color:inherit;
+  box-shadow:inset 0 1px 1px #fff2,0 4px 18px #0001;
+  margin-top:12px;padding:0 19px 0 25px;font-size:15px;font-weight:550;letter-spacing:.045em
+}
+#examEnd button:focus-visible{outline:2px solid white;outline-offset:-2px}
+#examEnd button:hover,#examEnd button:active{background:#ffffff30}
+@media(max-height:425px){
+  #examEnd form{gap:12px}
+  #examEnd form>svg{width:48px}
+  #examEnd button{margin-top:4px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #examEnd[open] form{animation:closingIn .38s var(--ease) both}
+  @keyframes closingIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+}

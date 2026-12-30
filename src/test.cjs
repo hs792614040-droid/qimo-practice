@@ -61,6 +61,8 @@ const enterCourse = async (page,bank) => {
 }
 
 async function assertHome(page) {
+  if(await page.locator('#examEnd').isVisible())await page.locator('#examEnd button').click()
+  assert.equal(await page.locator('#sprint').count(),0)
   assert(await page.locator('#modes [data-mode=schedule]:first-child[aria-pressed=true]').isVisible())
   assert.deepEqual(await page.locator('#modes [data-mode]').evaluateAll(nodes=>nodes.map(el=>el.dataset.mode)),
     ['schedule','practice','cards','knowledge','wrong','exam'])
@@ -1028,7 +1030,7 @@ async function checkSchedule(page) {
   assert.equal(await ai.locator('.slotRemaining').textContent(),'距结束0天01时40分00秒')
   await at('27T15:10:00')
   assert.equal(await page.locator('.examSlot').first().getAttribute('data-slot'),'vue')
-  assert.equal(await page.locator('#sprint').getAttribute('data-id'),'vue')
+  assert.equal(await page.locator('#sprint').count(),0)
   assert(!await ai.locator('.slotHeading').isVisible())
   await ai.locator('.finishedSlot').click()
   assert(await ai.locator('.slotHeading').isVisible())
@@ -1069,6 +1071,7 @@ async function checkOpening(browser) {
     await assertHome(page)
     await page.reload()
     assert(await intro.isHidden(),'同一标签页刷新不应重复播放开屏')
+    await page.locator('#examEnd button').click()
     await replay()
     await page.keyboard.press('Escape')
     assert(await intro.isHidden())
@@ -1101,6 +1104,7 @@ async function checkTabMotion(browser) {
   try {
     await page.goto(url)
     await page.keyboard.press('Escape')
+    await page.locator('#examEnd button').click()
     await checkPosition('schedule')
     const session=await page.context().newCDPSession(page)
     const touch=async (type,x,y)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]})
@@ -1187,6 +1191,7 @@ async function checkCourier(page,read) {
   await page.locator('#modal [data-action=close]').click()
   const saved=await state()
   await page.reload()
+  await page.locator('#examEnd button').click()
   await mode(page,'exam')
   await page.locator('.spaceInvite').click()
   await fire('spaceStart')

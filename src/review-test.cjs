@@ -1,4 +1,4 @@
-// Smoke-test both the new sprint shortcuts and a realistic touch interaction.
+// Smoke-test the closing cover, saved mistakes and a realistic touch interaction.
 const assert=require('node:assert/strict')
 const {join}=require('node:path')
 const {homedir}=require('node:os')
@@ -7,7 +7,7 @@ const runtime=join(homedir(),'.cache','codex-runtimes','codex-primary-runtime','
 const {chromium}=require(require.resolve('playwright',{paths:[__dirname,runtime]}))
 const url=pathToFileURL(join(__dirname,'..','期末练习题.html')).href
 
-async function sprint(browser){
+async function review(browser){
   const p=await browser.newPage({viewport:{width:834,height:1194},hasTouch:true,isMobile:true,reducedMotion:'reduce',locale:'zh-CN'})
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
@@ -25,21 +25,24 @@ async function sprint(browser){
     localStorage.setItem('shiti.ai',JSON.stringify({wrong,mistakes}))
   })
   await p.reload()
-  const stats=p.locator('#sprint')
-  assert.equal(await stats.getAttribute('data-id'),'ai')
-  assert.equal(await stats.locator('.mastery').textContent(),'2%')
-  await act('sprintStats')
-  assert.equal(await p.locator('#modal .metric').count(),4)
-  await act('close')
-  await click('#sprint [data-kind=contrast]')
-  assert.equal(await p.locator('.comparePair').count(),8)
-  await click('#modal [data-kind=knowledge]')
-  assert(await p.locator('#knowledgePage').isVisible())
-  await mode('schedule')
-  await click('#sprint [data-kind=short]')
+  assert.equal(await p.locator('#sprint').count(),0)
+  assert.equal(await p.locator('#examEndTitle').textContent(),'考试结束')
+  for(const [width,height] of [[320,680],[390,844],[834,1194],[1194,834],[1440,900],[740,320]]){
+    await p.setViewportSize({width,height})
+    const cover=await p.locator('#examEnd').boundingBox()
+    assert.deepEqual(cover,{x:0,y:0,width,height})
+    assert(await p.locator('#examEnd button').evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight))
+  }
+  await p.setViewportSize({width:834,height:1194})
+  await p.keyboard.press('Escape')
+  assert(await p.locator('#examEnd').isHidden())
+  await p.reload()
+  await click('#examEnd button')
+  await click('[data-course-id=ai]')
+  await mode('cards')
+  await act('quickShort')
   assert.equal(await p.locator('.readRow').count(),15)
-  await mode('schedule')
-  await click('#sprint [data-kind=wrong]')
+  await mode('wrong')
   assert.equal(await p.locator('.exerciseRow').count(),12)
   await click('[data-kind=top]')
   await act('answerOnly')
@@ -52,8 +55,9 @@ async function sprint(browser){
   await click('[data-kind=active]')
   assert.equal(await p.locator('.exerciseRow').count(),12)
   await mode('schedule')
-  await click('[data-subject=vue]')
-  await click('#sprint [data-kind=short]')
+  await click('[data-course-id=vue]')
+  await mode('cards')
+  await act('quickShort')
   assert.equal(await p.locator('.readRow').count(),17)
   await act('settings')
   const pending=p.waitForEvent('download')
@@ -88,13 +92,13 @@ async function sprint(browser){
   await mode('schedule')
   for(const [width,height] of [[320,680],[390,844],[834,1194],[1194,834],[1440,900]]){
     await p.setViewportSize({width,height})
-    assert.deepEqual(await p.evaluate(()=>[document.documentElement,...document.querySelectorAll('.sprintAction,.sprintLinks,.slotBody,.slotFooter')]
+    assert.deepEqual(await p.evaluate(()=>[document.documentElement,...document.querySelectorAll('.slotBody,.slotFooter')]
       .filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.className)),[])
   }
   assert.deepEqual(errors,[])
-  console.log('通过 · 考前冲刺、错题排行与历史、跨科备份恢复、平板滑动答题与布局')
+  console.log('通过 · 结束遮罩、错题排行与历史、跨科备份恢复、平板滑动答题与布局')
 }
 ;(async()=>{
   const b=await chromium.launch({channel:'chrome'})
-  try{await sprint(b)}finally{await b.close()}
+  try{await review(b)}finally{await b.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

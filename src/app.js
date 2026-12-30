@@ -561,8 +561,7 @@ function renderSchedule() {
     </article>`
   }).join('')
   $('#schedulePage').innerHTML=`<div class="scheduleHeading"><h1 id="scheduleTitle">考试时间</h1>
-    <div class="beijingClock"><span>北京时间 · UTC+8</span><time id="beijingNow" role="timer" aria-live="off"></time></div></div><div class="slotGrid">${cards}</div><section id="sprint" class="panel" aria-label="考前冲刺"></section>`
-  paintSprint()
+    <div class="beijingClock"><span>北京时间 · UTC+8</span><time id="beijingNow" role="timer" aria-live="off"></time></div></div><div class="slotGrid">${cards}</div>`
 }
 function score() {
   const questions = deck.filter(objective)
@@ -809,6 +808,8 @@ function rate(key,id=item.id) {
 }
 function motion() { return !matchMedia('(prefers-reduced-motion: reduce)').matches }
 const intro = $('#intro')
+const examEnd = $('#examEnd')
+let endShown = false
 let introFrame, introTimer, scene, stalledFrame
 function finishIntro() {
   cancelAnimationFrame(introFrame)
@@ -820,6 +821,12 @@ function finishIntro() {
   scene=null
   intro.querySelector('canvas').width=0
   if(wasPlaying)observePage()
+  // This release closes the term even if the visitor's clock is wrong.
+  // Replaying the opening animation from settings must not interrupt review.
+  if (!endShown) {
+    endShown = true
+    examEnd.showModal()
+  }
   try { sessionStorage.setItem('shiti.folio','1') } catch {}
 }
 function playIntro() {
@@ -851,7 +858,7 @@ function playIntro() {
 }
 
 const actions = {
-  ...sprintActions,
+  ...reviewActions,
   ...courier.actions,
   openGame(){ tabMotion.visit('game',()=>changeMode('game')) },
   ...knowledgeActions,
@@ -1034,7 +1041,7 @@ document.addEventListener('keydown', e => {
     if (['Escape','Enter',' '].includes(e.key)) finishIntro()
     return
   }
-  if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || modal.open) return
+  if (examEnd.open || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || modal.open) return
   const el = e.target
   if (el.matches('.tapInput') && e.key==='Enter') {
     e.preventDefault()

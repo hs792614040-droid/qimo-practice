@@ -130,7 +130,7 @@ const tabMotion=(()=>{
     // and keeps its own animation timeline, even on a second tap.
     apply()
     const distance=Math.min(36,innerWidth*.07)*(backwards?-1:1)
-    const targets=mode==='schedule'?'.scheduleHeading,.examSlot,#sprint':
+    const targets=mode==='schedule'?'.scheduleHeading,.examSlot':
       mode==='game'?'#gamePage':
       mode==='knowledge'?'.hero,.kgIntro,.kgBar,.kgChapter,.kgIndex':
       '.hero,#examGame,#workspace .practice,#board,#hints'

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="qimo-version" content="9638b892fdb41925">
+<meta name="qimo-version" content="c69e42c60f3e5a37">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <meta name="theme-color" content="#e2e9ef">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1717,38 +1717,11 @@ button:not(#intro){transition:background-color .32s var(--ease),border-color .32
 .finishedSlot span,.finishedSlot small{display:flex;align-items:center;gap:7px}
 .finishedSlot span{font-weight:600;color:var(--text)}
 .finishedSlot[aria-expanded=true] small svg{rotate:90deg}
-#sprint{padding:22px clamp(20px,2.1vw,30px) 25px;margin-top:22px;--accent:#006c5b}
-#sprint[data-id=ai]{--accent:#af420d}
-[data-theme=dark] #sprint{--accent:#90ebd6}
-[data-theme=dark] #sprint[data-id=ai]{--accent:#ffc48e}
-.sprintHead,.sprintBody,.sprintMeter,.sprintAction,.mistakeBar,.answerOnly,.pillGroup{display:flex;align-items:center}
-.sprintHead,.mistakeBar{justify-content:space-between;gap:8px;flex-wrap:wrap}
-.sprintHead{margin-bottom:18px}
-.sprintHead h2{font-size:22px;letter-spacing:-.03em}
-.sprintDetail .metric{display:grid;grid-template-columns:4.4em minmax(0,1fr) 4.5em;gap:10px}
-.sprintDetail .metric b{text-align:right;white-space:nowrap}
+.mistakeBar,.answerOnly,.pillGroup{display:flex;align-items:center}
+.mistakeBar{justify-content:space-between;gap:8px;flex-wrap:wrap}
 .pillGroup{background:var(--line);border-radius:30px;padding:3px;box-shadow:inset 0 1px 3px var(--inner),0 1px 1px var(--glow)}
 .pillGroup button{padding:0 15px;min-height:35px;border-radius:28px;font-weight:580;font-size:14px;line-height:1.25;color:var(--soft);transition:color .24s,box-shadow .25s,background .25s}
 .pillGroup button[aria-pressed=true],.answerOnly[aria-pressed=true]{background:var(--sheen),var(--dense);box-shadow:var(--lift);color:var(--accent,var(--green));font-weight:700}
-.sprintBody{gap:clamp(15px,2.4vw,36px)}
-.sprintMeter,.sprintAction{justify-content:flex-start;text-align:left;gap:12px;line-height:1.5;min-width:0}
-.mastery{display:grid;place-items:center;grid-template-areas:'value';border-radius:50%;width:78px;aspect-ratio:1;flex:none;background:conic-gradient(var(--accent) var(--pct),var(--line) 0);color:var(--accent)}
-.mastery:before,.mastery b{content:'';grid-area:value}
-.mastery:before{background:var(--veil);width:84%;height:84%;border-radius:50%;box-shadow:var(--depth)}
-.mastery b{font-size:19px;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
-.sprintNumbers{display:grid;gap:2px;color:var(--soft);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
-.sprintNumbers strong{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:16px;color:var(--ink)}
-.sprintLinks{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
-.sprintAction{padding:19px 14px;border-radius:21px;background:var(--sheen),var(--tint);box-shadow:var(--depth),0 5px 12px -8px var(--shade);transition:translate .28s var(--ease),scale .28s var(--ease),box-shadow .28s}
-.sprintAction .studyArt{width:clamp(32px,3.2vw,44px);height:auto;aspect-ratio:1;flex:none}
-.sprintAction strong,.sprintAction small{display:block;white-space:nowrap}
-.sprintAction strong{font-size:16px;line-height:1.45}
-.sprintAction small{color:var(--soft);font-size:13px;margin-top:3px}
-dialog.contrastSheet{width:min(580px,calc(100% - 24px))}
-.comparePair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding:16px 0;border-top:1px solid var(--edge)}
-.comparePair:first-child{padding-top:0;border:0}
-.comparePair b{color:var(--green);font-size:17px}
-.comparePair p{font-size:14px;line-height:1.6;color:var(--text);margin:5px 0 0}
 #mistakeTools{margin:17px 0}
 .answerOnly{gap:6px;font-size:14px;font-weight:600;border-radius:23px;min-height:40px;background:var(--tint);border:1px solid var(--rim);padding:0 15px}
 .mistakeHint{margin:10px 3px 0;font-size:13px;color:var(--soft)}
@@ -1756,24 +1729,11 @@ dialog.contrastSheet{width:min(580px,calc(100% - 24px))}
 body[data-mode=practice] #question{touch-action:pan-y pinch-zoom}
 :root,.modalBody,dialog,#board{scrollbar-width:thin;scrollbar-color:var(--edge) transparent}
 @media(hover:hover){
-  .sprintAction:hover{translate:0 -2px;box-shadow:var(--lift)}
-  .sprintMeter:hover strong,.answerOnly:hover{color:var(--accent,var(--green))}
+  .answerOnly:hover{color:var(--accent,var(--green))}
 }
 @media(prefers-reduced-motion:no-preference){
-  .sprintAction:active,.answerOnly:active,.pillGroup button:active{scale:.958;translate:0 0}
+  .answerOnly:active,.pillGroup button:active{scale:.958;translate:0 0}
   @keyframes drawerIn{from{opacity:.3;transform:translateX(100%)}to{opacity:1;transform:none}}
-}
-@media(max-width:1100px){
-  .sprintBody{gap:20px}
-  .sprintLinks{gap:8px}
-  .sprintAction{gap:6px;padding:17px 10px}
-  .sprintAction strong{font-size:15px}
-}
-@media(max-width:960px){
-  .sprintLinks{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .sprintAction{padding:12px 14px;gap:12px}
-  .sprintAction .studyArt{width:39px}
-  .sprintBody{gap:30px}
 }
 @media(min-width:761px) and (max-width:940px) and (orientation:portrait){
   dialog.sheet[open],dialog.topicDialog[open],dialog.bankDialog[open]{position:fixed;inset:0 0 0 auto;width:min(438px,90vw);height:100dvh;max-height:100dvh;margin:0;border-radius:24px 0 0 24px;padding-top:env(safe-area-inset-top)}
@@ -1782,40 +1742,60 @@ body[data-mode=practice] #question{touch-action:pan-y pinch-zoom}
   }
 }
 @media(max-width:700px){
-  #sprint{margin-top:16px;padding:16px}
-  .sprintHead{margin-bottom:14px}
-  .sprintHead h2{font-size:18px}
-  .sprintBody{display:block}
-  .sprintMeter{width:100%;gap:12px;margin-bottom:16px}
-  .mastery{width:58px}
-  .mastery b{font-size:15px}
-  .sprintNumbers{display:flex;flex-wrap:wrap;column-gap:18px}
-  .sprintNumbers strong{flex:0 0 100%;font-size:15px}
-  .sprintAction{padding:12px 10px;gap:7px;border-radius:17px}
-  .sprintAction .studyArt{width:32px}
-  .sprintAction small{font-size:12px}
   .pillGroup button{padding-inline:11px;font-size:13px;min-height:36px}
   .answerOnly{padding-inline:10px;font-size:13px;gap:4px}
   .mistakeHint{font-size:12px;line-height:1.55}
   .mistakeTag{font-size:12px}
   .finishedSlot{font-size:14px}
   .finishedSlot span,.finishedSlot small{gap:4px}
-  .contrastSheet[open]{width:100%}
-  .comparePair{gap:15px}
 }
 @media(max-width:385px){
-  #sprint{padding:13px}
-  .sprintAction .studyArt{width:27px}
-  .sprintAction strong{font-size:14px}
-  .sprintLinks{gap:7px}
   .pillGroup button,.answerOnly{padding-inline:7px}
   .mistakeBar{gap:4px}
-  .sprintHead h2{font-size:16px}
   .finishedSlot{font-size:13px}
 }
 @media(pointer:coarse) and (min-width:740px){
   .pillGroup button,.answerOnly{min-height:44px}
   .slotAction,.readCourse{min-height:44px}
+}
+
+/* End-of-term cover. The browser keeps study controls inert until review starts. */
+#examEnd{
+  position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;
+  background:transparent;color:#fff;border:none;border-radius:0;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none;animation:none;overscroll-behavior:contain
+}
+#examEnd[open]{display:grid;place-items:center}
+#examEnd::backdrop{
+  background:rgba(38,40,44,.72);
+  -webkit-backdrop-filter:grayscale(1) blur(3px);backdrop-filter:grayscale(1) blur(3px)
+}
+[data-theme=dark] #examEnd::backdrop{background:rgba(24,25,28,.67)}
+#examEnd form{
+  padding:calc(24px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+  display:grid;justify-items:center;gap:clamp(18px,3vh,28px);text-align:center
+}
+#examEnd form>svg{width:clamp(60px,10vmin,86px);height:auto;filter:drop-shadow(0 4px 12px #0002)}
+#examEnd h2{
+  margin:0;color:inherit;letter-spacing:.14em;padding-left:.14em;line-height:1.2;
+  font-size:clamp(38px,7vmin,68px);font-weight:650;text-shadow:0 3px 22px #0002
+}
+#examEnd button{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:46px;
+  border:1px solid #ffffff6b;border-radius:28px;background:#ffffff13;color:inherit;
+  box-shadow:inset 0 1px 1px #fff2,0 4px 18px #0001;
+  margin-top:12px;padding:0 19px 0 25px;font-size:15px;font-weight:550;letter-spacing:.045em
+}
+#examEnd button:focus-visible{outline:2px solid white;outline-offset:-2px}
+#examEnd button:hover,#examEnd button:active{background:#ffffff30}
+@media(max-height:425px){
+  #examEnd form{gap:12px}
+  #examEnd form>svg{width:48px}
+  #examEnd button{margin-top:4px}
+}
+@media(prefers-reduced-motion:no-preference){
+  #examEnd[open] form{animation:closingIn .38s var(--ease) both}
+  @keyframes closingIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 }
 
 /* The mode picker and reading controls share the existing sticky toolbar. */
@@ -2130,6 +2110,17 @@ try {
   <div class="hints" id="hints"></div>
   </div>
 </main>
+<dialog id="examEnd" aria-labelledby="examEndTitle">
+  <form method="dialog">
+    <svg viewBox="0 0 80 80" width="80" height="80" fill="none" stroke="currentColor" aria-hidden="true">
+      <circle cx="40" cy="40" r="38" stroke-opacity=".3"/>
+      <circle cx="40" cy="40" r="31" stroke-width="1.8" fill="currentColor" fill-opacity=".08"/>
+      <path d="M25 40l10 10 20-21" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h2 id="examEndTitle">考试结束</h2>
+    <button type="submit" autofocus>回顾题库<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m6 3 5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </form>
+</dialog>
 <dialog id="modal" aria-labelledby="modalTitle"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <div class="sr" id="announce" role="status" aria-live="polite"></div>
@@ -3970,16 +3961,6 @@ function examOptions(size, timed=false, targeted=false) {
 function examNew() {
   showDialog('再出一套',examOptions(db.exam.ids.length,!!db.exam.deadline),'paperDialog')
 }
-function openTimedExam() {
-  if (!inExam()) return
-  if (db.exam?.deadline && !db.exam.submitted) {
-    refreshExamTimer()
-    if (!db.exam.submitted) toast('已继续计时中的模拟考试')
-    return
-  }
-  if (db.exam) showDialog('模拟考试',examOptions(db.exam.ids.length,true),'paperDialog')
-  else $('#question .examOptions').outerHTML=examOptions(25,true)
-}
 function changeExamOption(data,el) {
   const options=el.closest('.examOptions')
   const {size,timed,targeted}=options.dataset
@@ -5714,7 +5695,7 @@ const tabMotion=(()=>{
     // and keeps its own animation timeline, even on a second tap.
     apply()
     const distance=Math.min(36,innerWidth*.07)*(backwards?-1:1)
-    const targets=mode==='schedule'?'.scheduleHeading,.examSlot,#sprint':
+    const targets=mode==='schedule'?'.scheduleHeading,.examSlot':
       mode==='game'?'#gamePage':
       mode==='knowledge'?'.hero,.kgIntro,.kgBar,.kgChapter,.kgIndex':
       '.hero,#examGame,#workspace .practice,#board,#hints'
@@ -5824,39 +5805,12 @@ function redrawMistakes(){
   if(current)locateReading(current)
 }
 
-const comparisons={
-  vue:[
-    ['v-if','条件为假时移除元素，适合偶尔切换。','v-show','保留元素，用 display 切换，适合频繁开关。'],
-    ['ref','返回一个 ref，脚本里用 .value 读写。','reactive','返回对象的响应式代理，用属性名读写。'],
-    ['toRef','把对象的一个属性转为关联的 ref。','toRefs','把可枚举属性分别转为 ref，便于解构。'],
-    ['computed','计算派生值，依赖不变时可以复用缓存。','watch','监听变化，执行请求、保存等操作。'],
-    ['props','父组件向子组件传数据。','emit','子组件发事件，父组件监听处理。'],
-    ['.stop','阻止事件继续传播。','.prevent','阻止默认行为，例如链接跳转。'],
-    ['push','去新地址，新增历史记录。','go','在已有记录间移动，go(-1) 后退一步。'],
-    ['Vuex','用 mutation 同步改状态，action 可异步。','Pinia','不需要 mutation，action 可直接修改状态。']
-  ],
-  ai:[
-    ['编组','整体移动多个对象，组内仍可编辑。','锁定','防止误选误改，适合固定底图。'],
-    ['点文本','单击输入，手动换行，适合标题。','区域文本','在文本框内自动换行，适合长段正文。'],
-    ['剪切蒙版','用路径轮廓限定可见范围，边界清楚。','不透明度蒙版','用灰度控制透明度，白显黑隐，适合渐隐。'],
-    ['普通画笔','沿路径应用画笔描边，可调整路径。','斑点画笔','形成填充形状，符合合并条件时可连成一片。'],
-    ['释放封套','恢复封套和原内容，方便重新调整。','扩展封套','把变形结果固定成路径，适合定稿。'],
-    ['联集','合并重叠的图形，保留整体轮廓。','交集','只保留重叠区域。'],
-    ['矢量效果','按路径计算，放大后轮廓依然清晰。','栅格效果','按像素显示，印刷前检查栅格效果分辨率。'],
-    ['Shift','画矩形时限制比例，得到正方形。','Alt / Option','从中心向外画，配合 Shift 可从中心画正方形。']
-  ]
-}
-let sprintId='',schedulePhase=''
 const expandedSlots=new Set()
-function upcoming(now){
-  return timetable.find(slot=>now<slot.ends)?.id || bank.id
-}
 function syncSchedule(now){
   const grid=$('.slotGrid')
   const phase=timetable.map(slot=>now>=slot.ends?'done':now>=slot.opens?'live':slot.opens-now<86400000?'soon':'wait')
   if(grid.dataset.phase===phase.join())return
-  const previous=schedulePhase
-  schedulePhase=grid.dataset.phase=phase.join()
+  grid.dataset.phase=phase.join()
   for(const slot of [...timetable].sort((a,b)=>Number(now>=a.ends)-Number(now>=b.ends)||a.opens-b.opens)){
     const card=grid.querySelector('[data-slot="'+slot.id+'"]')
     const end=now>=slot.ends,expanded=expandedSlots.has(slot.id)
@@ -5867,78 +5821,14 @@ function syncSchedule(now){
     card.classList.toggle('urgent',now<slot.ends && slot.opens-now<86400000)
     grid.append(card)
   }
-  if(previous && previous!==schedulePhase && timetable.some(s=>s.id===sprintId && now>=s.ends)){
-    sprintId=upcoming(now)
-    paintSprint()
-  }
-}
-function isMastered(q,saved){
-  return !saved.wrong[q.id] && (saved.memory[q.id]==='known' || saved.mistakes?.[q.id]?.streak===2 ||
-    (saved.checked[q.id] && grade(q,saved.answers[q.id])===true))
-}
-function paintSprint(){
-  const panel=$('#sprint')
-  if(!panel)return
-  const id=sprintId||upcoming(Date.now())
-  sprintId=id
-  panel.dataset.id=id
-  const b=BANKS[id],{saved,total,known,done}=courseProgress(b)
-  const list=getQuestions(b)
-  const graded=list.filter(q=>objective(q)&&saved.checked[q.id]&&complete(q,saved.answers[q.id]))
-  const hit=graded.filter(q=>grade(q,saved.answers[q.id])).length
-  const accuracy=graded.length?Math.round(100*hit/graded.length)+'%':'—'
-  const mastered=list.filter(q=>isMastered(q,saved)).length
-  const pct=Math.round(mastered/total*100)
-  const wrongN=Object.keys(saved.wrong).length
-  const choices=[['wrong','wrong','错题突击',wrongN?wrongN+' 道待巩固':'查看错题本'],
-    ['short','cards','简答速背',list.filter(q=>q.type==='short').length+' 道简答题'],
-    ['contrast','search','易混知识点',comparisons[id].length+' 组对照'],
-    ['timed','score','模拟考试',saved.exam?.deadline&&!saved.exam.submitted?'继续答题':'100 分钟']]
-  panel.innerHTML=`<div class="sprintHead"><h2>考前冲刺</h2>
-    <div role="group" aria-label="冲刺科目" class="pillGroup">${timetable.map(s=>btn('sprintSubject',s.id==='ai'?'图形设计':'Vue 3','',`data-subject="${s.id}" aria-pressed="${s.id===id}"`)).join('')}</div></div>
-    <div class="sprintBody">
-      ${btn('sprintStats',`<span class="mastery" style="--pct:${pct}%"><b>${pct}%</b></span>
-        <span class="sprintNumbers"><strong>掌握率 ${icon('next',14)}</strong><span>正确率 ${accuracy}</span><span>剩余 ${total-done} 题</span></span>`,'sprintMeter',`aria-label="查看各题型掌握情况，掌握率 ${pct}%，已记住 ${known} 题"`)}
-      <div class="sprintLinks">${choices.map(([key,image,title,sub])=>btn('sprintOpen',art(image)+`<span><strong>${title}</strong><small>${sub}</small></span>`,'sprintAction',`data-kind="${key}"`)).join('')}</div>
-    </div>`
-}
-function sprintStats(){
-  const b=BANKS[sprintId],{saved}=courseProgress(b)
-  const list=getQuestions(b)
-  const lines=b.sections.map(s=>{
-    const group=list.filter(q=>q.type===s.key)
-    const got=group.filter(q=>isMastered(q,saved)).length
-    return `<div class="metric"><span>${s.name}</span><div class="track"><div style="width:${100*got/group.length}%"></div></div><b>${got} / ${group.length}</b></div>`
-  }).join('')
-  showDialog('各题型掌握情况',`<h3>${b.title}</h3>${lines}<p class="muted">已掌握包括原卷答对、标记记住及错题连续答对两次的题目，重复只算一次。待巩固的错题暂不计入。正确率按原卷已批改的客观题计算，剩余题数按原卷未作答统计。</p>`,'sprintDetail')
-}
-function showComparisons(){
-  const title=sprintId==='vue'?'Vue 3':'图形设计'
-  const rows=comparisons[sprintId].map(pair=>`<div class="comparePair">${[0,2].map(i=>`<div><b>${esc(pair[i])}</b><p>${esc(pair[i+1])}</p></div>`).join('')}</div>`).join('')
-  showDialog(title+' · 易混知识点',rows+btn('sprintOpen','查看全部知识点'+icon('next',16),'secondary wide','data-kind="knowledge"'),'contrastSheet')
 }
 
-const sprintActions={
+const reviewActions={
   expandSlot({slotId}){
     if(expandedSlots.has(slotId))expandedSlots.delete(slotId)
     else expandedSlots.add(slotId)
     $('.slotGrid').dataset.phase=''
     syncSchedule(Date.now())
-  },
-  sprintSubject({subject}){
-    sprintId=subject
-    paintSprint()
-    $('#sprint [aria-pressed=true]').focus({preventScroll:true})
-  },
-  sprintStats,
-  sprintOpen({kind}){
-    if(kind==='contrast')return showComparisons()
-    modal.close()
-    const dest=({short:'cards',wrong:'wrong',timed:'exam',knowledge:'knowledge'})[kind]
-    tabMotion.visit(dest,()=>{
-      loadBank(sprintId,dest,kind==='short'?'short':'')
-      if(kind==='timed')openTimedExam()
-    })
   },
   mistakeFilter({kind}){
     if(kind===mistakesView.kind)return
@@ -6562,8 +6452,7 @@ function renderSchedule() {
     </article>`
   }).join('')
   $('#schedulePage').innerHTML=`<div class="scheduleHeading"><h1 id="scheduleTitle">考试时间</h1>
-    <div class="beijingClock"><span>北京时间 · UTC+8</span><time id="beijingNow" role="timer" aria-live="off"></time></div></div><div class="slotGrid">${cards}</div><section id="sprint" class="panel" aria-label="考前冲刺"></section>`
-  paintSprint()
+    <div class="beijingClock"><span>北京时间 · UTC+8</span><time id="beijingNow" role="timer" aria-live="off"></time></div></div><div class="slotGrid">${cards}</div>`
 }
 function score() {
   const questions = deck.filter(objective)
@@ -6810,6 +6699,8 @@ function rate(key,id=item.id) {
 }
 function motion() { return !matchMedia('(prefers-reduced-motion: reduce)').matches }
 const intro = $('#intro')
+const examEnd = $('#examEnd')
+let endShown = false
 let introFrame, introTimer, scene, stalledFrame
 function finishIntro() {
   cancelAnimationFrame(introFrame)
@@ -6821,6 +6712,12 @@ function finishIntro() {
   scene=null
   intro.querySelector('canvas').width=0
   if(wasPlaying)observePage()
+  // This release closes the term even if the visitor's clock is wrong.
+  // Replaying the opening animation from settings must not interrupt review.
+  if (!endShown) {
+    endShown = true
+    examEnd.showModal()
+  }
   try { sessionStorage.setItem('shiti.folio','1') } catch {}
 }
 function playIntro() {
@@ -6852,7 +6749,7 @@ function playIntro() {
 }
 
 const actions = {
-  ...sprintActions,
+  ...reviewActions,
   ...courier.actions,
   openGame(){ tabMotion.visit('game',()=>changeMode('game')) },
   ...knowledgeActions,
@@ -7035,7 +6932,7 @@ document.addEventListener('keydown', e => {
     if (['Escape','Enter',' '].includes(e.key)) finishIntro()
     return
   }
-  if (e.isComposing || e.ctrlKey || e.metaKey || e.altKey || modal.open) return
+  if (examEnd.open || e.isComposing || e.ctrlKey || e.metaKey || e.altKey || modal.open) return
   const el = e.target
   if (el.matches('.tapInput') && e.key==='Enter') {
     e.preventDefault()
